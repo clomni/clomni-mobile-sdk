@@ -472,26 +472,13 @@ package struct NewsArticle: Sendable, Equatable {
     package let title: String
     /// "2 okt", or with the year when it is not this one; empty for an FAQ answer.
     package let date: String
-    /// Paragraphs; a "- " line is a list item.
-    package let blocks: [Block]
+    /// The text, a line a block (`RichText`): headings, paragraphs, lists and pictures.
+    package let blocks: [RichText.Placed]
     package let button: NewsItem.Button?
     package let backLabel: String
     package let closeLabel: String
-
-    package enum Block: Sendable, Equatable {
-        case paragraph([TextRun])
-        case listItem([TextRun])
-    }
-
-    /// A news item's text, or an FAQ answer: each line a paragraph, a "- " line a list item.
-    package static func blocks(_ markdown: String) -> [Block] {
-        markdown.components(separatedBy: "\n").compactMap { line in
-            let text = line.trimmingCharacters(in: .whitespaces)
-            guard !text.isEmpty else { return nil }
-            if text.hasPrefix("- ") { return .listItem(LimitedMarkdown.parse(String(text.dropFirst(2)))) }
-            return .paragraph(LimitedMarkdown.parse(text))
-        }
-    }
+    /// What VoiceOver reads for a picture the panel gave no description: "Şəkil".
+    package let pictureLabel: String
 
     /// A question of the FAQ on the news item's screen (SDK 1.0.7): the question as the title, the answer as the text;
     /// no cover, date or button.
@@ -500,10 +487,11 @@ package struct NewsArticle: Sendable, Equatable {
         imageUrl = nil
         title = item.question
         date = ""
-        blocks = Self.blocks(item.answer)
+        blocks = RichText.parse(item.answer)
         button = nil
         backLabel = strings[.goBack]
         closeLabel = strings[.close]
+        pictureLabel = strings[.image]
     }
 
     package init(_ item: NewsItem, strings: ClomniStrings, time: TimeText, now: Date) {
@@ -511,10 +499,11 @@ package struct NewsArticle: Sendable, Equatable {
         imageUrl = item.imageUrl
         title = item.title
         date = time.day(item.publishedAt, now: now)
-        blocks = Self.blocks(item.bodyMarkdown ?? "")
+        blocks = RichText.parse(item.bodyMarkdown ?? "")
         button = item.button
         backLabel = strings[.goBack]
         closeLabel = strings[.close]
+        pictureLabel = strings[.image]
     }
 }
 

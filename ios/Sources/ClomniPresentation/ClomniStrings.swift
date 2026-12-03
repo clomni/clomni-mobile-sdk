@@ -95,6 +95,8 @@ package struct ClomniStrings: Sendable, Equatable {
         case faqSearch = "faq_search"
         case faqEmpty = "faq_empty"
         case faqNoResults = "faq_no_results"
+        /// SDK 1.0.8: a voice message the server refused because the panel turned voice messages off.
+        case voiceDisabled = "voice_disabled"
     }
 
     /// az, en or ru; anything else reads as az.
@@ -212,6 +214,7 @@ package struct ClomniStrings: Sendable, Equatable {
             .faqSearch: "Sual axtarın",
             .faqEmpty: "Hələ sual yoxdur",
             .faqNoResults: "Heç nə tapılmadı",
+            .voiceDisabled: "Səsli mesaj göndərmək bu tətbiqdə bağlıdır",
         ],
         "en": [
             .today: "Today", .yesterday: "Yesterday", .tomorrow: "tomorrow", .send: "Send", .sendCardTitle: "Send us a message",
@@ -268,6 +271,7 @@ package struct ClomniStrings: Sendable, Equatable {
             .faqSearch: "Search questions",
             .faqEmpty: "No questions yet",
             .faqNoResults: "Nothing found",
+            .voiceDisabled: "Voice messages are turned off in this app",
         ],
         "ru": [
             .today: "Сегодня", .yesterday: "Вчера", .tomorrow: "завтра", .send: "Отправить", .sendCardTitle: "Напишите нам",
@@ -324,6 +328,7 @@ package struct ClomniStrings: Sendable, Equatable {
             .faqSearch: "Поиск по вопросам",
             .faqEmpty: "Пока нет вопросов",
             .faqNoResults: "Ничего не найдено",
+            .voiceDisabled: "Голосовые сообщения в этом приложении отключены",
         ],
     ]
 }

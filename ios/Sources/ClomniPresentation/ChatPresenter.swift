@@ -116,6 +116,7 @@ package struct ChatPresenter: Sendable {
             cancelQuoteLabel: strings[.close])
         composer.voiceSeconds = config?.limits.voiceSeconds ?? MessengerConfig.Limits.defaultVoiceSeconds
         composer.texts = strings
+        composer.voice = config?.composer.voice ?? true
         return composer
     }
 
@@ -454,8 +455,16 @@ package struct ChatPresenter: Sendable {
 
     private func status(_ pending: PendingMessage) -> Bubble.Status? {
         guard pending.state == .failed else { return nil }
+        // SDK 1.0.8: the panel turned voice messages off. Sending it again would be refused again: the reason, no retry.
+        if pending.fields[Self.voiceField] == Self.voiceDisabled {
+            return Bubble.Status(text: strings[.voiceDisabled], isFailure: true, retryId: nil)
+        }
         return Bubble.Status(text: "\(strings[.failed]) · \(strings[.retry])", isFailure: true, retryId: pending.id)
     }
+
+    /// A voice message refused while the panel has voice messages off: 400 validation_failed, fields {voice: disabled}.
+    package static let voiceField = "voice"
+    package static let voiceDisabled = "disabled"
 
     private func block(_ messageId: String, _ replies: MessageContent.QuickReplies) -> QuickReplyBlock {
         let buttons = replies.buttons.enumerated().map { index, button -> ReplyButton in

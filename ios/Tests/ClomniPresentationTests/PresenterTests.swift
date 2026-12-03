@@ -309,11 +309,12 @@ final class PresenterTests: XCTestCase {
         let article = NewsArticle(news[0], strings: ClomniStrings(language: "az"), time: TimeText(strings: ClomniStrings(language: "az"),
                                   timeZone: TimeZone(identifier: "UTC")!), now: Date(timeIntervalSince1970: 1_790_850_720))
         XCTAssertEqual(article.title, "Yeni zonalar açıldı")
-        XCTAssertEqual(article.blocks, [
+        XCTAssertEqual(article.blocks.map(\.block), [
             .paragraph([TextRun("Bu həftədən "), TextRun("40 yeni zona", bold: true), TextRun(" işləyir.")]),
-            .listItem([TextRun("Yasamal: 22 zona")]), .listItem([TextRun("Nərimanov: 18 zona")]),
+            .bullet([TextRun("Yasamal: 22 zona")]), .bullet([TextRun("Nərimanov: 18 zona")]),
             .paragraph([TextRun("Xəritəyə "), TextRun("buradan", link: URL(string: "https://example.com/zones")), TextRun(" baxın.")]),
         ])
+        XCTAssertEqual(article.blocks.map(\.spaceAbove), [0, 20, 6, 20], "an empty line is a gap, a list's items close")
         XCTAssertEqual(article.button?.url.absoluteString, "myapp://map/zones")
         XCTAssertFalse(article.date.isEmpty)
     }

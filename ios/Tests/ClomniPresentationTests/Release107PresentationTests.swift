@@ -251,9 +251,9 @@ final class TabsNewsFaqPresenterTests: XCTestCase {
         XCTAssertEqual(answer.date, "")
         XCTAssertNil(answer.imageUrl)
         XCTAssertNil(answer.button)
-        XCTAssertEqual(answer.blocks.first,
+        XCTAssertEqual(answer.blocks.first?.block,
                        .paragraph([TextRun("Gediş bitəndən sonra "), TextRun("24 saat", bold: true), TextRun(" ərzində müraciət edin.")]))
-        XCTAssertEqual(answer.blocks.filter { if case .listItem = $0 { return true }; return false }.count, 2)
+        XCTAssertEqual(answer.blocks.filter { if case .bullet = $0.block { return true }; return false }.count, 2)
 
         XCTAssertEqual(screen.matching("").map(\.id), ["faq_12", "faq_9", "faq_15", "faq_16"])
         XCTAssertEqual(screen.matching("kart").map(\.id), ["faq_9"], "in the question")

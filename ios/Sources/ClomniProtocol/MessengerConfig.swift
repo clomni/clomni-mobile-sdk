@@ -169,6 +169,15 @@ package struct MessengerConfig: Sendable, Equatable {
     package struct Composer: Sendable, Equatable {
         package let attachments: Bool
         package let emoji: Bool
+        /// The microphone (`composer.voice`, SDK 1.0.8): false when the panel turned voice messages off. Absent, as
+        /// from a server before 1.0.8, it is on.
+        package let voice: Bool
+
+        package init(attachments: Bool, emoji: Bool, voice: Bool = true) {
+            self.attachments = attachments
+            self.emoji = emoji
+            self.voice = voice
+        }
     }
 
     package struct Limits: Sendable, Equatable {
@@ -316,7 +325,8 @@ extension MessengerConfig {
 
         let composer = section(f, "composer")
         self.composer = Composer(attachments: composer.optionalBool("attachments") ?? true,
-                                 emoji: composer.optionalBool("emoji") ?? true)
+                                 emoji: composer.optionalBool("emoji") ?? true,
+                                 voice: composer.optionalBool("voice") ?? true)
 
         languages = Languages(f["languages"])
         strings = (f["strings"]?.objectValue ?? [:]).compactMapValues(\.stringValue)

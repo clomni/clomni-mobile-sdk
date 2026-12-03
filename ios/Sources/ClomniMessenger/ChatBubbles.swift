@@ -206,8 +206,8 @@ struct BubbleRow: View {
             })
             .background(alignment: .leading) { if incoming { ReplyArrow(pulled: pulled, theme: theme) } }
             // The time and the mark are in the bubble (G7); only a failure is under it, in words.
-            if let status = bubble.status, let retryId = status.retryId {
-                FailureLine(text: status.text, retryId: retryId, theme: theme, retry: actions.retry)
+            if let status = bubble.status, status.isFailure {
+                FailureLine(text: status.text, retryId: status.retryId, theme: theme, retry: actions.retry)
             }
         }
         .frame(maxWidth: .infinity, alignment: incoming ? .leading : .trailing)
@@ -412,6 +412,8 @@ struct ImageBubble: View {
     let open: (URL) -> Void
     @Environment(\.clomniLoadsRemoteImages) private var loadsImages
     @Environment(\.clomniLoadingLabel) private var loadingLabel
+    /// Through the SDK's own cache, so a GIF moves (SDK 1.0.8): AsyncImage would show its first frame.
+    @StateObject private var loader = ImageLoader()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -452,21 +454,24 @@ struct ImageBubble: View {
                 .frame(width: CGFloat(image.width), height: CGFloat(image.height))
                 .clipped()
         } else if let url = image.url, loadsImages {
-            AsyncImage(url: url) { phase in
-                if let loaded = phase.image {
+            Group {
+                if let loaded = loader.image ?? ImageCache.shared.kept(url) {
                     if image.sizeKnown {
-                        loaded.resizable().scaledToFill()
+                        Picture(image: loaded)
                             .frame(width: CGFloat(image.width), height: CGFloat(image.height))
                             .clipped()
                     } else {
                         // Unknown size: the image takes its own ratio once it is here.
-                        loaded.resizable().scaledToFit()
+                        Picture(image: loaded, fill: false)
+                            .aspectRatio(loaded.size.height > 0 ? loaded.size.width / loaded.size.height : 4 / 3,
+                                         contentMode: .fit)
                             .frame(maxWidth: CGFloat(Media.maxImageWidth), maxHeight: CGFloat(Media.maxImageHeight))
                     }
                 } else {
                     placeholder
                 }
             }
+            .task(id: url) { await loader.load(url) }
         } else {
             placeholder
         }
@@ -514,25 +519,34 @@ struct FileCard: View {
     }
 }
 
-/// A failure under the user's message, in red words; tapping it sends again.
+/// A failure under the user's message, in red words; tapping it sends again. Without `retryId` (a voice message the
+/// panel's switch refused, SDK 1.0.8) only the words: sending it again would be refused again.
 struct FailureLine: View {
     let text: String
-    let retryId: String
+    let retryId: String?
     let theme: ClomniTheme
     let retry: (String) -> Void
 
     var body: some View {
-        Button {
-            retry(retryId)
-        } label: {
-            Text(text)
-                .clomniFont(ClomniTheme.FontSize.meta, relativeTo: .caption2)
-                .foregroundStyle(theme.colors.unread.color)
-                .padding(.vertical, 12)
-                .contentShape(Rectangle())
-                .padding(.vertical, -12)
+        if let retryId {
+            Button {
+                retry(retryId)
+            } label: {
+                words
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
+                    .padding(.vertical, -12)
+            }
+            .buttonStyle(PlainButtonStyle())
+        } else {
+            words
         }
-        .buttonStyle(PlainButtonStyle())
+    }
+
+    private var words: some View {
+        Text(text)
+            .clomniFont(ClomniTheme.FontSize.meta, relativeTo: .caption2)
+            .foregroundStyle(theme.colors.unread.color)
     }
 }
 

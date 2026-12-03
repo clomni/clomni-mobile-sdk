@@ -329,6 +329,9 @@ package struct ChatComposer: Sendable, Equatable {
     package var voiceSeconds = MessengerConfig.Limits.defaultVoiceSeconds
     /// The recorder's and the round button's texts (CM-130).
     package var texts = ClomniStrings(language: nil)
+    /// The microphone (config composer.voice, SDK 1.0.8). Off: no microphone, the arrow in its place, and a recording
+    /// under way when it went off is thrown away.
+    package var voice = true
 }
 
 extension ChatSnapshot {

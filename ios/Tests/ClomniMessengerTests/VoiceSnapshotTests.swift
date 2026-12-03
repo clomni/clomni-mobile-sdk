@@ -127,6 +127,33 @@ final class VoiceSnapshotTests: XCTestCase {
         }
     }
 
+    /// SDK 1.0.8 (contract A): the whole composer, nothing typed, with voice messages on (the microphone), then with the
+    /// panel's composer.voice off (the arrow, dimmed, in the same place; the paper clip stays), then off with text.
+    /// The recorder is there all along, as in the conversation: the switch alone takes the microphone away.
+    func testComposerVoiceOff() throws {
+        let config = try XCTUnwrap(ProtocolJSON.parseConfig(Data(contentsOf: fixtures.appendingPathComponent("42-config-example.json"))))
+        var snapshot = ChatSnapshot(config: config)
+        snapshot.load = .loaded
+        let on = ChatPresenter(strings: strings, timeZone: TimeZone(identifier: "UTC")!, now: Date(timeIntervalSince1970: 1_790_850_720))
+            .screen(snapshot).composer
+        var off = on
+        off.voice = false
+        XCTAssertTrue(off.showsAttach)
+        for dark in [false, true] {
+            let recorder = recorder()
+            let playback = playback()
+            try snap("composer-voice-off" + (dark ? "-dark" : "-light"), dark: dark) { theme in
+                VStack(spacing: 12) {
+                    ForEach(0..<3) { row in
+                        ComposerView(composer: row == 0 ? on : off, theme: theme, text: .constant(row == 2 ? "Salam" : ""),
+                                     writeAnyway: .constant(false), staged: .constant(nil), send: {}, attach: {}, startNew: {},
+                                     recorder: recorder, playback: playback)
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Scenes
 
     /// Both sides, every state: ready, playing at 1.5×, paused half-heard, without a waveform, loading, uploading, broken.

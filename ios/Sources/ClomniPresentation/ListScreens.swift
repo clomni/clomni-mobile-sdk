@@ -55,13 +55,13 @@ package struct FaqScreen: Sendable, Equatable {
     package struct Entry: Sendable, Equatable, Identifiable {
         package let id: String
         package let question: String
-        /// The question and the answer without its marks, for the search.
+        /// The question and the answer without its marks, pictures or list marks (contract 1.0.8 B), for the search.
         let searchable: String
 
         package init(_ item: FaqItem) {
             id = item.id
             question = item.question
-            searchable = FaqScreen.folded(item.question + "\n" + LimitedMarkdown.plainText(item.answer))
+            searchable = FaqScreen.folded(item.question + "\n" + RichText.plainText(item.answer))
         }
     }
 

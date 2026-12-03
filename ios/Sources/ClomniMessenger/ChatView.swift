@@ -36,8 +36,12 @@ final class ChatModel: ObservableObject {
     }
 
     private func sync() {
+        let voiceWasOn = screen.composer.voice
         screen = controller.screen
         config = controller.config
+        // SDK 1.0.8: the panel turned voice messages off. A recording under way, or waiting to be sent, is thrown away;
+        // the finger coming up later sends nothing.
+        if voiceWasOn && !screen.composer.voice { recorder?.controller.close() }
     }
 }
 
@@ -542,25 +546,27 @@ struct ChatHeaderView: View {
     }
 }
 
-/// An image on black, fitted to the screen, with ✕.
+/// An image on black, fitted to the screen, with ✕. Through the SDK's own cache, so a GIF moves (SDK 1.0.8).
 struct FullScreenImage: View {
     let url: URL
     let closeLabel: String
     let theme: ClomniTheme
     let close: () -> Void
+    @StateObject private var loader = ImageLoader()
 
     var body: some View {
         ZStack(alignment: .top) {
             Color.black.ignoresSafeArea()
             // Black until it loads: no spinner (brief 8 · 7.5).
-            AsyncImage(url: url) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFit()
+            Group {
+                if let image = loader.image ?? ImageCache.shared.kept(url) {
+                    Picture(image: image, fill: false)
                 } else {
                     Color.clear
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task(id: url) { await loader.load(url) }
             ScreenBar(closeLabel: closeLabel, closeStyle: .onBrand, theme: theme, close: close) { EmptyView() }
         }
     }

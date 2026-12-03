@@ -114,8 +114,9 @@ struct NewsListView: View {
     }
 }
 
-/// A news item (DESIGN-PASS-2 "Xəbərlər"): the cover, the title 24 bold, the date 13, the text with its markdown and
-/// lists, and the button, whose link goes to the app's `onLink` (the system opens it without one).
+/// A news item (DESIGN-PASS-2 "Xəbərlər"): the cover, the title 24 bold, the date 13, the text (contract 1.0.8 B:
+/// headings, paragraphs, lists and pictures; `RichTextView`), and the button, whose link goes to the app's `onLink` (the
+/// system opens it without one). A picture of the text opens full screen.
 struct NewsScreenView: View {
     @ObservedObject var model: MessengerModel
     let id: String
@@ -125,6 +126,8 @@ struct NewsScreenView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.clomniThemeOverride) private var themeOverride
     @Environment(\.openURL) private var openURL
+    /// A picture of the text, open full screen (SDK 1.0.8), as one in the conversation opens.
+    @State private var fullScreenImage: ImageURL?
 
     private var theme: ClomniTheme {
         ClomniTheme.make(config: model.config, systemIsDark: colorScheme == .dark, override: themeOverride)
@@ -158,6 +161,11 @@ struct NewsScreenView: View {
         }
         .background(theme.colors.background.color.ignoresSafeArea())
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .fullScreenCover(item: $fullScreenImage) { image in
+            FullScreenImage(url: image.url, closeLabel: article?.closeLabel ?? model.home.header.closeLabel, theme: theme) {
+                fullScreenImage = nil
+            }
+        }
     }
 
     private func content(_ article: NewsArticle) -> some View {
@@ -180,22 +188,8 @@ struct NewsScreenView: View {
                         .foregroundStyle(theme.colors.textSecondary.color)
                 }
             }
-            ForEach(Array(article.blocks.enumerated()), id: \.offset) { _, block in
-                switch block {
-                case .paragraph(let runs):
-                    Text(attributedText(runs))
-                        .clomniFont(16, relativeTo: .body)
-                        .foregroundStyle(theme.colors.textPrimary.color)
-                        .tint(theme.colors.primary.color)
-                case .listItem(let runs):
-                    HStack(alignment: .firstTextBaseline, spacing: CGFloat(ClomniTheme.Space.s)) {
-                        Text(verbatim: "•").accessibilityHidden(true)
-                        Text(attributedText(runs))
-                    }
-                    .clomniFont(16, relativeTo: .body)
-                    .foregroundStyle(theme.colors.textPrimary.color)
-                    .tint(theme.colors.primary.color)
-                }
+            RichTextView(blocks: article.blocks, pictureLabel: article.pictureLabel, theme: theme) { url in
+                fullScreenImage = ImageURL(url: url)
             }
             if let button = article.button {
                 Button {
@@ -217,6 +211,99 @@ struct NewsScreenView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A news item's text or an FAQ answer, a line a block (contract 1.0.8 B), each `spaceAbove` under the one before: a
+/// heading 18 bold, a paragraph 16, a bullet or a number as written before its item, and a picture the text's width
+/// (`RichPictureView`). `pictureLabel` is read for a picture the panel gave no description.
+struct RichTextView: View {
+    let blocks: [RichText.Placed]
+    let pictureLabel: String
+    let theme: ClomniTheme
+    let openPicture: (URL) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(blocks.enumerated()), id: \.offset) { _, placed in
+                block(placed.block)
+                    .padding(.top, CGFloat(placed.spaceAbove))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func block(_ block: RichText.Block) -> some View {
+        switch block {
+        case .paragraph(let runs):
+            Text(attributedText(runs))
+                .clomniFont(16, relativeTo: .body)
+                .foregroundStyle(theme.colors.textPrimary.color)
+                .tint(theme.colors.primary.color)
+                .fixedSize(horizontal: false, vertical: true)
+        case .heading(let runs):
+            Text(attributedText(runs))
+                .clomniFont(18, .bold, relativeTo: .title3)
+                .foregroundStyle(theme.colors.textPrimary.color)
+                .tint(theme.colors.primary.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        case .bullet(let runs):
+            item(mark: "•", runs: runs, readMark: false)
+        case .numbered(let number, let runs):
+            item(mark: number, runs: runs, readMark: true)
+        case .picture(let url, let alt):
+            RichPictureView(url: url, label: alt.isEmpty ? pictureLabel : alt, theme: theme) { openPicture(url) }
+        }
+    }
+
+    /// A list's item: its mark (the bullet, unread by VoiceOver; or the number as written), 8 pt, the item's text.
+    private func item(mark: String, runs: [TextRun], readMark: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: CGFloat(ClomniTheme.Space.s)) {
+            Text(verbatim: mark).accessibilityHidden(!readMark)
+            Text(attributedText(runs))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .clomniFont(16, relativeTo: .body)
+        .foregroundStyle(theme.colors.textPrimary.color)
+        .tint(theme.colors.primary.color)
+    }
+}
+
+/// A picture of the text (contract 1.0.8 B): the text's width, as high as its own ratio makes it (at most 1.5 times
+/// the width), radius 12, primary_soft until it is here (16:9 then). A GIF moves. VoiceOver reads its description, and
+/// a tap opens it full screen.
+struct RichPictureView: View {
+    let url: URL
+    let label: String
+    let theme: ClomniTheme
+    let open: () -> Void
+    @Environment(\.clomniLoadsRemoteImages) private var loadsImages
+    @StateObject private var loader = ImageLoader()
+
+    var body: some View {
+        let shown = loader.image ?? (loadsImages ? ImageCache.shared.kept(url) : nil)
+        let ratio = RichText.pictureRatio(width: shown.map { Double($0.size.width) }, height: shown.map { Double($0.size.height) })
+        Button(action: open) {
+            Color.clear
+                .aspectRatio(CGFloat(ratio), contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .overlay {
+                    if let shown { Picture(image: shown) }
+                }
+                .background(theme.colors.primarySoft.color)
+                .clipShape(RoundedRectangle(cornerRadius: CGFloat(ClomniTheme.Radius.card), style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(SoftPressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityAddTraits([.isImage, .isButton])
+        .task(id: url) {
+            guard loadsImages else { return }
+            await loader.load(url)
+        }
     }
 }
 #endif

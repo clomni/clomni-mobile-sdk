@@ -125,7 +125,8 @@ struct ComposerView: View {
 
     @ViewBuilder
     private var field: some View {
-        if let recorder, let playback {
+        // The panel's composer.voice off (SDK 1.0.8): no microphone, the arrow keeps its place.
+        if composer.voice, let recorder, let playback {
             VoiceComposerRow(recorder: recorder, playback: playback, theme: theme, strings: composer.texts, canSend: canSend,
                              send: send) { textField }
         } else {
