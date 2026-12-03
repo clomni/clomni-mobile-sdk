@@ -191,7 +191,8 @@ private fun Writing(
     focus: FocusRequester,
     hasPicked: Boolean,
 ) {
-    val recorder = LocalVoiceRecorder.current
+    // The panel's composer.voice off (SDK 1.0.8): no microphone, the arrow keeps its place.
+    val recorder = LocalVoiceRecorder.current?.takeIf { composer.voice }
     val playback = LocalVoicePlayback.current
     val state = recorder?.state
     val holding = state is VoiceRecording.State.Holding

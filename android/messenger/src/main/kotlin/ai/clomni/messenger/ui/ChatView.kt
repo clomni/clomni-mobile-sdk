@@ -241,7 +241,8 @@ internal fun ClomniChat(
     )
     // Voice messages (CM-130): one player for the screen, and the recorder when the app declares the microphone.
     val playback = rememberVoicePlayback()
-    val recorder = rememberVoiceRecorder(screen.composer.voiceSeconds) { clip -> controller.sendVoice(clip, refused) }
+    // SDK 1.0.8: the panel's composer.voice off takes the microphone away, and a recording under way with it.
+    val recorder = rememberVoiceRecorder(screen.composer.voiceSeconds, screen.composer.voice) { clip -> controller.sendVoice(clip, refused) }
     OpeningPages(ONE_PAGE, Unit, screen.phase != HomeScreen.Phase.LOADING, enter, theme.colors.background.color, theme, screen.loadingLabel) {
     CompositionLocalProvider(LocalVoicePlayback provides playback, LocalVoiceRecorder provides recorder) {
         ChatScreenView(
@@ -746,9 +747,9 @@ private fun BrandLogo(logo: ChatAvatar, theme: ClomniTheme) {
     }
 }
 
-/** An image on black, fitted to the screen, with ✕; black until it loads (no spinner). */
+/** An image on black, fitted to the screen, with ✕; black until it loads (no spinner). A GIF moves. */
 @Composable
-private fun FullScreenImage(url: String, closeLabel: String, close: () -> Unit) {
+internal fun FullScreenImage(url: String, closeLabel: String, close: () -> Unit) {
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             if (!LocalInspectionMode.current) {

@@ -143,6 +143,9 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
 
         /** A FAQ search that finds nothing. */
         FAQ_NO_RESULTS("faq_no_results"),
+
+        /** SDK 1.0.8: a voice message the server refused because the panel turned voice messages off. */
+        VOICE_DISABLED("voice_disabled"),
     }
 
     /** az, en or ru; anything else reads as az. */
@@ -276,6 +279,7 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.FAQ_SEARCH to "Sual axtarın",
                 Key.FAQ_EMPTY to "Hələ sual yoxdur",
                 Key.FAQ_NO_RESULTS to "Heç nə tapılmadı",
+                Key.VOICE_DISABLED to "Səsli mesaj göndərmək bu tətbiqdə bağlıdır",
             ),
             "en" to mapOf(
                 Key.TODAY to "Today", Key.YESTERDAY to "Yesterday", Key.TOMORROW to "tomorrow", Key.SEND to "Send",
@@ -337,6 +341,7 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.FAQ_SEARCH to "Search questions",
                 Key.FAQ_EMPTY to "No questions yet",
                 Key.FAQ_NO_RESULTS to "Nothing found",
+                Key.VOICE_DISABLED to "Voice messages are turned off in this app",
             ),
             "ru" to mapOf(
                 Key.TODAY to "Сегодня", Key.YESTERDAY to "Вчера", Key.TOMORROW to "завтра", Key.SEND to "Отправить",
@@ -396,6 +401,7 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.FAQ_SEARCH to "Поиск по вопросам",
                 Key.FAQ_EMPTY to "Пока нет вопросов",
                 Key.FAQ_NO_RESULTS to "Ничего не найдено",
+                Key.VOICE_DISABLED to "Голосовые сообщения в этом приложении отключены",
             ),
         )
     }

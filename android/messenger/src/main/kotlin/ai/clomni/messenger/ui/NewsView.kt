@@ -5,7 +5,11 @@ import ai.clomni.messenger.presentation.HomeScreen
 import ai.clomni.messenger.presentation.ImageSizing
 import ai.clomni.messenger.presentation.NewsListScreen
 import ai.clomni.messenger.presentation.NewsScreen
+import ai.clomni.messenger.presentation.RichText
+import ai.clomni.messenger.presentation.TextRun
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,16 +30,31 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
 
 /**
  * A news item on Home (DESIGN-PASS-2, news): its picture on top at 16:9 (radius 12) when it has one, the title 16
@@ -111,12 +130,14 @@ internal fun SeeAllLink(label: String, theme: ClomniTheme, open: () -> Unit, mod
 }
 
 /**
- * A news item's own screen: back and ✕ on top, then its picture, the title 24 bold, the date 13, the text (bold,
- * italic, links, lists) and its button. The button's link goes through the app's `Clomni.onLink`; without one the
- * system opens it.
+ * A news item's own screen: back and ✕ on top, then its picture, the title 24 bold, the date 13, the text (contract
+ * 1.0.8 B: headings, paragraphs with bold, italic and links, bullet and numbered lists, pictures; [RichTextView]) and
+ * its button. The button's link goes through the app's `Clomni.onLink`; without one the system opens it. A picture of
+ * the text opens full screen, as one in the conversation does.
  */
 @Composable
 internal fun NewsView(screen: NewsScreen, theme: ClomniTheme, back: () -> Unit, close: () -> Unit, openLink: (String) -> Unit) {
+    var fullScreen by rememberSaveable { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().background(theme.colors.background.color)) {
         val scroll = rememberScrollState()
         TopBar(screen.backLabel, back, screen.closeLabel, close, theme, scrolled = scroll.value > 0)
@@ -143,20 +164,7 @@ internal fun NewsView(screen: NewsScreen, theme: ClomniTheme, back: () -> Unit, 
             screen.date?.let {
                 BasicText(it, Modifier.padding(top = 8.dp), style = clomniText(13f, theme.colors.textSecondary))
             }
-            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (block in screen.blocks) {
-                    Row {
-                        if (block.bullet) {
-                            BasicText("•", style = clomniText(16f, theme.colors.textPrimary, lineHeight = 1.5f))
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        BasicText(
-                            attributedText(block.runs, theme.colors.primaryText),
-                            style = clomniText(16f, theme.colors.textPrimary, lineHeight = 1.5f),
-                        )
-                    }
-                }
-            }
+            RichTextView(screen.blocks, screen.pictureLabel, theme, Modifier.padding(top = 16.dp)) { fullScreen = it }
             screen.button?.let { button ->
                 Spacer(Modifier.height(24.dp))
                 Box(
@@ -171,6 +179,83 @@ internal fun NewsView(screen: NewsScreen, theme: ClomniTheme, back: () -> Unit, 
                     )
                 }
             }
+        }
+    }
+    fullScreen?.let { url -> FullScreenImage(url, screen.closeLabel) { fullScreen = null } }
+}
+
+/**
+ * A news item's text or an FAQ answer, a line a block (contract 1.0.8 B), each [RichText.Placed.spaceAbove] under the
+ * one before: a heading 18 bold, a paragraph 16, a bullet or a number as written before its item, and a picture the
+ * text's width ([RichPicture]). [pictureLabel] is read for a picture the panel gave no description.
+ */
+@Composable
+internal fun RichTextView(
+    blocks: List<RichText.Placed>,
+    pictureLabel: String,
+    theme: ClomniTheme,
+    modifier: Modifier = Modifier,
+    openPicture: (String) -> Unit,
+) {
+    val body = clomniText(16f, theme.colors.textPrimary, lineHeight = 1.5f)
+    Column(modifier.fillMaxWidth()) {
+        for (placed in blocks) {
+            val top = Modifier.padding(top = placed.spaceAbove.dp)
+            when (val block = placed.block) {
+                is RichText.Block.Paragraph -> BasicText(attributedText(block.runs, theme.colors.primaryText), top, style = body)
+                is RichText.Block.Heading -> BasicText(
+                    attributedText(block.runs, theme.colors.primaryText),
+                    top.semantics { heading() },
+                    style = clomniText(18f, theme.colors.textPrimary, FontWeight.Bold, lineHeight = 1.35f),
+                )
+                is RichText.Block.Bullet -> ListItem("•", block.runs, theme, body, top, readMark = false)
+                is RichText.Block.Numbered -> ListItem(block.number, block.runs, theme, body, top, readMark = true)
+                is RichText.Block.Picture -> RichPicture(block, pictureLabel, theme, top, openPicture)
+            }
+        }
+    }
+}
+
+/** A list's item: its mark (the bullet, unread by TalkBack; or the number as written), 8 dp, the item's text. */
+@Composable
+private fun ListItem(mark: String, runs: List<TextRun>, theme: ClomniTheme, style: TextStyle, modifier: Modifier, readMark: Boolean) {
+    Row(modifier) {
+        BasicText(mark, if (readMark) Modifier else Modifier.clearAndSetSemantics {}, style = style)
+        Spacer(Modifier.width(8.dp))
+        BasicText(attributedText(runs, theme.colors.primaryText), style = style)
+    }
+}
+
+/**
+ * A picture of the text (contract 1.0.8 B): the text's width, as high as its own ratio makes it (at most 1.5 times
+ * the width), radius 12, primary_soft until it is here (16:9 then). A GIF moves. TalkBack reads its description, and a
+ * tap opens it full screen.
+ */
+@Composable
+private fun RichPicture(picture: RichText.Block.Picture, label: String, theme: ClomniTheme, modifier: Modifier, open: (String) -> Unit) {
+    val shape = RoundedCornerShape(ClomniTheme.Radius.card.dp)
+    val described = picture.alt.ifBlank { label }
+    val preview = LocalPreviewImages.current[picture.url]
+    // Previews and screenshot tests load nothing (and have no loader to load with).
+    val painter = if (preview == null && !LocalInspectionMode.current) {
+        rememberAsyncImagePainter(picture.url, ClomniImages.loader(LocalContext.current))
+    } else {
+        null
+    }
+    val size = preview?.let { Size(it.width.toFloat(), it.height.toFloat()) }
+        ?: (painter?.state as? AsyncImagePainter.State.Success)?.painter?.intrinsicSize
+    val ratio = RichText.pictureRatio(size?.width, size?.height)
+    Box(
+        modifier.fillMaxWidth().aspectRatio(ratio).clip(shape).background(theme.colors.primarySoft.color)
+            .clickable(interactionSource = null, indication = ShapedIndication(shape), role = Role.Image) { open(picture.url) }
+            .clearAndSetSemantics {
+                contentDescription = described
+                role = Role.Image
+            },
+    ) {
+        when {
+            preview != null -> Image(preview, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            painter != null -> Image(painter, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
     }
 }

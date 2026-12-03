@@ -164,6 +164,11 @@ class ProtocolFixturesTest(path: String) {
             "fixtures/110-faq.json" to java.util.ArrayList::class,
             "fixtures/111-faq-empty.json" to java.util.ArrayList::class,
             "fixtures/116-conversation-list-resume.json" to ConversationPage::class,
+            "fixtures/118-config-voice-off.json" to MessengerConfig::class,
+            "fixtures/120-faq-rich-text.json" to java.util.ArrayList::class,
+            "fixtures/121-faq-rich-text-before-1.0.8.json" to java.util.ArrayList::class,
+            "fixtures/122-news-rich-text.json" to java.util.ArrayList::class,
+            "fixtures/123-image-gif.json" to MessageContent.Image::class,
             // "valid": false: none of these may crash; this is what the SDK makes of each (the same as iOS).
             "fixtures/85-invalid-appearance-text-too-long.json" to JsonObject::class,
             "fixtures/65-invalid-appearance-default-language-off.json" to JsonObject::class,
@@ -193,6 +198,8 @@ class ProtocolFixturesTest(path: String) {
             "fixtures/115-invalid-deleted-with-reply-to.json" to MessageContent.Deleted::class,
             // A resume id without conv_ is dropped: the page stays, a new conversation is what opens.
             "fixtures/117-invalid-conversation-list-resume-id.json" to ConversationPage::class,
+            // 1.0.8: composer.voice that is not a boolean is taken as absent, on.
+            "fixtures/119-invalid-config-voice-not-boolean.json" to MessengerConfig::class,
             "examples/brief/s5-language-select.json" to MessageContent.QuickReplies::class,
             "examples/brief/s5-button-reply.json" to ClientMessage.ButtonReply::class,
             "examples/brief/s5.1-envelope.json" to MessageContent.Text::class,

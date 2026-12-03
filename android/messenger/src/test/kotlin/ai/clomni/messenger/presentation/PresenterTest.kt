@@ -208,8 +208,9 @@ class PresenterTest {
         val screen = presenter().news(snapshot(Fixture.exampleConfig).copy(news = items), "news_12")!!
         assertEquals("Yeni zonalar açıldı", screen.title)
         assertEquals(NewsItem.Button("Xəritəni aç", "myapp://map/zones"), screen.button)
-        assertEquals(listOf(false, true, true, false), screen.blocks.map { it.bullet })
-        assertEquals("40 yeni zona", screen.blocks.first().runs.single { it.bold }.text)
+        assertEquals(listOf(false, true, true, false), screen.blocks.map { it.block is RichText.Block.Bullet })
+        assertEquals("40 yeni zona", (screen.blocks.first().block as RichText.Block.Paragraph).runs.single { it.bold }.text)
+        assertEquals("an empty line is a gap, a list's items close", listOf(0, 20, 6, 20), screen.blocks.map { it.spaceAbove })
         assertEquals("2 oktyabr 09:00", screen.date)
         assertNull("withdrawn", presenter().news(snapshot(Fixture.exampleConfig), "news_12"))
     }
@@ -369,8 +370,9 @@ class PresenterTest {
         // An answer: the question as its title, the text as a news item's.
         val answer = presenter().faqItem(state, "faq_1")!!
         assertEquals("Balansı necə artırım?", answer.title)
-        assertEquals("Kartla", answer.blocks.single().runs.first { it.bold }.text)
-        assertEquals("https://example.com", answer.blocks.single().runs.first { it.link != null }.link)
+        val runs = (answer.blocks.single().block as RichText.Block.Paragraph).runs
+        assertEquals("Kartla", runs.first { it.bold }.text)
+        assertEquals("https://example.com", runs.first { it.link != null }.link)
         assertNull(answer.date)
         assertNull(answer.button)
         assertNull("withdrawn", presenter().faqItem(state, "faq_9"))

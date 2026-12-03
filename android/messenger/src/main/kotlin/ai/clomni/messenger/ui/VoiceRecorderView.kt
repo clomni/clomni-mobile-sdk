@@ -130,13 +130,15 @@ internal class VoiceRecorder(val controller: VoiceRecorderController, val maxSec
 internal val LocalVoiceRecorder = staticCompositionLocalOf<VoiceRecorder?> { null }
 
 /**
- * The conversation's recorder, or null when the app does not declare RECORD_AUDIO (no microphone then) or in a
- * preview. [send] gets each finished recording.
+ * The conversation's recorder, or null when the app does not declare RECORD_AUDIO (no microphone then), when the panel
+ * turned voice messages off ([enabled] false, SDK 1.0.8), or in a preview. [send] gets each finished recording. Turned
+ * off while a recording is under way or waits to be sent, the recorder leaves and takes the recording with it: nothing
+ * is sent.
  */
 @Composable
-internal fun rememberVoiceRecorder(maxSeconds: Int, send: (VoiceClip) -> Unit): VoiceRecorder? {
+internal fun rememberVoiceRecorder(maxSeconds: Int, enabled: Boolean = true, send: (VoiceClip) -> Unit): VoiceRecorder? {
     val context = LocalContext.current
-    if (LocalInspectionMode.current || !remember { VoiceAudio.declared(context) }) return null
+    if (LocalInspectionMode.current || !enabled || !remember { VoiceAudio.declared(context) }) return null
     val view = LocalView.current
     val sendLatest by rememberUpdatedState(send)
     val permission = rememberPermissionLauncher()

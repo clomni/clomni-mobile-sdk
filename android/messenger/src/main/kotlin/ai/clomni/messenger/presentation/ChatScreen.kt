@@ -282,6 +282,11 @@ internal data class ChatComposer(
     val voiceSeconds: Int = MessengerConfig.DEFAULT_VOICE_SECONDS,
     /** The recorder's and the round button's texts (CM-130). */
     val texts: ClomniStrings = ClomniStrings(null),
+    /**
+     * The microphone (config composer.voice, SDK 1.0.8). Off: no microphone, the arrow in its place, and a recording
+     * under way when it went off is thrown away.
+     */
+    val voice: Boolean = true,
 ) {
     sealed interface Mode {
         data object Open : Mode

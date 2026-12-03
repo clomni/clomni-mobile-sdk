@@ -2,6 +2,7 @@ package ai.clomni.messenger.ui
 
 import ai.clomni.messenger.presentation.ImageSizing
 import android.content.Context
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,9 @@ import coil.EventListener
 import coil.ImageLoader
 import coil.annotation.ExperimentalCoilApi
 import coil.decode.DataSource
+import coil.decode.Decoder
+import coil.decode.GifDecoder
+import coil.decode.ImageDecoderDecoder
 import coil.request.ErrorResult
 import coil.request.ImageRequest
 import coil.request.ImageResult
@@ -51,10 +55,13 @@ internal object ClomniImages {
     /**
      * Pictures kept on disk (DESIGN-PASS-3 C2). A panel picture's URL changes with its version, so a kept copy is the
      * picture: it is shown without asking the server, offline too, whatever the response's cache headers said. Only a
-     * picture that came over the network fades in (200 ms); one from the disk or memory is simply there.
+     * picture that came over the network fades in (200 ms); one from the disk or memory is simply there. A GIF moves
+     * (SDK 1.0.8) wherever a picture is drawn with this loader: the system's ImageDecoder from Android 9, Coil's own
+     * GIF decoder before it.
      */
     @OptIn(ExperimentalCoilApi::class)
     fun build(app: Context, directory: File): ImageLoader = ImageLoader.Builder(app)
+        .components { add(gifDecoder()) }
         .memoryCache { MemoryCache.Builder(app).maxSizePercent(0.10).build() }
         .diskCache { DiskCache.Builder().directory(directory).maxSizeBytes(50L * 1024 * 1024).build() }
         .respectCacheHeaders(false)
@@ -74,6 +81,10 @@ internal object ClomniImages {
             },
         )
         .build()
+
+    /** Animated GIFs: [ImageDecoderDecoder] on API 28+, [GifDecoder] below. */
+    fun gifDecoder(sdk: Int = Build.VERSION.SDK_INT): Decoder.Factory =
+        if (sdk >= Build.VERSION_CODES.P) ImageDecoderDecoder.Factory() else GifDecoder.Factory()
 
     /** "image <address>: HTTP 403: Forbidden", or the reason nothing came back. */
     fun failure(data: Any, error: Throwable): String = "image $data: ${error.message ?: error.javaClass.simpleName}"

@@ -194,14 +194,14 @@ internal data class NewsScreen(
     /** "Bu gün 09:00", "2 oktyabr 09:00". */
     val date: String?,
     val imageUrl: String?,
-    /** The text by paragraph; a list item ("- ") is its own block with a bullet. */
-    val blocks: List<Block>,
+    /** The text, a line a block ([RichText]): headings, paragraphs, lists and pictures. */
+    val blocks: List<RichText.Placed>,
     val button: NewsItem.Button?,
     val backLabel: String,
     val closeLabel: String,
-) {
-    data class Block(val runs: List<TextRun>, val bullet: Boolean)
-}
+    /** What TalkBack reads for a picture the panel gave no description: "Şəkil". */
+    val pictureLabel: String = "",
+)
 
 /** What the screens are built from. */
 internal data class MessengerSnapshot(
@@ -286,10 +286,11 @@ internal class HomePresenter(
             title = item.title,
             date = item.publishedAt?.let { time.day(it, now) },
             imageUrl = item.imageUrl,
-            blocks = blocks(item.bodyMarkdown.orEmpty()),
+            blocks = RichText.parse(item.bodyMarkdown.orEmpty()),
             button = item.button,
             backLabel = strings[Key.GO_BACK],
             closeLabel = strings[Key.CLOSE],
+            pictureLabel = strings[Key.IMAGE],
         )
     }
 
@@ -329,23 +330,13 @@ internal class HomePresenter(
             title = item.question,
             date = null,
             imageUrl = null,
-            blocks = blocks(item.answer),
+            blocks = RichText.parse(item.answer),
             button = null,
             backLabel = strings[Key.GO_BACK],
             closeLabel = strings[Key.CLOSE],
+            pictureLabel = strings[Key.IMAGE],
         )
     }
-
-    /** A news item's text or an answer by paragraph; a paragraph of "- " lines is a list. */
-    private fun blocks(markdown: String): List<NewsScreen.Block> =
-        markdown.split(Regex("\\n\\s*\\n")).flatMap { paragraph ->
-            val lines = paragraph.trim().lines()
-            if (lines.isNotEmpty() && lines.all { it.trimStart().startsWith("- ") || it.trimStart().startsWith("* ") }) {
-                lines.map { NewsScreen.Block(LimitedMarkdown.parse(it.trimStart().drop(2)), bullet = true) }
-            } else {
-                listOf(NewsScreen.Block(LimitedMarkdown.parse(paragraph.trim()), bullet = false))
-            }
-        }.filter { block -> block.runs.any { it.text.isNotBlank() } }
 
     private fun newsCard(item: NewsItem) =
         HomeScreen.NewsCard(item.id, item.title, item.summary, item.imageUrl, listOfNotNull(item.title, item.summary).joinToString(". "))
@@ -498,13 +489,14 @@ internal class HomePresenter(
         const val FAQ_ON_HOME = 3
 
         /**
-         * The FAQ's search, on this device: [query]'s words each somewhere in the question or the answer's text, case
-         * and the dotted and dotless i aside (İ, I, ı and i are one letter here: people type either).
+         * The FAQ's search, on this device: [query]'s words each somewhere in the question or the answer's text (its
+         * plain text, contract 1.0.8 B: no pictures, no markers), case and the dotted and dotless i aside (İ, I, ı and
+         * i are one letter here: people type either).
          */
         fun matches(item: FaqItem, query: String): Boolean {
             val words = searchable(query).split(Regex("\\s+")).filter { it.isNotEmpty() }
             if (words.isEmpty()) return true
-            val text = searchable(item.question + " " + LimitedMarkdown.plainText(item.answer))
+            val text = searchable(item.question + " " + RichText.plainText(item.answer))
             return words.all { it in text }
         }
 

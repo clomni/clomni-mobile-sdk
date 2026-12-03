@@ -8,6 +8,8 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import coil.ImageLoader
 import coil.decode.DataSource
+import coil.decode.GifDecoder
+import coil.decode.ImageDecoderDecoder
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import coil.request.ImageRequest
@@ -87,6 +89,20 @@ class ClomniImagesTest {
             assertFalse(ClomniImages.fadesIn(SuccessResult(ColorDrawable(0), request, kept)))
         }
         assertNotNull("kept on disk", loader.diskCache)
+    }
+
+    /**
+     * SDK 1.0.8: a GIF moves wherever the messenger draws a picture (the conversation, the viewer, the news, a picture
+     * in a text): the loader has a GIF decoder, the system's from Android 9 and Coil's own before it.
+     */
+    @Test
+    fun theLoaderDecodesGifs() {
+        assertTrue(ClomniImages.gifDecoder(28) is ImageDecoderDecoder.Factory)
+        assertTrue(ClomniImages.gifDecoder(36) is ImageDecoderDecoder.Factory)
+        assertTrue(ClomniImages.gifDecoder(23) is GifDecoder.Factory)
+        assertTrue(ClomniImages.gifDecoder(27) is GifDecoder.Factory)
+        val loader = ClomniImages.build(paparazzi.context, folder.newFolder("clomni_images"))
+        assertTrue(loader.components.decoderFactories.any { it is ImageDecoderDecoder.Factory || it is GifDecoder.Factory })
     }
 
     /** Before this run's loader exists, the folder a previous run left goes. */

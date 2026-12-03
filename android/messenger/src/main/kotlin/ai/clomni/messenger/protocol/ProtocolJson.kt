@@ -640,6 +640,7 @@ internal class ProtocolJson(private val logger: (String) -> Unit = {}) {
             composer = MessengerConfig.Composer(
                 attachments = composer.boolean("attachments") ?: true,
                 emoji = composer.boolean("emoji") ?: true,
+                voice = composer.boolean("voice") ?: true,
             ),
             languages = languages(o["languages"]),
             strings = o.section("strings").let { strings ->

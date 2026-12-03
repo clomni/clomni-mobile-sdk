@@ -142,6 +142,7 @@ internal class ChatPresenter(
             cameraDenied = strings[Key.CAMERA_DENIED],
             voiceSeconds = config?.limits?.voiceSeconds ?: MessengerConfig.DEFAULT_VOICE_SECONDS,
             texts = strings,
+            voice = config?.composer?.voice ?: true,
         )
     }
 
@@ -525,6 +526,8 @@ internal class ChatPresenter(
 
     private fun status(pending: PendingMessage): Bubble.Status? {
         if (pending.state != PendingMessage.State.FAILED) return null
+        // SDK 1.0.8: the panel turned voice messages off. Sending it again would be refused again: the reason, no retry.
+        if (pending.fields[VOICE_FIELD] == VOICE_DISABLED) return Bubble.Status(strings[Key.VOICE_DISABLED], isFailure = true, retryId = null)
         return Bubble.Status("${strings[Key.FAILED]} · ${strings[Key.RETRY]}", isFailure = true, retryId = pending.id)
     }
 
@@ -663,6 +666,10 @@ internal class ChatPresenter(
 
     companion object {
         private val RATING_WORDS = listOf(Key.RATING_1, Key.RATING_2, Key.RATING_3, Key.RATING_4, Key.RATING_5)
+
+        /** A voice message refused while the panel has voice messages off: 400 validation_failed, fields {voice: disabled}. */
+        const val VOICE_FIELD = "voice"
+        const val VOICE_DISABLED = "disabled"
 
         /** Messages of one sender less than this far apart share a run: one avatar, one meta line. */
         const val GROUP_WINDOW_MS = 60_000L

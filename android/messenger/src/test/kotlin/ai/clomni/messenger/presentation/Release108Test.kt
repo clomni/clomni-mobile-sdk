@@ -1,0 +1,259 @@
+package ai.clomni.messenger.presentation
+
+import ai.clomni.messenger.presentation.RichText.Block
+import ai.clomni.messenger.presentation.RichText.Placed
+import ai.clomni.messenger.presentation.VoiceRecording.Permission
+import ai.clomni.messenger.protocol.ClientMessage
+import ai.clomni.messenger.protocol.FaqItem
+import ai.clomni.messenger.protocol.ProtocolFiles
+import ai.clomni.messenger.protocol.ProtocolJson
+import ai.clomni.messenger.store.PendingMessage
+import ai.clomni.messenger.store.PendingUpload
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.util.TimeZone
+
+/** SDK 1.0.8 (contract A, B): the voice switch, and the rich text of news and answers. The same cases as iOS. */
+class Release108Test {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val now = 1_790_850_720_000L
+
+    private fun text(vararg runs: String) = runs.map { TextRun(it) }
+
+    // B: rich text
+
+    @Test
+    fun aLineIsABlock() {
+        val markdown = """
+            ## Yeni **zonalar**
+            Bu həftədən 40 yeni zona işləyir.
+            - Yasamal
+            - Nərimanov
+
+            1. Tətbiqi açın
+            12. Zonanı seçin
+            ![Xəritə](https://sdk.clomni.ai/v1/images/img_7Kq2?w=360)
+            Sonra *ödəyin*.
+        """.trimIndent()
+        assertEquals(
+            listOf(
+                Placed(Block.Heading(listOf(TextRun("Yeni "), TextRun("zonalar", bold = true))), 0),
+                Placed(Block.Paragraph(text("Bu həftədən 40 yeni zona işləyir.")), RichText.LINE),
+                Placed(Block.Bullet(text("Yasamal")), RichText.LINE),
+                Placed(Block.Bullet(text("Nərimanov")), RichText.LIST),
+                Placed(Block.Numbered("1.", text("Tətbiqi açın")), RichText.GAP),
+                Placed(Block.Numbered("12.", text("Zonanı seçin")), RichText.LIST),
+                Placed(Block.Picture("https://sdk.clomni.ai/v1/images/img_7Kq2?w=1080", "Xəritə"), RichText.LINE),
+                Placed(Block.Paragraph(listOf(TextRun("Sonra "), TextRun("ödəyin", italic = true), TextRun("."))), RichText.LINE),
+            ),
+            RichText.parse(markdown),
+        )
+    }
+
+    @Test
+    fun aHeadingHasTheGapAboveItAndEmptyLinesAreOneGap() {
+        val blocks = RichText.parse("\n\nBir\n## İki\n\n\n\nÜç\n\n")
+        assertEquals(listOf(0, RichText.GAP, RichText.GAP), blocks.map { it.spaceAbove })
+        assertEquals(3, blocks.size)
+    }
+
+    @Test
+    fun unknownSyntaxIsPlainText() {
+        for (line in listOf("### Üç", "#Bir", "##İki", "1.Bir", "1) Bir", "-Bir", "![](https://x.az/a.png) sonra", "a ![b](https://x.az/a.png)")) {
+            assertEquals(line, listOf(Placed(Block.Paragraph(LimitedMarkdown.parse(line)), 0)), RichText.parse(line))
+        }
+        assertEquals(
+            "a marker with nothing after it is plain text",
+            listOf(Placed(Block.Paragraph(text("##")), 0), Placed(Block.Paragraph(text("-")), RichText.LINE)),
+            RichText.parse("## \n- "),
+        )
+    }
+
+    @Test
+    fun picturesAreHttpsOnlyAndOursAre1080Wide() {
+        assertEquals("https://sdk.clomni.ai/v1/images/img_1?w=1080", RichText.pictureUrl("https://sdk.clomni.ai/v1/images/img_1"))
+        assertEquals(
+            "https://sdk.clomni.ai/v1/images/img_1?format=webp&w=1080",
+            RichText.pictureUrl("https://sdk.clomni.ai/v1/images/img_1?w=48&format=webp"),
+        )
+        assertEquals("another site's, as it is", "https://cdn.example.com/a.gif?w=10", RichText.pictureUrl("https://cdn.example.com/a.gif?w=10"))
+        assertEquals("not our picture", "https://example.com/images/logo.png", RichText.pictureUrl("https://example.com/images/logo.png"))
+        assertNull(RichText.pictureUrl("http://sdk.clomni.ai/v1/images/img_1"))
+        assertNull(RichText.pictureUrl("javascript:alert(1)"))
+        assertNull(RichText.pictureUrl("img_1"))
+        assertEquals("non-https is ignored", emptyList<Placed>(), RichText.parse("![a](http://example.com/a.png)"))
+        assertEquals(Block.Picture("https://example.com/a.png", ""), RichText.parse("  ![](https://example.com/a.png)  ").single().block)
+    }
+
+    @Test
+    fun aPictureTakesItsOwnRatioUpToOneAndAHalfItsWidth() {
+        assertEquals(16f / 9f, RichText.pictureRatio(null, null), 0.001f)
+        assertEquals(16f / 9f, RichText.pictureRatio(0f, 280f), 0.001f)
+        assertEquals("the GIF of the report", 498f / 280f, RichText.pictureRatio(498f, 280f), 0.001f)
+        assertEquals(1f, RichText.pictureRatio(500f, 500f), 0.001f)
+        assertEquals("a tall one is cut at 1.5", 1f / 1.5f, RichText.pictureRatio(100f, 400f), 0.001f)
+        assertEquals(16f / 9f, RichText.pictureRatio(Float.POSITIVE_INFINITY, 10f), 0.001f)
+    }
+
+    @Test
+    fun theFaqSearchReadsThePlainText() {
+        val answer = "## Kartla **ödəniş**\n![Terminal](https://sdk.clomni.ai/v1/images/img_9)\n1. Kartı seçin\n- [Qaydalar](https://example.com)"
+        assertEquals("Kartla ödəniş\nKartı seçin\nQaydalar", RichText.plainText(answer))
+        val item = FaqItem("faq_1", "Necə ödəyim?", answer, null)
+        assertTrue(HomePresenter.matches(item, "kartla"))
+        assertTrue(HomePresenter.matches(item, "qaydalar seçin"))
+        assertFalse("a picture's description is not text", HomePresenter.matches(item, "terminal"))
+        assertFalse("nor its address", HomePresenter.matches(item, "img_9"))
+        assertFalse("nor a marker", HomePresenter.matches(item, "##"))
+    }
+
+    @Test
+    fun aNewsItemAndAnAnswerCarryTheBlocksAndThePictureWord() {
+        val faq = FaqItem("faq_1", "Necə?", "## Addımlar\n![](https://sdk.clomni.ai/v1/images/img_2)", null)
+        val screen = HomePresenter(ClomniStrings("az"), TimeZone.getTimeZone("UTC"), now)
+            .faqItem(MessengerSnapshot(faq = listOf(faq)), "faq_1")!!
+        assertEquals(listOf(Block.Heading(text("Addımlar")), Block.Picture("https://sdk.clomni.ai/v1/images/img_2?w=1080", "")), screen.blocks.map { it.block })
+        assertEquals("Şəkil", screen.pictureLabel)
+        assertEquals("Image", HomePresenter(ClomniStrings("en"), TimeZone.getTimeZone("UTC"), now).faqItem(MessengerSnapshot(faq = listOf(faq)), "faq_1")!!.pictureLabel)
+    }
+
+    /** Fixture 120: the server's own example of every block, an ignored http picture and two lookalikes. */
+    @Test
+    fun theFaqFixtureReadsAsBlocks() {
+        val faq = ProtocolJson().parseFaq(ProtocolFiles.read("fixtures/120-faq-rich-text.json"))!!
+        assertEquals(
+            listOf(
+                Placed(Block.Heading(text("Park qaydası")), 0),
+                Placed(Block.Paragraph(text("Skuteri səkidə, keçidə mane olmadan saxlayın.")), RichText.LINE),
+                Placed(Block.Numbered("1.", text("Tətbiqdə «Gedişi bitir» düyməsinə basın")), RichText.GAP),
+                Placed(Block.Numbered("2.", text("Skuterin şəklini çəkin")), RichText.LIST),
+                Placed(Block.Numbered("3.", listOf(TextRun("Kilidin", bold = true), TextRun(" bağlandığını yoxlayın"))), RichText.LIST),
+                Placed(Block.Picture("https://app.clomni.ai/v1/images/img_Park2026Example0001?w=1080", "Park nümunəsi"), RichText.GAP),
+                Placed(Block.Paragraph(listOf(TextRun("Ətraflı: "), TextRun("qaydalar", link = "https://example.com/parking"))), RichText.GAP),
+            ),
+            RichText.parse(faq[0].answer),
+        )
+        assertEquals(
+            listOf(Block.Paragraph::class, Block.Picture::class, Block.Bullet::class, Block.Bullet::class),
+            RichText.parse(faq[1].answer).map { it.block::class },
+        )
+        assertEquals(
+            "another site's picture as it is, the http one left out, 10. a number, ### plain text",
+            listOf(
+                Block.Picture("https://cdn.example.com/map.png", "Xəritə"),
+                Block.Numbered("10.", text("Nömrə yazıldığı kimi göstərilir")),
+                Block.Paragraph(text("### Bu başlıq deyil, adi mətndir")),
+            ),
+            RichText.parse(faq[2].answer).map { it.block },
+        )
+        assertEquals(
+            "Park qaydası\nSkuteri səkidə, keçidə mane olmadan saxlayın.\nTətbiqdə «Gedişi bitir» düyməsinə basın\n" +
+                "Skuterin şəklini çəkin\nKilidin bağlandığını yoxlayın\nƏtraflı: qaydalar",
+            RichText.plainText(faq[0].answer),
+        )
+        // What a server gives an SDK before 1.0.8 (fixture 121) is plain text and links to this one: no pictures.
+        val before = ProtocolJson().parseFaq(ProtocolFiles.read("fixtures/121-faq-rich-text-before-1.0.8.json"))!!
+        assertTrue(before.flatMap { RichText.parse(it.answer) }.none { it.block is Block.Picture || it.block is Block.Heading })
+    }
+
+    /** Fixture 122: a news item's body, its picture ours at 1080 wide. */
+    @Test
+    fun theNewsFixtureReadsAsBlocks() {
+        val news = ProtocolJson().parseNews(ProtocolFiles.read("fixtures/122-news-rich-text.json"))!!.single()
+        val blocks = RichText.parse(news.bodyMarkdown!!).map { it.block }
+        assertEquals(
+            listOf(
+                Block.Heading::class, Block.Paragraph::class, Block.Numbered::class, Block.Numbered::class, Block.Picture::class,
+                Block.Bullet::class, Block.Bullet::class, Block.Paragraph::class,
+            ),
+            blocks.map { it::class },
+        )
+        assertEquals(Block.Picture("https://app.clomni.ai/v1/images/img_WinterZones2026x0003?w=1080", "Yeni zonalar"), blocks[4])
+        assertEquals(listOf(TextRun("Abunəçilərə", italic = true), TextRun(" əlavə 10%")), (blocks[6] as Block.Bullet).runs)
+    }
+
+    // A: the voice switch
+
+    @Test
+    fun composerVoiceOffTakesTheMicrophoneAway() {
+        fun composer(voice: Boolean?) = ChatPresenter(ClomniStrings("az"), TimeZone.getTimeZone("UTC"), now).screen(
+            ChatSnapshot(
+                config = Fixture.exampleConfig.let { config -> voice?.let { config.copy(composer = config.composer.copy(voice = it)) } ?: config },
+                load = MessengerSnapshot.Load.LOADED,
+            ),
+        ).composer
+        assertFalse(composer(false).voice)
+        assertTrue(composer(true).voice)
+        assertTrue("the example config says nothing: on, as before 1.0.8", composer(null).voice)
+        assertTrue("no config yet", ChatPresenter(ClomniStrings("az"), TimeZone.getTimeZone("UTC"), now).screen(ChatSnapshot()).composer.voice)
+        assertTrue("the attachments stay", composer(false).showsAttach)
+    }
+
+    @Test
+    fun aVoiceMessageRefusedAsDisabledSaysWhyAndOffersNoRetry() {
+        val voice = PendingMessage(
+            "conv_5521",
+            ClientMessage.Attachment(uploadId = "", caption = null, durationMs = 3_000, waveform = listOf(1, 2)),
+            null,
+            now,
+            upload = PendingUpload("voice.m4a", "audio/mp4", 4_000, "voice.m4a"),
+        )
+        val recording = folder.newFile("voice.m4a")
+        fun status(failed: PendingMessage, language: String = "az") = ChatPresenter(ClomniStrings(language), TimeZone.getTimeZone("UTC"), now)
+            .screen(
+                ChatSnapshot(
+                    config = Fixture.exampleConfig,
+                    conversation = ChatFixture.conversation("open"),
+                    pending = listOf(failed),
+                    localFiles = mapOf(failed.id to recording),
+                    load = MessengerSnapshot.Load.LOADED,
+                ),
+            )
+            .items.filterIsInstance<ChatItem.BubbleItem>().single().bubble.also { assertTrue(it.body is Bubble.VoiceBody) }.status
+        val refused = voice.copy(state = PendingMessage.State.FAILED, errorCode = "validation_failed", fields = mapOf("voice" to "disabled"))
+        assertEquals(Bubble.Status("Səsli mesaj göndərmək bu tətbiqdə bağlıdır", isFailure = true, retryId = null), status(refused))
+        assertEquals("Voice messages are turned off in this app", status(refused, "en")?.text)
+        assertEquals("Голосовые сообщения в этом приложении отключены", status(refused, "ru")?.text)
+        val other = voice.copy(state = PendingMessage.State.FAILED, errorCode = "validation_failed", fields = mapOf("file" to "too_large"))
+        assertEquals("another refusal: sent again on a tap", voice.id, status(other)?.retryId)
+    }
+
+    /**
+     * A recording under way when the config turns voice off: the recorder is closed (the screen drops it) before the
+     * finger comes up, so lifting it sends nothing.
+     */
+    @Test
+    fun aRecordingUnderWayWhenVoiceGoesOffIsNotSent() {
+        val time = FakeTime()
+        val mic = FakeMic(time)
+        val sent = mutableListOf<VoiceClip>()
+        var files = 0
+        val recorder = VoiceRecorderController(
+            mic = mic,
+            permission = { Permission.GRANTED },
+            askPermission = {},
+            newFile = { File(folder.root, "voice-${files++}.m4a") },
+            scheduler = time,
+            now = { time.now },
+            maxMs = 300_000,
+            send = { sent += it },
+        )
+        recorder.press()
+        time.advance(2_000)
+        recorder.close()
+        recorder.release()
+        recorder.send()
+        time.advance(1_000)
+        assertEquals(emptyList<VoiceClip>(), sent)
+        assertEquals(VoiceRecording.State.Idle, recorder.state)
+        assertEquals(1, mic.cancels)
+    }
+}
