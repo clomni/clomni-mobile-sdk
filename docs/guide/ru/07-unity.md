@@ -1,6 +1,6 @@
 # Unity
 
-Пакет для Unity — это мост на C# к нативным SDK для Android и iOS. Экраны остаются нативными. В редакторе и на
+Пакет для Unity - это мост на C# к нативным SDK для Android и iOS. Экраны остаются нативными. В редакторе и на
 других платформах вызовы ничего не делают, и первый вызов один раз сообщает об этом в логе.
 
 ## Требования
@@ -23,7 +23,7 @@
 
    > **Путь:** `Window → Package Manager → + → Add package from git URL → Add`
    >
-   > В Unity 6 пункт меню называется **Install package from git URL**, а кнопка — **Install**.
+   > В Unity 6 пункт меню называется **Install package from git URL**, а кнопка - **Install**.
    >
    > Документация: [docs.unity3d.com/Manual/upm-ui-giturl.html](https://docs.unity3d.com/Manual/upm-ui-giturl.html) (Unity 6), [docs.unity3d.com/2022.3/Documentation/Manual/upm-ui-giturl.html](https://docs.unity3d.com/2022.3/Documentation/Manual/upm-ui-giturl.html) (2022.3)
 
@@ -136,14 +136,14 @@ Clomni.MessengerClosed += () => Debug.Log("closed");
 Clomni.ConversationStarted += id => Debug.Log($"conversation {id}");
 Clomni.FlowCompleted += flowId => Debug.Log($"flow {flowId}");
 
-// Кнопка новости. Если есть слушатель, ссылку открывает игра; если нет — система.
+// Кнопка новости. Если есть слушатель, ссылку открывает игра; если нет - система.
 Clomni.OnLink += Application.OpenURL;
 ```
 
 Язык, звуки и оформление:
 
 ```csharp
-Clomni.SetLanguage("en");            // "az", "en", "ru"; null — как на телефоне
+Clomni.SetLanguage("en");            // "az", "en", "ru"; null - как на телефоне
 Clomni.SetSoundsEnabled(false);
 Clomni.SetTheme(primaryColor: "#0A66C2", mode: ClomniThemeMode.Dark);
 ```
@@ -196,7 +196,7 @@ public sealed class ClomniFirebaseBridge : MonoBehaviour
 
 - Android 13+: запросите разрешение на уведомления:
   `UnityEngine.Android.Permission.RequestUserPermission("android.permission.POST_NOTIFICATIONS")`.
-- Иконка уведомления — drawable в папке `.androidlib`, например
+- Иконка уведомления - drawable в папке `.androidlib`, например
   `Assets/Plugins/Android/ClomniRes.androidlib/res/drawable/ic_notification.png`; её имя передаётся через
   `Clomni.SetNotificationIcon("ic_notification")`.
 
@@ -239,7 +239,7 @@ public class ClomniListenerService extends ListenerService {
 
 Clomni ожидает APNs-токен устройства в виде hex, а не FCM-токен. Используйте пакет Unity Mobile Notifications
 (`com.unity.mobile.notifications`). В Project Settings → Mobile Notifications → iOS включите **Enable Push
-Notifications** — это добавит capability в проект Xcode.
+Notifications** - это добавит capability в проект Xcode.
 
 ```csharp
 using System.Collections;
@@ -294,4 +294,4 @@ Clomni при открытом Messenger возвращается false.
 | Xcode просит указать версию Swift | `SWIFT_VERSION = 5.0` для `UnityFramework` |
 | На Android уведомления приходят только при открытой игре | Нужен Java-сервис, описанный выше |
 
-Подробнее — в главе [Решение проблем](09-troubleshooting.md).
+Подробнее - в главе [Решение проблем](09-troubleshooting.md).

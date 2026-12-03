@@ -1,6 +1,6 @@
 # Flutter
 
-Плагин `clomni_flutter` — обёртка над нативными SDK для Android и iOS. Экраны остаются нативными.
+Плагин `clomni_flutter` - обёртка над нативными SDK для Android и iOS. Экраны остаются нативными.
 
 ## Требования
 
@@ -14,9 +14,9 @@
 flutter pub add clomni_flutter
 ```
 
-**iOS.** iOS SDK — это Swift-пакет:
+**iOS.** iOS SDK - это Swift-пакет:
 
-- Со Swift Package Manager (в актуальном Flutter включён по умолчанию; начиная с 3.24 — через
+- Со Swift Package Manager (в актуальном Flutter включён по умолчанию; начиная с 3.24 - через
   `flutter config --enable-swift-package-manager`) плагин подключает SDK сам.
 - С CocoaPods добавьте эту строку в `ios/Podfile`, внутри `target 'Runner'`, и выполните `pod install`. Без неё
   `pod install` остановится и выведет эту строку.
@@ -72,7 +72,7 @@ await Clomni.updateUser(language: 'az', customAttributes: {'plan': 'premium'});
 await Clomni.logout();
 ```
 
-О хеше — в главе [Идентификация пользователей](02-identity.md).
+О хеше - в главе [Идентификация пользователей](02-identity.md).
 
 Пока пользователь вошёл в приложение, вызывайте `loginUser` при каждом запуске, как будто он только что вошёл. Для того
 же пользователя SDK использует сохранённую сессию.
@@ -134,7 +134,7 @@ starts" через `startFlow` не запускается.
 import 'package:url_launcher/url_launcher.dart';
 
 await Clomni.onLink((url) => launchUrl(Uri.parse(url)));   // null: ссылки открывает система
-await Clomni.setLanguage('en');                            // 'az', 'en', 'ru'; null — как на телефоне
+await Clomni.setLanguage('en');                            // 'az', 'en', 'ru'; null - как на телефоне
 await Clomni.setSoundsEnabled(false);
 await Clomni.setTheme(primaryColor: '#0A66C2', mode: ClomniThemeMode.dark);
 ```
@@ -293,5 +293,5 @@ if (Platform.isIOS) {
 | iOS: `No such module 'ClomniMessenger'` в `ClomniNotifications.swift` | Добавьте пакет или pod в таргет Runner (шаг 2) |
 | На iOS нажатие на уведомление Clomni только открывает приложение | Нет делегата (шаги 3 и 4) или он назначен после `super.application(...)` |
 
-Ошибки на стороне Dart начинаются с `[Clomni]` в логе Flutter; нативные логи — в logcat (тег `Clomni`) и в консоли
-Xcode. Подробнее — в главе [Решение проблем](09-troubleshooting.md).
+Ошибки на стороне Dart начинаются с `[Clomni]` в логе Flutter; нативные логи - в logcat (тег `Clomni`) и в консоли
+Xcode. Подробнее - в главе [Решение проблем](09-troubleshooting.md).

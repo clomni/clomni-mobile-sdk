@@ -104,7 +104,7 @@ Clomni.updateUser(language: "az", customAttributes: ["plan": "premium"])
 Clomni.logout()
 ```
 
-О хеше — в главе [Идентификация пользователей](02-identity.md).
+О хеше - в главе [Идентификация пользователей](02-identity.md).
 
 Пока пользователь вошёл в приложение, вызывайте `loginUser` при каждом запуске, как будто он только что вошёл. Для того
 же пользователя SDK использует сохранённую сессию.
@@ -199,7 +199,7 @@ Clomni.onUnreadCountChanged = { count in print("unread \(count)") }
 ## Ссылки
 
 Кнопка новости может содержать веб-адрес или deep link вашего приложения. Если задан `onLink`, каждая ссылка приходит
-в приложение, и открывает её приложение. Если нет — ссылки открывает система.
+в приложение, и открывает её приложение. Если нет - ссылки открывает система.
 
 ```swift
 Clomni.onLink = { url in
@@ -214,16 +214,16 @@ Clomni.onLink = { url in
 ## Язык, звуки и оформление
 
 ```swift
-Clomni.setLanguage("en")          // az, en или ru; nil — как на телефоне
+Clomni.setLanguage("en")          // az, en или ru; nil - как на телефоне
 Clomni.setSoundsEnabled(false)
 Clomni.setTheme(primaryColor: "#0A66C2", typeface: "Montserrat", mode: .dark)
 ```
 
-- `setLanguage` выбирает один из языков, включённых в панели. `nil` или выключенный язык — и Messenger берёт язык
+- `setLanguage` выбирает один из языков, включённых в панели. `nil` или выключенный язык - и Messenger берёт язык
   телефона, а затем основной язык панели.
-- `setTheme`: цвет — `#RRGGBB`, режим — `.light`, `.dark` или `.system`. Каждый вызов заменяет предыдущий;
+- `setTheme`: цвет - `#RRGGBB`, режим - `.light`, `.dark` или `.system`. Каждый вызов заменяет предыдущий;
   неуказанное значение остаётся из панели.
-- Шрифт — это имя семейства шрифта из бандла приложения, указанного в `UIAppFonts` в `Info.plist`
+- Шрифт - это имя семейства шрифта из бандла приложения, указанного в `UIAppFonts` в `Info.plist`
   (`Montserrat-Regular.ttf` → `"Montserrat"`). Текст по-прежнему учитывает Dynamic Type. Только для шрифта:
   `Clomni.setTypeface("Montserrat")`.
 
@@ -296,7 +296,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUser
 - Оставьте оба метода делегата `@MainActor`, а не `nonisolated`. Система может вызвать их из фоновой очереди, а
   Swift вызывает системный completion handler там, где метод завершился. Если это произошло не в главном потоке,
   UIKit остановит приложение с ошибкой «Call must be made on main thread».
-- Запрашивайте разрешение на уведомления в подходящий для пользователей момент. В примере запрос при запуске — ради
+- Запрашивайте разрешение на уведомления в подходящий для пользователей момент. В примере запрос при запуске - ради
   краткости.
 - `Clomni.isClomniPush(userInfo)` отличает push от Clomni от ваших собственных, не обрабатывая его.
 
@@ -318,7 +318,7 @@ SDK сам сообщает окружение APNs каждого устрой�
 Без дополнительных шагов уведомление Clomni показывает заголовок («Leyla · Example») и текст. Notification Service
 Extension добавляет фото оператора.
 
-1. В Xcode: **File → New → Target → Notification Service Extension**. Deployment target — iOS 15 или новее.
+1. В Xcode: **File → New → Target → Notification Service Extension**. Deployment target - iOS 15 или новее.
 
    > **Путь:** `Xcode → File → New → Target… → iOS → Notification Service Extension → Next → Product Name → Finish`
    >
@@ -340,7 +340,7 @@ import UserNotifications
 /// изменений, как и push от Clomni, фото для которого не пришло вовремя: текст никогда его не ждёт.
 ///
 /// Использует только Foundation и UserNotifications; расширение не подключает Clomni SDK. Состояние защищено
-/// блокировкой: загрузка завершается в очереди URLSession, а срок — в другой.
+/// блокировкой: загрузка завершается в очереди URLSession, а срок - в другой.
 final class NotificationService: UNNotificationServiceExtension, @unchecked Sendable {
     private let lock = NSLock()
     private var contentHandler: ((UNNotificationContent) -> Void)?
@@ -377,7 +377,7 @@ final class NotificationService: UNNotificationServiceExtension, @unchecked Send
         finish(with: nil)
     }
 
-    /// Отдаёт уведомление iOS один раз — по тому, что наступит раньше: загрузка или срок.
+    /// Отдаёт уведомление iOS один раз - по тому, что наступит раньше: загрузка или срок.
     private func finish(with attachment: UNNotificationAttachment?) {
         lock.lock()
         let handler = contentHandler
@@ -427,5 +427,5 @@ final class NotificationService: UNNotificationServiceExtension, @unchecked Send
 | В списке Test push нет устройства | На телефоне не разрешены уведомления или `setDeviceToken` не вызывается |
 | Приложение падает при нажатии на уведомление с «Call must be made on main thread» | Пометьте методы делегата `@MainActor`, как выше |
 
-Логи — в консоли Xcode и в Console.app: subsystem `ai.clomni.messenger`, category `Clomni`. Подробнее — в главе
+Логи - в консоли Xcode и в Console.app: subsystem `ai.clomni.messenger`, category `Clomni`. Подробнее - в главе
 [Решение проблем](09-troubleshooting.md).

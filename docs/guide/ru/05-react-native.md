@@ -1,6 +1,6 @@
 # React Native
 
-Пакет `@clomni/react-native` — обёртка над нативными SDK для Android и iOS. Экраны остаются нативными.
+Пакет `@clomni/react-native` - обёртка над нативными SDK для Android и iOS. Экраны остаются нативными.
 
 ## Требования
 
@@ -49,7 +49,7 @@ export default {
 ```
 
 С `push: true` плагин добавляет на iOS entitlement `aps-environment` и фоновый режим `remote-notification`, а на
-Android — разрешение `POST_NOTIFICATIONS`. Иконка копируется как drawable `clomni_notification_icon`.
+Android - разрешение `POST_NOTIFICATIONS`. Иконка копируется как drawable `clomni_notification_icon`.
 
 В «голом» React Native-приложении (без Expo) добавьте два текста для iOS в `Info.plist` сами (см.
 [главу об iOS](04-ios.md#infoplist)).
@@ -60,7 +60,7 @@ Info.plist](04-ios.md#infoplist). На Android голосовым сообщен
 
 ## Инициализация
 
-Один раз, при запуске приложения, вне компонентов. Хорошее место — `index.js`: push может запустить приложение без
+Один раз, при запуске приложения, вне компонентов. Хорошее место - `index.js`: push может запустить приложение без
 экрана.
 
 ```js
@@ -89,7 +89,7 @@ Clomni.updateUser({ language: 'az', customAttributes: { plan: 'premium' } });
 Clomni.logout();
 ```
 
-О хеше — в главе [Идентификация пользователей](02-identity.md).
+О хеше - в главе [Идентификация пользователей](02-identity.md).
 
 Пока пользователь вошёл в приложение, вызывайте `loginUser` при каждом запуске, как будто он только что вошёл. Для того
 же пользователя SDK использует сохранённую сессию.
@@ -159,12 +159,12 @@ starts" через `startFlow` не запускается.
 import { Linking } from 'react-native';
 
 Clomni.onLink((url) => Linking.openURL(url));   // или ваш собственный роутер; null: ссылки открывает система
-Clomni.setLanguage('en');                       // 'az', 'en', 'ru'; null — как на телефоне
+Clomni.setLanguage('en');                       // 'az', 'en', 'ru'; null - как на телефоне
 Clomni.setSoundsEnabled(false);
 Clomni.setTheme({ primaryColor: '#0A66C2', typeface: 'Montserrat', mode: 'dark' });
 ```
 
-Шрифт — это имя семейства, которое вы используете в стилях `fontFamily`. На iOS шрифт должен быть в приложении и в
+Шрифт - это имя семейства, которое вы используете в стилях `fontFamily`. На iOS шрифт должен быть в приложении и в
 списке `UIAppFonts`; на Android React Native находит его в `android/app/src/main/assets/fonts` или `res/font`. Только
 для шрифта: `Clomni.setTypeface('Montserrat')`.
 

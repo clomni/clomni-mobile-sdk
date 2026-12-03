@@ -11,7 +11,7 @@ Clomni отправляет push-уведомления с вашими собс
 ## Android: service account JSON из Firebase
 
 > Панели нужен **service account JSON**, а не `google-services.json`. `google-services.json` кладётся в приложение и
-> лишь указывает проект. Service account JSON — это закрытый ключ, с которым сервер Clomni может отправлять
+> лишь указывает проект. Service account JSON - это закрытый ключ, с которым сервер Clomni может отправлять
 > сообщения через ваш проект.
 
 1. Откройте [Firebase console](https://console.firebase.google.com) и выберите проект, к которому относится
@@ -77,7 +77,7 @@ Firebase Cloud Messaging API (V1) в новых проектах Firebase вкл
 
    > **Путь:** `Certificates, Identifiers & Profiles → Keys → ваш ключ → Download`
    >
-   > **Key ID** указан под названием ключа. **Download** — в правом верхнем углу страницы.
+   > **Key ID** указан под названием ключа. **Download** - в правом верхнем углу страницы.
    >
    > Документация: [developer.apple.com/help/account/keys/get-a-key-identifier](https://developer.apple.com/help/account/keys/get-a-key-identifier/), [developer.apple.com/help/account/keys/revoke-edit-and-download-keys](https://developer.apple.com/help/account/keys/revoke-edit-and-download-keys/)
 
@@ -87,7 +87,7 @@ Firebase Cloud Messaging API (V1) в новых проектах Firebase вкл
    >
    > Документация: [developer.apple.com/help/account/basics/account-landing-page](https://developer.apple.com/help/account/basics/account-landing-page/)
 
-4. **Bundle ID** — это Bundle Identifier вашего приложения (Xcode → таргет → Signing & Capabilities), например
+4. **Bundle ID** - это Bundle Identifier вашего приложения (Xcode → таргет → Signing & Capabilities), например
    `com.example.app`.
 
 ### 3. Загрузите ключ в Clomni
@@ -102,13 +102,13 @@ Firebase Cloud Messaging API (V1) в новых проектах Firebase вкл
 4. **Bundle ID**.
 5. **Upload**.
 
-Панель проверяет форматы (Key ID и Team ID — 10 букв или цифр). Примет ли Apple ключ, станет понятно при первом
+Панель проверяет форматы (Key ID и Team ID - 10 букв или цифр). Примет ли Apple ключ, станет понятно при первом
 push: воспользуйтесь Test push.
 
 ## Test push
 
 Когда приложение запущено на телефоне с разрешёнными уведомлениями и передало токен, устройство появляется в списке
-**Test push** в разделе **Push**. Выберите его и нажмите **Send**. Ответ — это ответ самого FCM или APNs.
+**Test push** в разделе **Push**. Выберите его и нажмите **Send**. Ответ - это ответ самого FCM или APNs.
 
 | Ответ | Что значит | Что делать |
 |---|---|---|
