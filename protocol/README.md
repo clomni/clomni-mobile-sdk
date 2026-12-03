@@ -12,6 +12,7 @@ is [docs/audit.md](../docs/audit.md) (§15 maps Clomni messages to these types).
 | [schema/config.json](schema/config.json) | `GET /v1/mobile/config` |
 | [schema/news.json](schema/news.json) | `GET /v1/news` |
 | [schema/faq.json](schema/faq.json) | `GET /v1/faq` (SDK 1.0.7) |
+| [schema/appearance.json](schema/appearance.json) | the document the panel edits; the config is built from its published version |
 | [schema/push.json](schema/push.json) | Clomni keys of an FCM / APNs push |
 | [openapi.yaml](openapi.yaml) | Mobile API v1 (REST), OpenAPI 3.1; the realtime socket is described in its `info` |
 | [strings.json](strings.json) | the SDKs' UI texts in az, en and ru (see below) |
@@ -105,6 +106,39 @@ the first login instead of leaving users unverified.
   carries `resume_conversation_id`, the conversation `POST /conversations` would answer: every way of starting a new
   one opens it instead of an empty new one. null, or `single` false: a new conversation. The SDK goes by this id alone.
 
+## Voice switch, rich text and GIF (SDK 1.0.8)
+
+- `config.composer.voice` (absent: true) is the panel's «Səsli mesajlar» switch (appearance `composer.voice`,
+  published like the rest of the look). false: no microphone button, and the send and attachment buttons keep the
+  places they have while the field holds text; a recording in progress when such a config arrives is cancelled, not
+  sent. The server refuses a voice message (an audio upload sent with `duration_ms` or `waveform`) with
+  `400 validation_failed`, `fields: {"voice": "disabled"}`; the SDK shows `strings.voice_disabled`. An audio file
+  without them is a file and goes through. The team can still send voice messages to the user.
+- A news item's `body_markdown` and an FAQ `answer` are one block per line, each line read with its spaces trimmed:
+
+  | Line | Block |
+  |---|---|
+  | `## text` | heading (bold, 18) |
+  | `- text` | bullet item |
+  | `1. text` (any number, a dot, a space) | numbered item, the number as written |
+  | `![alt](https://…)` alone on its line | picture |
+  | anything else | paragraph; an empty line is a gap |
+
+  Inline, as before: `**bold**`, `*italic*`, `[text](url)` and bare addresses. Unknown syntax (`### text`, a table)
+  is plain text. A picture is drawn at the content width, its height from its own ratio (at most 1.5 times the
+  width), corners 12, with a soft placeholder while it loads; a tap opens the image viewer the chat has. A URL of
+  `GET /images` gets `?w=1080`; any other `https://` picture is loaded as is; anything else is skipped. The FAQ
+  search reads the plain text: no picture lines, no markers.
+- The panel uploads such a picture with `POST /api/v1/accounts/{account_id}/inboxes/{inbox_id}/app_sdk/appearance/images`,
+  `kind=content_image` (GIF, PNG, JPEG or WebP, up to 10 MB), and writes the answered `url` into the text. `GET /images`
+  makes 360, 720 and 1080 wide copies of it.
+- An SDK before 1.0.8 (by `X-Clomni-SDK`; a missing or unreadable version counts as before) gets from `GET /news`
+  and `GET /faq` a text it can read: a picture line becomes `[Şəkil](url)` (`Picture` in en, `Фото` in ru, by the
+  text's language) and `## text` becomes `**text**`; numbered lines stay as they are. Each variant has its own ETag.
+  The React Native, Flutter and Unity packages send the native SDK's header, so its version decides.
+- A GIF moves: an image message's `thumb_url` is the file itself for a GIF, and `GET /images` sends a GIF to its
+  original file whatever `w` and `format` ask, since a resized copy keeps only the first frame.
+
 ## Flow and the composer
 
 - A conversation (REST) and every `conversation.updated` carry `flow {active, awaiting}`, plus `flow_id` and
@@ -141,6 +175,7 @@ saying what the screen must show.
 | `107`–`108`, `114`–`115` | deleted messages (SDK 1.0.7): the user's own, an operator's over the socket; two that must fail |
 | `109`–`113` | tab bar, news on Home and FAQ (SDK 1.0.7): the config, the questions, none; two that must fail |
 | `116`–`117` | the conversation list with `resume_conversation_id` (SDK 1.0.7); one that must fail |
+| `118`-`123` | SDK 1.0.8: the config with voice messages off (and one that must fail), FAQ answers with headings, numbered items and pictures, the same answers as an SDK before 1.0.8 gets them, a news text with every block, an operator's GIF |
 
 Each file stands alone: the fixtures are cases, not one recorded conversation, so their `seq` and
 `created_at` are not meant to be read in sequence.

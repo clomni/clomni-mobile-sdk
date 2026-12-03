@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "faq_21",
+      "question": "Skuteri necə park edim?",
+      "answer": "**Park qaydası**\nSkuteri səkidə, keçidə mane olmadan saxlayın.\n\n1. Tətbiqdə «Gedişi bitir» düyməsinə basın\n2. Skuterin şəklini çəkin\n3. **Kilidin** bağlandığını yoxlayın\n\n[Şəkil](https://app.clomni.ai/v1/images/img_Park2026Example0001)\n\nƏtraflı: [qaydalar](https://example.com/parking)",
+      "updated_at": "2026-12-03T09:10:00.000Z"
+    },
+    {
+      "id": "faq_22",
+      "question": "Promokodu harada yazım?",
+      "answer": "Ödəniş ekranında «Promokod» sahəsinə yazın:\n\n[Şəkil](https://app.clomni.ai/v1/images/img_PromoGif2026Anim0002)\n\n- Bir gedişə bir promokod\n- *Müddəti* bitən kod qəbul olunmur",
+      "updated_at": "2026-12-03T09:12:00.000Z"
+    },
+    {
+      "id": "faq_23",
+      "question": "Başqa saytdakı şəkil",
+      "answer": "[Şəkil](https://cdn.example.com/map.png)\n[Şəkil](http://example.com/old.png)\n10. Nömrə yazıldığı kimi göstərilir\n### Bu başlıq deyil, adi mətndir",
+      "updated_at": "2026-12-03T09:15:00.000Z"
+    }
+  ]
+}

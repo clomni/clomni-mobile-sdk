@@ -565,5 +565,36 @@
     "schema": "conversation-list.json",
     "note": "Səhv: resume_conversation_id conv_ ilə başlamalıdır",
     "valid": false
+  },
+  {
+    "file": "118-config-voice-off.json",
+    "schema": "config.json",
+    "note": "Config, SDK 1.0.8: composer.voice false. Söhbətdə mikrofon düyməsi yoxdur; göndər və fayl düymələri sahədə mətn olanda olduğu yerdədir. Yazma gedərkən bu config gəlsə, yazı ləğv olunur, göndərilmir. Server səsli mesajı 400 validation_failed, fields {voice: disabled} ilə qaytarsa, strings.voice_disabled göstərilir"
+  },
+  {
+    "file": "119-invalid-config-voice-not-boolean.json",
+    "schema": "config.json",
+    "note": "Səhv: composer.voice true və ya false olmalıdır",
+    "valid": false
+  },
+  {
+    "file": "120-faq-rich-text.json",
+    "schema": "faq.json",
+    "note": "FAQ, SDK 1.0.8: cavabda başlıq (qalın, 18), nömrəli siyahı (nömrə yazıldığı kimi), şəkil bloku (məzmun eni, öz nisbəti, ən çox enin 1.5 qatı, künc 12, yüklənəndə yumşaq yer tutucu, toxunanda tam ekran), GIF hərəkət edir. Bizim /images ünvanına ?w=1080 əlavə olunur, başqa https şəkil olduğu kimi, http şəkil göstərilmir. «10.» nömrə kimi qalır, «###» adi mətndir. Axtarış yalnız düz mətndə: şəkil sətirləri və işarələr yox"
+  },
+  {
+    "file": "121-faq-rich-text-before-1.0.8.json",
+    "schema": "faq.json",
+    "note": "Eyni FAQ 1.0.8-dən köhnə SDK üçün (X-Clomni-SDK): şəkil sətri [Şəkil](url) linkidir, «## mətn» **mətn** olur, nömrəli sətirlər olduğu kimi qalır"
+  },
+  {
+    "file": "122-news-rich-text.json",
+    "schema": "news.json",
+    "note": "Xəbər, SDK 1.0.8: mətndə başlıq, nömrəli siyahı, şəkil, nöqtəli siyahı, qalın, kursiv və link; şəkil FAQ-dakı kimi çəkilir"
+  },
+  {
+    "file": "123-image-gif.json",
+    "schema": "message.json",
+    "note": "Əməkdaşın GIF şəkli, SDK 1.0.8: thumb_url faylın özüdür, balonda və tam ekranda hərəkət edir (498x280)"
   }
 ]

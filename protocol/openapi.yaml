@@ -8,7 +8,9 @@ info:
     REST and receives everything else over one WebSocket.
 
     **Rules every endpoint follows**
-    - Every request carries `X-Clomni-SDK: <platform>/<version>`, e.g. `android/1.0.0`.
+    - Every request carries `X-Clomni-SDK: <platform>/<version>`, e.g. `android/1.0.0`. The React Native, Flutter
+      and Unity packages send the native SDK's (`android/…`, `ios/…`). The server also answers an SDK by it where an
+      older one could not read the answer (the news' and the FAQ's text before 1.0.8).
     - Ids are prefixed strings (`conv_`, `msg_`, `usr_`, `upl_`, `flw_`, `frm_`). Clients never parse them or sort by
       them; messages are ordered by `seq`.
     - Times are UTC, ISO 8601.
@@ -400,6 +402,11 @@ paths:
         none; with `config.home.tab_bar` they are also the news tab. Cached like the config: keep the answer, send
         `If-None-Match`. Opening an item is recorded with `POST /events`
         (`{"event": "news_opened", "data": {"news_id": "news_12"}}`).
+
+        `body_markdown` may hold headings, numbered items and pictures (SDK 1.0.8, schema/news.json). An SDK before
+        1.0.8 (by `X-Clomni-SDK`; missing or unreadable counts as before) gets a text it can read instead: a picture
+        line becomes `[Şəkil](url)` (Picture, Фото by the text's language) and `## text` becomes `**text**`. The two
+        answers have different ETags.
       parameters:
         - $ref: '#/components/parameters/Sdk'
         - name: lang
@@ -443,6 +450,9 @@ paths:
         at least one. `answer` is the light markdown of a news item's body. The app searches question and answer
         itself. Cached like the news: keep the answer, send `If-None-Match`. Opening a question is recorded with
         `POST /events` (`{"event": "faq_opened", "data": {"faq_id": "faq_12"}}`).
+
+        Since SDK 1.0.8 an answer may hold headings, numbered items and pictures; the app searches its plain text
+        only. An SDK before 1.0.8 gets the same readable text as for the news, with its own ETag.
       parameters:
         - $ref: '#/components/parameters/Sdk'
         - name: lang
@@ -480,10 +490,12 @@ paths:
       operationId: getImage
       summary: An image of the config, in the size asked for
       description: |
-        Every image URL in the config (logo, header picture, bot and team avatars) is this endpoint. It answers with a
-        redirect to the picture at the width asked for, in WebP or PNG; the SDK picks the nearest size not smaller than
-        it needs for the screen density (a 28 pt logo at @3x: 96). No session and no SDK header needed, so an image
-        loader can fetch it as is.
+        Every image URL in the config (logo, header picture, bot and team avatars), a news cover and a picture in a
+        news text or an FAQ answer (SDK 1.0.8) is this endpoint. It answers with a redirect to the picture at the
+        width asked for, in WebP or PNG; the SDK picks the nearest size not smaller than it needs for the screen
+        density (a 28 pt logo at @3x: 96). A GIF is sent to the original file whatever `w` and `format` say, since a
+        smaller copy keeps only its first frame. No session and no SDK header needed, so an image loader can fetch
+        it as is.
       security: []
       parameters:
         - name: id
@@ -494,7 +506,7 @@ paths:
             pattern: '^img_[A-Za-z0-9]+$'
         - name: w
           in: query
-          description: 48, 96 or 144 for a logo or avatar; 360, 720 or 1080 for the header picture. The largest when left out.
+          description: 48, 96 or 144 for a logo or avatar; 360, 720 or 1080 for the header picture, a news cover and a picture in a text; 300, 600 or 1200 for a wordmark. The largest when left out.
           schema:
             type: integer
         - name: format
@@ -717,6 +729,10 @@ paths:
         a reply, and the message comes back with `reply_to {id, sender, excerpt, kind}`, as does an operator's
         reply from the panel. A message the user cannot see or that does not exist is `400` with
         `fields.reply_to: invalid`.
+
+        While the panel has voice messages off (`config.composer.voice` false, SDK 1.0.8), an `attachment` that is a
+        voice message (an audio upload with `duration_ms` or `waveform`) is `400` with `fields.voice: disabled`; the
+        SDK shows `strings.voice_disabled`. An audio file without them is a file and is sent.
       parameters:
         - $ref: '#/components/parameters/Sdk'
         - $ref: '#/components/parameters/ConversationId'

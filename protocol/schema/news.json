@@ -22,7 +22,7 @@
         "body_markdown": {
           "type": ["string", "null"],
           "maxLength": 5000,
-          "description": "The item's screen: **bold**, *italic*, [links](https://…) and - lists."
+          "description": "The item's screen, in the protocol's light markdown. One line is one block, read with its spaces trimmed: \"## text\" a heading (bold, 18); \"- text\" a bullet item; \"1. text\" a numbered item (any number, a dot, a space; the number shown as written); \"![alt](https://…)\" alone on its line a picture (SDK 1.0.8); an empty line a gap; anything else a paragraph. Inline: **bold**, *italic*, [text](url) and bare https:// addresses. Unknown syntax is plain text. A picture is drawn at the content width, its height from its own ratio (at most 1.5 times the width), corners 12, a soft placeholder while it loads; a tap opens the image viewer. A URL of GET /images gets ?w=1080; any other https:// picture is loaded as is; anything else is skipped. A GIF moves. An SDK before 1.0.8 (by X-Clomni-SDK) gets a text it can read: a picture line becomes [Şəkil](url) (en Picture, ru Фото, by the text's language) and \"## text\" becomes **text**."
         },
         "image_url": {
           "type": ["string", "null"],

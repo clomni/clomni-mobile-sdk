@@ -100,7 +100,11 @@
       "required": ["url"],
       "properties": {
         "url": { "type": "string", "format": "uri" },
-        "thumb_url": { "type": ["string", "null"], "format": "uri" },
+        "thumb_url": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "description": "A copy at most 480 wide for the bubble. For a GIF it is url itself, since a smaller copy keeps only the first frame (SDK 1.0.8 animates a GIF in the bubble and in the viewer)."
+        },
         "width": { "type": ["integer", "null"], "minimum": 1 },
         "height": { "type": ["integer", "null"], "minimum": 1 },
         "caption": { "type": ["string", "null"] }

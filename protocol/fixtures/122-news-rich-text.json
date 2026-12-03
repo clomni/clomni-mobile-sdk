@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "news_31",
+      "title": "Qış tarifləri",
+      "summary": "Dekabrdan yeni qiymətlər və zonalar",
+      "body_markdown": "## Nə dəyişir\nDekabrın 10-dan qış tarifləri qüvvəyə minir.\n\n1. Başlanğıc haqqı 0,50 ₼\n2. Dəqiqəsi 0,15 ₼\n\n![Yeni zonalar](https://app.clomni.ai/v1/images/img_WinterZones2026x0003)\n\n- Gecə 23:00-dan sonra endirim\n- *Abunəçilərə* əlavə 10%\n\nSualınız varsa [bizə yazın](https://example.com/help).",
+      "image_url": "https://app.clomni.ai/v1/images/img_WinterCover2026x0004",
+      "button": null,
+      "published_at": "2026-12-03T08:00:00.000Z"
+    }
+  ]
+}

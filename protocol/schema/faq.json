@@ -22,7 +22,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 5000,
-          "description": "The same light markdown as a news item's body_markdown: **bold**, *italic*, [links](https://…), - lists and line breaks."
+          "description": "The same light markdown as a news item's body_markdown (news.json): headings, bullet and numbered items, pictures (SDK 1.0.8), **bold**, *italic*, [links](https://…) and line breaks. The SDK searches its plain text: no picture lines, no markers. An SDK before 1.0.8 gets the same downgraded text as for the news."
         },
         "updated_at": { "type": "string", "format": "date-time" }
       },

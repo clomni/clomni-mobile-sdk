@@ -157,6 +157,17 @@
       "required": ["enabled"],
       "description": "Whether the app shows the FAQ (config faq). The questions themselves are edited apart from this document. Absent: off.",
       "properties": { "enabled": { "type": "boolean" } }
+    },
+    "composer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "SDK 1.0.8. What the user can send from the app's composer (config composer).",
+      "properties": {
+        "voice": {
+          "type": "boolean",
+          "description": "Voice messages: false hides the microphone and the server refuses a voice message from the app. The team can still send one. Absent: true."
+        }
+      }
     }
   },
   "$defs": {

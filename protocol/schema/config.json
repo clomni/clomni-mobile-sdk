@@ -131,7 +131,14 @@
     },
     "composer": {
       "type": "object",
-      "properties": { "attachments": { "type": "boolean" }, "emoji": { "type": "boolean" } }
+      "properties": {
+        "attachments": { "type": "boolean" },
+        "emoji": { "type": "boolean" },
+        "voice": {
+          "type": "boolean",
+          "description": "SDK 1.0.8. false: no microphone button; the send and attachment buttons keep the places they have while the field holds text. A recording in progress when a config with false arrives is cancelled, not sent. A voice message sent anyway is refused with 400 validation_failed, fields {\"voice\": \"disabled\"}, and the SDK shows strings.voice_disabled. The team can still send voice messages to the user. Absent (a server before 1.0.8): true."
+        }
+      }
     },
     "conversation": {
       "type": "object",
