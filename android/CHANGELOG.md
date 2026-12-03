@@ -1,5 +1,19 @@
 # ai.clomni:messenger (Android) changelog
 
+## 1.0.8
+
+- A news item and a FAQ answer read their text a line at a time: `## ` is a heading, `- ` a bullet, `1. ` a numbered
+  item with its number as written, and `![description](https://...)` alone on its line a picture. An empty line is a
+  gap. Bold, italic and links inside a line work as before; anything else is plain text.
+- A picture in the text is as wide as the text and as tall as its own shape makes it (at most one and a half times its
+  width), with rounded corners and a soft colour while it loads. A tap opens it full screen, and TalkBack reads its
+  description. A picture that is not https is left out. The FAQ search reads only the words.
+- GIFs move: in the conversation, in the full screen viewer, as a news cover and in a text (`io.coil-kt:coil-gif`).
+- With voice messages turned off in the panel (`composer.voice` false) there is no microphone; the send button and
+  the paper clip stay where they are. A recording under way when it is turned off is thrown away, not sent. A voice
+  message the server refuses for it says why («Səsli mesaj göndərmək bu tətbiqdə bağlıdır», `voice_disabled`) and
+  offers no retry.
+
 ## 1.0.7
 
 - A drag up or down that starts on a voice message scrolls the conversation: the waveform takes a drag only once it

@@ -1,5 +1,27 @@
 # Versiyalar
 
+## 1.0.8
+
+| Paket | Versiya |
+|---|---|
+| Android `ai.clomni:messenger` | 1.0.8 |
+| iOS `ClomniMessenger` | 1.0.8 |
+| React Native `@clomni/react-native` | 1.0.8 |
+| Flutter `clomni_flutter` | 1.0.8 |
+| Unity | `unity-1.0.8` teqi |
+
+Bütün platformalarda eynidir:
+- Xəbərlərdə və FAQ cavablarında başlıq, nöqtəli və nömrəli siyahı, şəkil ola bilər. Hamısı paneldəki redaktorla
+  yazılır. Şəkil mətnin eni qədərdir, basanda tam ekranda açılır, ekran oxuyucusu onun təsvirini oxuyur.
+- GIF-lər hərəkət edir: söhbətdə, tam ekran baxışda, xəbərin üz şəklində və mətndə.
+- Kanalın ayarlarında «Səsli mesajlar» açarı ilə tətbiq istifadəçiləri üçün səsli mesajı söndürmək olar. Onda
+  tətbiqdə mikrofon olmur. Əməkdaşlar yenə səsli mesaj göndərə bilir.
+
+Kodda heç nə dəyişmir, yeni funksiyalar paneldən gəlir. Yeniləmək üçün versiyanı 1.0.8 edin: Android
+`ai.clomni:messenger:1.0.8`, iOS 1.0.8, React Native `@clomni/react-native@1.0.8`, Flutter `clomni_flutter: ^1.0.8`,
+Unity `#unity-1.0.8` (sonra EDM4U ilə resolve). 1.0.7 və köhnə versiyalı tətbiq xəbərləri və cavabları yenə göstərir,
+şəkillərin yerində keçid olur.
+
 ## 1.0.7
 
 | Paket | Versiya |

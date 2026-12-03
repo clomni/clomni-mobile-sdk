@@ -1,5 +1,27 @@
 # Sürümler
 
+## 1.0.8
+
+| Paket | Sürüm |
+|---|---|
+| Android `ai.clomni:messenger` | 1.0.8 |
+| iOS `ClomniMessenger` | 1.0.8 |
+| React Native `@clomni/react-native` | 1.0.8 |
+| Flutter `clomni_flutter` | 1.0.8 |
+| Unity | `unity-1.0.8` etiketi |
+
+Tüm platformlarda aynı:
+- Haberlerde ve SSS cevaplarında başlık, madde işaretli ve numaralı liste ve resim olabilir; hepsi paneldeki
+  editörle yazılır. Resim metnin genişliğindedir, dokununca tam ekran açılır, ekran okuyucu açıklamasını okur.
+- GIF'ler hareket eder: sohbette, tam ekran görüntüleyicide, haber kapağında ve metinde.
+- Kanal ayarlarındaki «Sesli mesajlar» anahtarıyla uygulama kullanıcıları için sesli mesaj kapatılabilir. O zaman
+  uygulamada mikrofon olmaz; ekibiniz yine sesli mesaj gönderebilir.
+
+Kodda değişiklik gerekmez, yeni özellikler panelden gelir. Güncellemek için sürümü 1.0.8 yapın: Android
+`ai.clomni:messenger:1.0.8`, iOS 1.0.8, React Native `@clomni/react-native@1.0.8`, Flutter `clomni_flutter: ^1.0.8`,
+Unity `#unity-1.0.8` (ardından EDM4U ile resolve). 1.0.7 veya daha eski sürümdeki bir uygulama haberleri ve cevapları
+yine gösterir, her resmin yerinde bir bağlantı olur.
+
 ## 1.0.7
 
 | Paket | Sürüm |

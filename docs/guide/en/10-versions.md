@@ -1,5 +1,27 @@
 # Versions
 
+## 1.0.8
+
+| Package | Version |
+|---|---|
+| Android `ai.clomni:messenger` | 1.0.8 |
+| iOS `ClomniMessenger` | 1.0.8 |
+| React Native `@clomni/react-native` | 1.0.8 |
+| Flutter `clomni_flutter` | 1.0.8 |
+| Unity | tag `unity-1.0.8` |
+
+The same on every platform:
+- News and FAQ answers can have headings, bullet and numbered lists and pictures, written in the panel's editor. A
+  picture is as wide as the text, a tap opens it full screen, and screen readers read its description.
+- GIFs move: in the conversation, in the full screen viewer, as a news cover and in a text.
+- Voice messages can be turned off for the app's users with the «Voice messages» switch in the channel's settings.
+  Then there is no microphone in the app; your team can still send voice messages.
+
+No code changes; the new features come from the panel. To update, set the version to 1.0.8: Android
+`ai.clomni:messenger:1.0.8`, iOS 1.0.8, React Native `@clomni/react-native@1.0.8`, Flutter `clomni_flutter: ^1.0.8`,
+Unity `#unity-1.0.8` (then resolve with EDM4U). An app on 1.0.7 or older still shows the news and the answers, with a
+link in place of each picture.
+
 ## 1.0.7
 
 | Package | Version |
