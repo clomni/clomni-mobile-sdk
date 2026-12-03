@@ -26,6 +26,8 @@ jobs:
     defaults:
       run:
         working-directory: android
+        # bash: -o pipefail, so the step still fails when Gradle does, its output going through tee.
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -39,7 +41,12 @@ jobs:
       # in android-device.yml), and the sample. Then the provider-collision fixture (CM-185): an app whose own manifest,
       # or a library's, declares androidx's FileProvider under another authority still merges with the SDK, and both
       # providers hand out their files.
-      - run: ./gradlew --no-daemon :messenger:verifyPaparazziDebug :messenger:koverVerifyDebug :messenger:koverXmlReportDebug :messenger:apiCheck :messenger:checkAarSize :messenger:assembleDebugAndroidTest :sample:assembleDebug :fixtures:provider-collision:testAppDebugUnitTest :fixtures:provider-collision:testLibraryDebugUnitTest
+      - run: ./gradlew --no-daemon :messenger:verifyPaparazziDebug :messenger:koverVerifyDebug :messenger:koverXmlReportDebug :messenger:apiCheck :messenger:checkAarSize :messenger:assembleDebugAndroidTest :sample:assembleDebug :fixtures:provider-collision:testAppDebugUnitTest :fixtures:provider-collision:testLibraryDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+      # The failed tests (a Paparazzi picture that changed is one) and Gradle's reasons as annotations on the run's
+      # page and in the check-runs API, so a failure says what failed without the log.
+      - name: Failures as annotations
+        if: failure()
+        run: python3 ../scripts/ci-annotate-gradle.py "$RUNNER_TEMP/gradle.log" .
       - if: always()
         uses: actions/upload-artifact@v4
         with:
