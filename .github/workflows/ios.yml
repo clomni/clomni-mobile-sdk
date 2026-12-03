@@ -12,13 +12,19 @@ on:
       - 'Package.swift'
       - '.github/workflows/ios.yml'
   push:
-    branches: [main]
+    # A release-* branch runs it as main does: the release is checked before it is merged.
+    branches: [main, 'release-*']
     paths:
       - 'ios/**'
       - 'protocol/**'
       - 'ClomniMessenger.podspec'
       - 'Package.swift'
       - '.github/workflows/ios.yml'
+
+# bash: -o pipefail, so a step whose output goes through tee still fails when its xcodebuild does.
+defaults:
+  run:
+    shell: bash
 
 jobs:
   test:
@@ -34,7 +40,7 @@ jobs:
 
       # The tests read protocol/fixtures from the checkout, so a fixture change runs them too.
       - name: swift test
-        run: swift test --enable-code-coverage
+        run: swift test --enable-code-coverage 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       # Linux has no UIKit or SwiftUI; this is where the UI code gets compiled.
       - name: Build for the iOS Simulator
@@ -44,6 +50,7 @@ jobs:
           -destination 'generic/platform=iOS Simulator'
           -skipPackagePluginValidation
           CODE_SIGNING_ALLOWED=NO
+          2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       # A package with one library gets one scheme, named after it, and it carries the test targets too.
       # The snapshot tests need UIKit. A run without references records them and passes; the pictures are in the
@@ -56,6 +63,7 @@ jobs:
           -only-testing:ClomniMessengerTests
           -skipPackagePluginValidation
           CODE_SIGNING_ALLOWED=NO
+          2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Keep the snapshots
         if: always()
@@ -75,7 +83,7 @@ jobs:
             -scheme ClomniExample \
             -destination 'generic/platform=iOS Simulator' \
             -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       # DoD 11: the SDK as a Release arm64 framework is at most 3 MB; the step prints the sizes.
       - name: Framework size
@@ -84,6 +92,12 @@ jobs:
       # CocoaPods builds every target as one module; the podspec's -package-name keeps it building.
       - name: pod lib lint
         run: pod lib lint ClomniMessenger.podspec --platforms=ios
+
+      # The compiler's errors and the failed assertions of the steps above, as annotations on the run's page (and in
+      # the check-runs API): file, line and message without opening the log.
+      - name: Errors as annotations
+        if: failure()
+        run: scripts/ci-annotate-errors.sh "$RUNNER_TEMP/build.log"
 
   # DESIGN-PASS-3 H1, H2, H4 on a simulator: the Example app's UI tests (ios/Example/ClomniExampleUITests) open the
   # messenger's conversation in its page sheet with a fixed conversation, bring up the software keyboard and measure
@@ -142,6 +156,11 @@ jobs:
           -resultBundlePath ui-tests.xcresult
           -skipPackagePluginValidation
           CODE_SIGNING_ALLOWED=NO
+          2>&1 | tee -a "$RUNNER_TEMP/ui-tests.log"
+
+      - name: Errors as annotations
+        if: failure()
+        run: scripts/ci-annotate-errors.sh "$RUNNER_TEMP/ui-tests.log"
 
       - name: Keep the screenshots
         if: always()

@@ -25,6 +25,14 @@ on:
       - 'ios/**'
       - 'ClomniMessenger.podspec'
       - '.github/workflows/react-native-ios.yml'
+  # A release-* branch: the wrapper is built against the release's iOS SDK before it is merged.
+  push:
+    branches: ['release-*']
+    paths:
+      - 'react-native/**'
+      - 'ios/**'
+      - 'ClomniMessenger.podspec'
+      - '.github/workflows/react-native-ios.yml'
 
 permissions:
   contents: read

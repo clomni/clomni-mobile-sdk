@@ -8,7 +8,8 @@ on:
       - 'protocol/**'
       - '.github/workflows/android.yml'
   push:
-    branches: [main]
+    # A release-* branch runs it as main does: the release is checked before it is merged.
+    branches: [main, 'release-*']
     paths:
       - 'android/**'
       - 'protocol/**'
