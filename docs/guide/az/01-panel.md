@@ -73,6 +73,7 @@ qaytarır. Altında bölmələr üç qrupdadır. SDK üçün lazım olanlar:
 | MESSENGER | Görünüş | Rənglər, loqo, mətnlər, dillər, ana səhifənin kartları, tema |
 | | Flow-lar | Bu kanalın flow-ları, nə ilə başladıqlarına görə |
 | | Xəbərlər | Messenger-in ana səhifəsindəki xəbərlər |
+| | FAQ | Tətbiqin «Suallar» bölməsindəki suallar və cavablar |
 | | CSAT | Söhbət həll olunanda müştəridən qiymət istəmək: sorğu, göstərmə növü, mesaj |
 | | Bot konfiqurasiyası | Tətbiqdən gələn söhbətlərə operatordan əvvəl cavab verən bot (hesabda botlar açıqdırsa) |
 | INBOX | Analitika | Aktiv cihazlar, söhbətlər, push-lar, SDK versiyaları |
@@ -167,6 +168,10 @@ aşağıdan məsafəsi ilə birlikdə. Tətbiqin kodda verdiyi dəyər (`setThem
 
 ![Görünüş bölməsi: tema və üzən düymə](../images/panel-appearance-theme-az.png)
 
+**Səsli mesajlar** açarı da **Tema** bölməsindədir (v2 paneldə **Görünüş › Söhbət**). Söndürüb dərc etsəniz,
+istifadəçi tətbiqdən səsli mesaj göndərə bilməz: SDK 1.0.8 və yenisində mikrofon görünmür. Əməkdaşlar yenə səsli
+mesaj göndərə bilər. Köhnə SDK-lı tətbiqdə mikrofon görünür, amma server səsli mesajı rədd edir.
+
 ### Flow-lar
 
 ![Flow-lar bölməsi](../images/panel-flows-az.png)
@@ -205,14 +210,28 @@ siyahıya qaytarır.
 ![Xəbərlər: redaktor](../images/panel-news-editor-az.png)
 
 1. **Üz şəkli**: 16:9, ən çox 5 MB, eni ən az 720 px.
-2. **Başlıq** və **Qısa mətn** ana səhifədəki kartda görünür, **Tam mətn** xəbər açılanda. Tam mətndə `**qalın**`,
-   `*kursiv*`, link və siyahı işlətmək olar. Sahələrin üstündəki dil düymələri redaktə etdiyiniz dili dəyişir.
+2. **Başlıq** və **Qısa mətn** ana səhifədəki kartda görünür, **Tam mətn** xəbər açılanda. Tam mətn redaktorla
+   yazılır (bax: Mətn redaktoru). Sahələrin üstündəki dil düymələri redaktə etdiyiniz dili dəyişir.
    Azərbaycanca mətn məcburidir. İngiliscə və ya rusca boş qalsa, Azərbaycanca mətn göstərilir.
 3. **Düymə** (istəyə görə): mətni və veb ünvanı və ya tətbiqinizin deep link-i (platformanızın bölməsində
    `onLink`-ə baxın).
 4. **Saxla** dəyişiklikləri saxlayır, yeni xəbər qaralama qalır. **Dərc et** xəbəri saxlayıb tətbiqlərə göndərir.
    Dərc olunmuş xəbərdə bu düymə **Geri çək** olur.
 5. **Tətbiqdə**: ana səhifədəki kart və açılmış xəbər, müştərinin gördüyü kimi. Hər dəyişikliyə uyğun yenilənir.
+
+### FAQ
+
+Suallar tətbiqin «Suallar» bölməsində görünür, ilk suallar ana səhifədə kart kimi. **Yeni sual** sualı və cavabı
+yazmaq üçündür, **Dərc et** onu tətbiqlərə göndərir. Sıranı dəyişmək üçün sətri sürüşdürün. FAQ tətbiqdə yalnız
+**Görünüş › Ana səhifə** bölməsində **FAQ** açarı açılıb dərc olunanda görünür.
+
+### Mətn redaktoru
+
+Xəbərin tam mətni və FAQ cavabı eyni redaktorla yazılır. Alətlər: **Qalın**, **Kursiv**, **Link**, **Başlıq**,
+**Siyahı**, **Nömrəli siyahı** və **Şəkil əlavə et**. Şəkil GIF, PNG, JPEG və ya WebP ola bilər, ən çox 10 MB.
+Tətbiqdə şəkil mətnin eni qədər görünür, basanda tam ekranda açılır, GIF hərəkət edir.
+
+SDK 1.0.8-dən əvvəlki tətbiqlərdə şəkil link kimi, başlıq qalın mətn kimi görünür.
 
 ### Təlimat
 

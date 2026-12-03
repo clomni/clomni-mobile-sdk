@@ -72,6 +72,7 @@ inboxes. Below it are the sections, in three groups. The ones you need for the S
 | MESSENGER | Appearance | Colours, logo, texts, languages, Home cards, theme |
 | | Flows | The flows of this inbox, by what starts them |
 | | News | News items on the Messenger's Home screen |
+| | FAQ | The questions and answers in the app's FAQ tab |
 | | CSAT | Asking the customer for a rating when a conversation is resolved: the survey, its display type, the message |
 | | Bot Configuration | A bot that answers conversations from the app before an agent does (when bots are on for the account) |
 | INBOX | Analytics | Active devices, conversations, pushes, SDK versions |
@@ -167,6 +168,11 @@ over the panel.
 
 ![Appearance: theme and floating button](../images/panel-appearance-theme-en.png)
 
+The **Voice messages** switch is in the **Theme** section too (**Appearance › Conversation** in the v2 panel). Turn it
+off and publish, and users cannot send voice messages from the app: SDK 1.0.8 and newer show no microphone. Your team
+can still send voice messages. An app on an older SDK still shows the microphone, but the server refuses the voice
+message.
+
 ### Flows
 
 ![Flows](../images/panel-flows-en.png)
@@ -205,14 +211,28 @@ list.
 ![News: the editor](../images/panel-news-editor-en.png)
 
 1. **Cover image**: 16:9, up to 5 MB, at least 720 px wide.
-2. **Title** and **Short text** are on the Home card, **Full text** shows when the item is opened. The full text
-   takes `**bold**`, `*italic*`, links and lists. The language buttons above the fields switch the language you
+2. **Title** and **Short text** are on the Home card, **Full text** shows when the item is opened. The full text is
+   written in the text editor (see Text editor below). The language buttons above the fields switch the language you
    edit. Azerbaijani is required; where English or Russian is empty, the Azerbaijani text is shown.
 3. **Button** (optional): its text and a web address or a deep link of your app (see `onLink` in your platform's
    chapter).
 4. **Save** keeps your changes; a new item stays a draft. **Publish** saves and sends the item to the apps. On a
    published item the button reads **Unpublish**.
 5. **In the app**: the card on Home and the opened item, as the customer sees them. It follows each change.
+
+### FAQ
+
+The questions show in the app's FAQ tab, and the first ones as cards on Home. **New question** is where you write a
+question and its answer; **Publish** sends it to the apps. Drag a row to change the order. The app shows the FAQ only
+when the **FAQ** switch under **Appearance › Home** is on and published.
+
+### Text editor
+
+A news item's full text and an FAQ answer are written in the same editor. Its tools: **Bold**, **Italic**, **Link**,
+**Heading**, **Bulleted list**, **Numbered list** and **Add a picture**. A picture can be a GIF, PNG, JPEG or WebP,
+up to 10 MB. In the app a picture is as wide as the text, a tap opens it full screen, and a GIF moves.
+
+Apps on an SDK older than 1.0.8 show a picture as a link and a heading as bold text.
 
 ### Guide
 

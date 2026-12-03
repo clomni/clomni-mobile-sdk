@@ -14,13 +14,14 @@ The same on every platform:
 - News and FAQ answers can have headings, bullet and numbered lists and pictures, written in the panel's editor. A
   picture is as wide as the text, a tap opens it full screen, and screen readers read its description.
 - GIFs move: in the conversation, in the full screen viewer and in the pictures of news and FAQ answers.
-- Voice messages can be turned off for the app's users with the «Voice messages» switch in the channel's settings.
+- Voice messages can be turned off for the app's users with the **Voice messages** switch in the channel's settings.
   Then there is no microphone in the app; your team can still send voice messages.
 
 No code changes; the new features come from the panel. To update, set the version to 1.0.8: Android
 `ai.clomni:messenger:1.0.8`, iOS 1.0.8, React Native `@clomni/react-native@1.0.8`, Flutter `clomni_flutter: ^1.0.8`,
 Unity `#unity-1.0.8` (then resolve with EDM4U). An app on 1.0.7 or older still shows the news and the answers, with a
-link in place of each picture.
+link in place of each picture and bold text in place of each heading. With voice messages off, such an app still shows
+the microphone, but the server refuses the voice message.
 
 ## 1.0.7
 
@@ -33,13 +34,13 @@ link in place of each picture.
 | Unity | tag `unity-1.0.7` |
 
 The same on every platform:
-- The user deletes their own message while the conversation is open: press and hold it, then «Delete». A closed
+- The user deletes their own message while the conversation is open: press and hold it, then **Delete**. A closed
   conversation's messages cannot be deleted. A deleted message shows as "This message was deleted" on both sides. In the
   panel, operators can delete a message and reply to one (quote it) too.
 - A bottom tab bar: Home, Chats (with the unread count), News, FAQ. Switched on in the panel under Appearance › Home.
 - FAQ: the questions and answers written in the panel's FAQ section, with search. Home can show the first three as a
   card.
-- Home shows as many news items as the panel chooses (1–3, two by default); the rest are in News.
+- Home shows as many news items as the panel chooses (1-3, two by default); the rest are in News.
 - On iOS 18 a drag that started on a message did not scroll the conversation; now it does, on a voice message too
   (also on Android). On iOS, tapping Send twice quickly no longer sends the message twice.
 

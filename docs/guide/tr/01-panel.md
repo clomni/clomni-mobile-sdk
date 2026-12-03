@@ -73,6 +73,7 @@ kutuları listesine döner. Altında üç gruba ayrılmış bölümler bulunur. 
 | MESSENGER | Appearance | Renkler, logo, metinler, diller, ana sayfa kartları, tema |
 | | Flows | Bu gelen kutusunun akışları, neyle başladıklarına göre |
 | | News | Messenger'ın ana sayfasındaki haberler |
+| | FAQ | Uygulamanın SSS bölümündeki sorular ve cevaplar |
 | | CSAT | Konuşma çözüldüğünde müşteriden puan istemek: anket, gösterim türü, mesaj |
 | | Bot Configuration | Uygulamadan gelen konuşmalara temsilciden önce yanıt veren bot (hesapta botlar açıksa) |
 | INBOX | Analytics | Aktif cihazlar, konuşmalar, push'lar, SDK sürümleri |
@@ -168,6 +169,10 @@ birlikte bulunur. Uygulamanın kodda verdiği değer (`setTheme`, `setLauncherVi
 
 ![Appearance: tema ve yüzen düğme](../images/panel-appearance-theme-en.png)
 
+**Voice messages** anahtarı da **Theme** bölümündedir (v2 panelde **Appearance › Conversation**). Kapatıp
+yayınlarsanız kullanıcı uygulamadan sesli mesaj gönderemez: SDK 1.0.8 ve sonrasında mikrofon görünmez. Ekibiniz yine
+sesli mesaj gönderebilir. Eski SDK'lı bir uygulamada mikrofon görünür, ama sunucu sesli mesajı reddeder.
+
 ### Flows
 
 ![Flows](../images/panel-flows-en.png)
@@ -206,14 +211,28 @@ listeye döner.
 ![News: düzenleyici](../images/panel-news-editor-en.png)
 
 1. **Cover image**: 16:9, en fazla 5 MB, en az 720 px genişlik.
-2. **Title** ve **Short text** ana sayfadaki kartta, **Full text** ise haber açıldığında görünür. Tam metinde
-   `**bold**`, `*italic*`, bağlantı ve liste kullanılabilir. Alanların üstündeki dil düğmeleri düzenlediğiniz dili
+2. **Title** ve **Short text** ana sayfadaki kartta, **Full text** ise haber açıldığında görünür. Tam metin
+   editörle yazılır (aşağıda Metin editörü bölümüne bakın). Alanların üstündeki dil düğmeleri düzenlediğiniz dili
    değiştirir. Azerbaycanca metin zorunludur; İngilizce veya Rusça boş kalırsa Azerbaycanca metin gösterilir.
 3. **Button** (isteğe bağlı): metni ve bir web adresi ya da uygulamanızın bir deep link'i (platform bölümünüzde
    `onLink` kısmına bakın).
 4. **Save** değişiklikleri kaydeder; yeni haber taslak olarak kalır. **Publish** haberi kaydedip uygulamalara
    gönderir. Yayınlanmış bir haberde bu düğme **Unpublish** olur.
 5. **In the app**: ana sayfadaki kart ve açılmış haber, müşterinin gördüğü gibi. Her değişiklikle güncellenir.
+
+### FAQ
+
+Sorular uygulamanın SSS bölümünde, ilk sorular da ana sayfada kart olarak görünür. **New question** ile soruyu ve
+cevabını yazın, **Publish** onu uygulamalara gönderir. Sırayı değiştirmek için satırı sürükleyin. Uygulama SSS'yi
+yalnızca **Appearance › Home** bölümündeki **FAQ** anahtarı açılıp yayınlandığında gösterir.
+
+### Metin editörü
+
+Haberin tam metni ve SSS cevabı aynı editörle yazılır. Araçlar: **Bold**, **Italic**, **Link**, **Heading**,
+**Bulleted list**, **Numbered list** ve **Add a picture**. Resim GIF, PNG, JPEG veya WebP olabilir, en fazla 10 MB.
+Uygulamada resim metnin genişliğindedir, dokununca tam ekran açılır, GIF hareket eder.
+
+1.0.8'den eski SDK'lı uygulamalarda resim bağlantı olarak, başlık kalın metin olarak görünür.
 
 ### Guide
 

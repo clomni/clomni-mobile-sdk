@@ -20,7 +20,8 @@ Tüm platformlarda aynı:
 Kodda değişiklik gerekmez, yeni özellikler panelden gelir. Güncellemek için sürümü 1.0.8 yapın: Android
 `ai.clomni:messenger:1.0.8`, iOS 1.0.8, React Native `@clomni/react-native@1.0.8`, Flutter `clomni_flutter: ^1.0.8`,
 Unity `#unity-1.0.8` (ardından EDM4U ile resolve). 1.0.7 veya daha eski sürümdeki bir uygulama haberleri ve cevapları
-yine gösterir, her resmin yerinde bir bağlantı olur.
+yine gösterir: her resmin yerinde bir bağlantı, her başlığın yerinde kalın metin olur. Sesli mesajlar kapalıysa böyle
+bir uygulamada mikrofon görünür, ama sunucu sesli mesajı reddeder.
 
 ## 1.0.7
 
@@ -39,7 +40,7 @@ Tüm platformlarda aynı:
 - Alt menü: Ana sayfa, Sohbetler (okunmamış sayısıyla), Haberler, Sorular. Panelde Görünüm › Ana sayfa bölümünden açılır.
 - Sorular (SSS): paneldeki SSS bölümünde yazılan sorular ve cevaplar, aramayla. Ana sayfada ilk 3 soru kart olarak
   gösterilebilir.
-- Ana sayfa panelde seçilen sayıda (1–3, varsayılan 2) haber gösterir, gerisi Haberler bölümündedir.
+- Ana sayfa panelde seçilen sayıda (1-3, varsayılan 2) haber gösterir, gerisi Haberler bölümündedir.
 - iOS 18'de mesajın üzerinden başlayan kaydırma sohbeti kaydırmıyordu, artık kaydırıyor; sesli mesajın üzerinden de
   (Android'de de). iOS'ta "Gönder"e iki kez hızlı basınca mesaj iki kez gitmiyor.
 
