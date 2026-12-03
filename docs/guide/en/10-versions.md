@@ -13,7 +13,7 @@
 The same on every platform:
 - News and FAQ answers can have headings, bullet and numbered lists and pictures, written in the panel's editor. A
   picture is as wide as the text, a tap opens it full screen, and screen readers read its description.
-- GIFs move: in the conversation, in the full screen viewer, as a news cover and in a text.
+- GIFs move: in the conversation, in the full screen viewer and in the pictures of news and FAQ answers.
 - Voice messages can be turned off for the app's users with the «Voice messages» switch in the channel's settings.
   Then there is no microphone in the app; your team can still send voice messages.
 

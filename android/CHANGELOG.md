@@ -8,7 +8,8 @@
 - A picture in the text is as wide as the text and as tall as its own shape makes it (at most one and a half times its
   width), with rounded corners and a soft colour while it loads. A tap opens it full screen, and TalkBack reads its
   description. A picture that is not https is left out. The FAQ search reads only the words.
-- GIFs move: in the conversation, in the full screen viewer, as a news cover and in a text (`io.coil-kt:coil-gif`).
+- GIFs move: in the conversation, in the full screen viewer and in the pictures of a news item's or an answer's
+  text (`io.coil-kt:coil-gif`).
 - With voice messages turned off in the panel (`composer.voice` false) there is no microphone; the send button and
   the paper clip stay where they are. A recording under way when it is turned off is thrown away, not sent. A voice
   message the server refuses for it says why («Səsli mesaj göndərmək bu tətbiqdə bağlıdır», `voice_disabled`) and

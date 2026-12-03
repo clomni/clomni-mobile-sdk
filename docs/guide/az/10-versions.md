@@ -13,7 +13,7 @@
 Bütün platformalarda eynidir:
 - Xəbərlərdə və FAQ cavablarında başlıq, nöqtəli və nömrəli siyahı, şəkil ola bilər. Hamısı paneldəki redaktorla
   yazılır. Şəkil mətnin eni qədərdir, basanda tam ekranda açılır, ekran oxuyucusu onun təsvirini oxuyur.
-- GIF-lər hərəkət edir: söhbətdə, tam ekran baxışda, xəbərin üz şəklində və mətndə.
+- GIF-lər hərəkət edir: söhbətdə, tam ekran baxışda, xəbər və FAQ mətnindəki şəkillərdə.
 - Kanalın ayarlarında «Səsli mesajlar» açarı ilə tətbiq istifadəçiləri üçün səsli mesajı söndürmək olar. Onda
   tətbiqdə mikrofon olmur. Əməkdaşlar yenə səsli mesaj göndərə bilir.
 

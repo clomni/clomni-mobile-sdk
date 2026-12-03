@@ -3,8 +3,8 @@
 ## 1.0.8
 
 The native SDKs are 1.0.8 on both platforms. News and FAQ answers show headings, lists and pictures written in the
-panel; GIFs move in the conversation, the viewer and the news; the panel can turn voice messages off for the app's
-users, and then there is no microphone. Nothing changes in the wrapper's API.
+panel; GIFs move in the conversation and in the pictures of news and answers; the panel can turn voice messages off
+for the app's users, and then there is no microphone. Nothing changes in the wrapper's API.
 
 ## 1.0.7
 

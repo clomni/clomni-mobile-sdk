@@ -9,8 +9,9 @@ the text and as tall as its own shape makes it (at most one and a half times its
 colour while it loads. A tap opens it full screen, and VoiceOver reads its description. A picture that is not https is
 left out. The FAQ search reads only the words.
 
-GIFs move: in the conversation, in the full screen viewer, as a news cover and in a text. They are read with ImageIO
-and played by a `UIImageView`; the image cache keeps them as before, and now counts every frame against its memory.
+GIFs move: in the conversation, in the full screen viewer and in the pictures of a news item's or an answer's text.
+They are read with ImageIO and played by a `UIImageView`; the image cache keeps them as before, and now counts every
+frame against its memory.
 
 With voice messages turned off in the panel (`composer.voice` false) there is no microphone; the send button and the
 paper clip stay where they are. A recording under way when it is turned off is thrown away, not sent. A voice message

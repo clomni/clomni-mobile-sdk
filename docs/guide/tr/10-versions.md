@@ -13,7 +13,7 @@
 Tüm platformlarda aynı:
 - Haberlerde ve SSS cevaplarında başlık, madde işaretli ve numaralı liste ve resim olabilir; hepsi paneldeki
   editörle yazılır. Resim metnin genişliğindedir, dokununca tam ekran açılır, ekran okuyucu açıklamasını okur.
-- GIF'ler hareket eder: sohbette, tam ekran görüntüleyicide, haber kapağında ve metinde.
+- GIF'ler hareket eder: sohbette, tam ekran görüntüleyicide ve haber ile SSS metnindeki resimlerde.
 - Kanal ayarlarındaki «Sesli mesajlar» anahtarıyla uygulama kullanıcıları için sesli mesaj kapatılabilir. O zaman
   uygulamada mikrofon olmaz; ekibiniz yine sesli mesaj gönderebilir.
 
