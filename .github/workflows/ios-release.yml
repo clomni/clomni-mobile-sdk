@@ -84,7 +84,9 @@ jobs:
             echo "::warning::COCOAPODS_TRUNK_TOKEN is not set: the podspec is not published (SwiftPM has the tag)"
             exit 0
           fi
-          pod trunk push ClomniMessenger.podspec
+          # CocoaPods trunk has been read-only for good since 2026-12-02: a refused push must not stop the GitHub
+          # release below. Apps install from the git tag or SwiftPM.
+          pod trunk push ClomniMessenger.podspec || echo "::warning::CocoaPods trunk refused the podspec (trunk is read-only since 2026-12-02); the tag and SwiftPM have the release"
 
       - name: GitHub release
         if: env.PUBLISH == 'true'
