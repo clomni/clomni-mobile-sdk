@@ -8,67 +8,60 @@ import ClomniCore
 import ClomniPresentation
 #endif
 
-/// Home's news card: each item with its 16:9 cover (radius 12) when it has one, the title 16 semibold on two lines
-/// and the summary 14 on two lines; a tap opens the item. "Hamısı" under them when the card does not hold them all
-/// (SDK 1.0.7). The news list draws all of them in one card.
+/// A news item, on Home and in the news list: a card of its own (SDK 1.0.8, as on Android), so two items never read as
+/// one. Its 16:9 cover (radius 12) when it has one, the title 16 semibold on two lines and the summary 14 on two lines;
+/// a tap opens it.
 struct NewsCardView: View {
-    let card: HomeScreen.NewsCard
+    let item: HomeScreen.NewsCard.Item
     let theme: ClomniTheme
     let open: (String) -> Void
-    var seeAll: () -> Void = {}
 
     var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(ClomniTheme.Space.xxl)) {
-            ForEach(card.items) { item in
-                Button {
-                    open(item.id)
-                } label: {
-                    VStack(alignment: .leading, spacing: CGFloat(ClomniTheme.Space.s)) {
-                        if let image = item.imageUrl {
-                            Color.clear
-                                .aspectRatio(16 / 9, contentMode: .fit)
-                                .overlay(RemoteImage(url: image, kind: .header, points: 360, theme: theme))
-                                .clipShape(RoundedRectangle(cornerRadius: CGFloat(ClomniTheme.Radius.card),
-                                                            style: .continuous))
-                        }
-                        Text(item.title)
-                            .clomniFont(16, .semibold, relativeTo: .headline)
-                            .foregroundStyle(theme.colors.textPrimary.color)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        if let summary = item.summary {
-                            Text(summary)
-                                .clomniFont(ClomniTheme.FontSize.text, relativeTo: .subheadline)
-                                .foregroundStyle(theme.colors.textSecondary.color)
-                                .lineLimit(2)
-                                .multilineTextAlignment(.leading)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+        Button {
+            open(item.id)
+        } label: {
+            VStack(alignment: .leading, spacing: CGFloat(ClomniTheme.Space.s)) {
+                if let image = item.imageUrl {
+                    Color.clear
+                        .aspectRatio(16 / 9, contentMode: .fit)
+                        .overlay(RemoteImage(url: image, kind: .header, points: 360, theme: theme))
+                        .clipShape(RoundedRectangle(cornerRadius: CGFloat(ClomniTheme.Radius.card), style: .continuous))
                 }
-                .buttonStyle(SoftPressStyle())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(item.accessibilityLabel))
-                .accessibilityAddTraits(.isButton)
+                Text(item.title)
+                    .clomniFont(16, .semibold, relativeTo: .headline)
+                    .foregroundStyle(theme.colors.textPrimary.color)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                if let summary = item.summary {
+                    Text(summary)
+                        .clomniFont(ClomniTheme.FontSize.text, relativeTo: .subheadline)
+                        .foregroundStyle(theme.colors.textSecondary.color)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
             }
-            if let label = card.seeAll {
-                SeeAllLink(label: label, theme: theme, action: seeAll)
-            }
+            .clomniCard(theme)
+            .contentShape(Rectangle())
         }
-        .clomniCard(theme)
+        .buttonStyle(SoftPressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(item.accessibilityLabel))
+        .accessibilityAddTraits(.isButton)
     }
 }
 
-/// "Hamısı" at the bottom of a Home card: 14 semibold in the text colour with a small chevron, its own 44 pt target.
+/// "Hamısı": 14 semibold in the text colour with a small chevron, its own 44 pt target that lays out like its line. At
+/// the bottom of the FAQ card from its start; under Home's news cards `atEnd` of the line, as on Android.
 struct SeeAllLink: View {
     let label: String
     let theme: ClomniTheme
+    var atEnd = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: CGFloat(ClomniTheme.Space.xs)) {
+                if atEnd { Spacer(minLength: 0) }
                 Text(label)
                     .clomniFont(ClomniTheme.FontSize.text, .semibold, relativeTo: .subheadline)
                     .foregroundStyle(theme.colors.textPrimary.color)
@@ -76,8 +69,9 @@ struct SeeAllLink: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(theme.colors.textSecondary.color)
                     .accessibilityHidden(true)
-                Spacer(minLength: 0)
+                if !atEnd { Spacer(minLength: 0) }
             }
+            .padding(.horizontal, atEnd ? CGFloat(ClomniTheme.Space.xs) : 0)
             .frame(minHeight: CGFloat(ClomniTheme.Size.touchTarget))
             .contentShape(Rectangle())
         }
@@ -88,7 +82,7 @@ struct SeeAllLink: View {
 }
 
 /// Every published news item (SDK 1.0.7), from Home's "Hamısı" or the news tab: the bar with "Xəbərlər", the items as
-/// Home's card draws them; a tap opens one.
+/// Home draws them, 12 apart; a tap opens one.
 struct NewsListView: View {
     let screen: NewsListScreen
     let theme: ClomniTheme
@@ -102,8 +96,12 @@ struct NewsListView: View {
                              theme: theme, back: isTab ? nil : actions.back, close: actions.close)
             ScrollView {
                 if !screen.items.isEmpty {
-                    NewsCardView(card: screen.card, theme: theme, open: actions.openNews)
-                        .padding(CGFloat(ClomniTheme.Space.l))
+                    VStack(spacing: CGFloat(ClomniTheme.Space.m)) {
+                        ForEach(screen.items) { item in
+                            NewsCardView(item: item, theme: theme, open: actions.openNews)
+                        }
+                    }
+                    .padding(CGFloat(ClomniTheme.Space.l))
                 }
             }
             .entryGate(ready: !screen.loading, background: theme.colors.canvas.color, theme: theme,

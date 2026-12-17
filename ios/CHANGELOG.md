@@ -17,6 +17,9 @@ With voice messages turned off in the panel (`composer.voice` false) there is no
 paper clip stay where they are. A recording under way when it is turned off is thrown away, not sent. A voice message
 the server refuses for it says why («Səsli mesaj göndərmək bu tətbiqdə bağlıdır», `voice_disabled`) and offers no retry.
 
+Each news item is a card of its own, on Home and in the news list, 12 pt apart, with «Hamısı» under them on Home, as on
+Android. All of them used to be in one card with nothing between them, and two items read as one.
+
 ## 1.0.7
 
 Send empties the field on the tap, as on Android, and puts the text (or the picked file) back if it could not go. It

@@ -44,9 +44,6 @@ package struct NewsListScreen: Sendable, Equatable {
     package let loading: Bool
     /// What VoiceOver reads over the spinner: "Yüklənir".
     package let loadingLabel: String
-
-    /// The items as Home's news card draws them, all of them and no "Hamısı".
-    package var card: HomeScreen.NewsCard { HomeScreen.NewsCard(items: items, seeAll: nil) }
 }
 
 /// The FAQ (SDK 1.0.7): "Tez-tez verilən suallar", the search field, the questions in the panel's order; a question

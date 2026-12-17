@@ -101,13 +101,13 @@ package struct HomeScreen: Sendable, Equatable {
             package let id: String
             package let title: String
             package let summary: String?
-            /// The cover, 16:9 at the top of the card.
+            /// The cover, 16:9 at the top of the item's card.
             package let imageUrl: URL?
             package let accessibilityLabel: String
         }
 
         package let items: [Item]
-        /// "Hamısı" under them, to the news tab or the news list, while there are more news than the card holds.
+        /// "Hamısı" under them, to the news tab or the news list, while there are more news than Home shows.
         package let seeAll: String?
     }
 
@@ -162,6 +162,32 @@ package struct HomeScreen: Sendable, Equatable {
     package let order: [MessengerConfig.HomeCard]
     /// "Powered by" under the cards, with Clomni's wordmark after it (DESIGN-PASS-3 H3), unless the plan turned it off.
     package let poweredBy: String?
+
+    /// One thing under another on Home, each with its own entrance, tap and VoiceOver element.
+    package enum Block: Sendable, Equatable, Identifiable {
+        /// Never `.news`: its items are blocks of their own.
+        case card(MessengerConfig.HomeCard)
+        case news(NewsCard.Item)
+        /// "Hamısı" under the last news item.
+        case allNews(String)
+
+        package var id: String {
+            switch self {
+            case .card(let card): return "card-\(card.rawValue)"
+            case .news(let item): return "news-\(item.id)"
+            case .allNews: return "news-all"
+            }
+        }
+    }
+
+    /// `order` with every news item as a card of its own, as on Android (SDK 1.0.8): in one card two items read as one.
+    package var blocks: [Block] {
+        order.flatMap { card -> [Block] in
+            guard card == .news else { return [.card(card)] }
+            guard let news else { return [] }
+            return news.items.map(Block.news) + (news.seeAll.map { [Block.allNews($0)] } ?? [])
+        }
+    }
 }
 
 /// A conversation in a list, and the "Son mesaj" card.
