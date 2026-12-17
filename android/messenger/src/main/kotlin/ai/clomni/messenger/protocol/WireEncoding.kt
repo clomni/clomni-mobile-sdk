@@ -162,6 +162,7 @@ private fun MessageContent.toJson(): JsonElement = when (this) {
         put("label", label)
         put("map_url", mapUrl)
     }
+    is MessageContent.LocationRequest -> buildJsonObject { put("text", text) }
     MessageContent.Deleted -> buildJsonObject { put("type", "deleted") }
     is MessageContent.Unknown -> raw
 }

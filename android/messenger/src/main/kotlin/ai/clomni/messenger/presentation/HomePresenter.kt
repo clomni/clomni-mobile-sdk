@@ -537,8 +537,12 @@ internal class HomePresenter(
 
         /** One line of a message: its text without the markdown marks, or the fallback text of other types. */
         fun plainText(message: Message): String {
-            val content = message.content as? MessageContent.Text ?: return oneLine(message.fallbackText)
-            val text = content.text
+            val content = when (val content = message.content) {
+                is MessageContent.Text -> content.text
+                is MessageContent.LocationRequest -> content.text
+                else -> return oneLine(message.fallbackText)
+            }
+            val text = content
                 .replace(LINK, "$1")
                 .replace("**", "")
                 .replace(ITALIC, "$1$2")

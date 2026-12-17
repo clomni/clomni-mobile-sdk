@@ -31,8 +31,9 @@ held). Without it the composer's round button is only the send arrow, and the lo
 Sending a location (SDK 1.0.8) is the same: the app declares both permissions, the panel turns it on («Məkan göndərmə»,
 off by default), and the SDK asks the user when they tap «Məkanım» in the attachment sheet. It reads the location only
 while that sheet is open, through the system's own `LocationManager` (no Google Play services). Without the declaration
-there is no such row, and the log says why once. The SDK's own manifest has no location permission, so an app that does
-not send locations asks for nothing new.
+there is no such row, and the log says why once. A message from a flow or the AI agent that asks for the location has a
+«Məkanımı göndər» button under it, which opens the same sheet and is missing in the same cases. The SDK's own manifest
+has no location permission, so an app that does not send locations asks for nothing new.
 
 ```xml
 <!-- AndroidManifest.xml of the app -->

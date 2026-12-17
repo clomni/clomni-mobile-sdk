@@ -70,6 +70,12 @@ internal sealed interface MessageContent {
         val mapUrl: String?,
     ) : MessageContent
 
+    /**
+     * The bot or the AI asks where the user is (SDK 1.0.8): [text] like any other, with a button under it that opens the
+     * sheet which sends the location.
+     */
+    data class LocationRequest(val text: String) : MessageContent
+
     /** [submitted] holds the sent values once the form is read-only, otherwise null. */
     data class Form(
         val text: String?,

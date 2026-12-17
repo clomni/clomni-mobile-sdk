@@ -1,5 +1,7 @@
 package ai.clomni.messenger.ui
 
+import ai.clomni.messenger.R
+import ai.clomni.messenger.presentation.ChatItem
 import ai.clomni.messenger.presentation.ClomniTheme
 import ai.clomni.messenger.presentation.QuickReplyBlock
 import ai.clomni.messenger.presentation.ReplyButton
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -72,6 +75,23 @@ internal fun QuickRepliesView(block: QuickReplyBlock, theme: ClomniTheme, folded
     }
 }
 
+/**
+ * «Məkanımı göndər» under the message that asks for the location (SDK 1.0.8): a choice like the others, with the pin
+ * before its word. A tap only opens the sheet, so it stays until the location, or anything else, is sent.
+ */
+@Composable
+internal fun LocationAskView(item: ChatItem.LocationAskItem, theme: ClomniTheme, open: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
+    Box(Modifier.fillMaxWidth().padding(top = 12.dp), Alignment.CenterEnd) {
+        Box(Modifier.fillMaxWidth(0.85f).entrance(LocalArriving.current, 0f, 1f, 180, 150), Alignment.CenterEnd) {
+            Pill(ReplyButton(item.id, item.title, item.title), false, theme, enabled = true, R.drawable.clomni_ic_location) {
+                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                open()
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Choices(
@@ -89,7 +109,7 @@ private fun Choices(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            buttons.forEach { button -> Pill(button, button === block.back, theme, enabled, choose) }
+            buttons.forEach { button -> Pill(button, button === block.back, theme, enabled, choose = choose) }
         }
     }
 }
@@ -99,11 +119,18 @@ internal const val CHOICE_FOLD_MS = 120
 
 /**
  * A capsule: at least 44 high, white (surface in dark) with a 1.5 dp border in the text colour at 18% (24% in dark),
- * 20 to its sides and 10 above and below, text 16 regular that wraps and is never cut; pressed, the text colour at
- * 6%. Its tap target reaches 48 dp.
+ * 20 to its sides and 10 above and below, text 16 regular that wraps and is never cut, an [icon] of 16 before it or
+ * none; pressed, the text colour at 6%. Its tap target reaches 48 dp.
  */
 @Composable
-private fun Pill(button: ReplyButton, isBack: Boolean, theme: ClomniTheme, enabled: Boolean, choose: (String) -> Unit) {
+private fun Pill(
+    button: ReplyButton,
+    isBack: Boolean,
+    theme: ClomniTheme,
+    enabled: Boolean,
+    icon: Int? = null,
+    choose: (String) -> Unit,
+) {
     val shape = RoundedCornerShape(50)
     val reach = 2.dp
     val interaction = remember { MutableInteractionSource() }
@@ -138,11 +165,14 @@ private fun Pill(button: ReplyButton, isBack: Boolean, theme: ClomniTheme, enabl
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             Alignment.Center,
         ) {
-            BasicText(
-                button.title,
-                style = clomniText(16f, if (isBack) theme.colors.textSecondary else theme.colors.textPrimary, lineHeight = 1.3f)
-                    .copy(textAlign = TextAlign.Start),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                icon?.let { Icon(it, theme.colors.textPrimary, 16.dp) }
+                BasicText(
+                    button.title,
+                    style = clomniText(16f, if (isBack) theme.colors.textSecondary else theme.colors.textPrimary, lineHeight = 1.3f)
+                        .copy(textAlign = TextAlign.Start),
+                )
+            }
         }
     }
 }

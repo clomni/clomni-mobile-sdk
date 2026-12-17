@@ -105,8 +105,27 @@ internal class LocationSender(val finder: LocationFinder) {
     var place by mutableStateOf<MappedPlace?>(null)
     var sent by mutableStateOf<MappedPlace?>(null)
 
-    /** «Məkanım»: the system's question first, if it has to be asked. */
-    var pick: () -> Unit = {}
+    /** Opened by the button under a message that asks for the location, not by the attachment sheet. */
+    var asked = false
+        private set
+
+    /** The system's permission question is up. */
+    var questioned = false
+
+    /** The sheet, after the system's question if it has to be asked. */
+    var begin: () -> Unit = {}
+
+    /** «Məkanım» in the attachment sheet. */
+    val pick = { open(asked = false) }
+
+    /** «Məkanımı göndər» under a message. */
+    val answer = { open(asked = true) }
+
+    private fun open(asked: Boolean) {
+        if (shown || questioned) return
+        this.asked = asked
+        begin()
+    }
 
     fun show() {
         shown = true
@@ -121,8 +140,8 @@ internal class LocationSender(val finder: LocationFinder) {
 }
 
 /**
- * «Məkanım» in the attachment sheet (SDK 1.0.8): [enabled] is the panel's switch. Nothing is asked of the phone until
- * the row is tapped, and nothing after the sheet is closed.
+ * «Məkanım» in the attachment sheet, and «Məkanımı göndər» under a message that asks (SDK 1.0.8): [enabled] is the panel's
+ * switch. Nothing is asked of the phone until one is tapped, and nothing after the sheet is closed.
  */
 @Composable
 internal fun rememberLocationSender(enabled: Boolean): LocationSender? {
@@ -142,10 +161,14 @@ internal fun rememberLocationSender(enabled: Boolean): LocationSender? {
         )
     }
     // Refused, the sheet opens all the same and says how to allow it.
-    val question = rememberResultLauncher(ActivityResultContracts.RequestMultiplePermissions()) { sender.show() }
-    sender.pick = {
+    val question = rememberResultLauncher(ActivityResultContracts.RequestMultiplePermissions()) {
+        sender.questioned = false
+        sender.show()
+    }
+    sender.begin = {
         if (question != null && PhoneLocation.access(activity, context, declared) == LocationAccess.UNDECIDED) {
             PhoneLocation.markAsked(context)
+            sender.questioned = true
             question.launch(declared.toTypedArray())
         } else {
             sender.show()

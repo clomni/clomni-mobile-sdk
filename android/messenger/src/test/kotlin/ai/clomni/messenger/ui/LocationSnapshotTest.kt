@@ -10,6 +10,7 @@ import ai.clomni.messenger.presentation.Fixture
 import ai.clomni.messenger.presentation.LocationFinder
 import ai.clomni.messenger.presentation.MessengerSnapshot
 import ai.clomni.messenger.presentation.PhonePosition
+import ai.clomni.messenger.presentation.withoutLocationAsk
 import ai.clomni.messenger.protocol.ClientMessage
 import ai.clomni.messenger.protocol.Message
 import ai.clomni.messenger.protocol.MessengerConfig
@@ -175,6 +176,23 @@ class LocationSnapshotTest {
         LocationFinder.State.Found(position(40f), settled = true),
         device = DeviceConfig.PIXEL_5.copy(orientation = ScreenOrientation.LANDSCAPE),
     )
+
+    /** The bot or the AI asks (contract R): «Məkanımı göndər» as a quick reply; without a way to send one, the words alone. */
+    @Test
+    fun asked() {
+        val words = "Skuteri tapmaq üçün olduğunuz yeri göndərin."
+        val asks = ChatFixture.message(
+            "01-text-bot.json",
+            "created_at" to "2026-10-01T10:30:00Z",
+            "type" to "location_request",
+            "content" to mapOf("text" to words),
+            "fallback_text" to words,
+        )
+        snap("location_ask") { theme -> ChatScreenView(chat(asks), theme, ChatActions()) }
+        snap("location_ask_dark", dark = true) { theme -> ChatScreenView(chat(asks), theme, ChatActions()) }
+        snap("location_ask_ru") { theme -> ChatScreenView(chat(asks, language = "ru"), theme, ChatActions()) }
+        snap("location_ask_undeclared") { theme -> ChatScreenView(chat(asks).withoutLocationAsk(), theme, ChatActions()) }
+    }
 
     @Test
     fun inTheConversation() {

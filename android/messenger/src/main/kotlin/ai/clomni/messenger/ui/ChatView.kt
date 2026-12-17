@@ -14,6 +14,7 @@ import ai.clomni.messenger.presentation.RatingCard
 import ai.clomni.messenger.presentation.HomeScreen
 import ai.clomni.messenger.presentation.ImageSizing
 import ai.clomni.messenger.presentation.toward
+import ai.clomni.messenger.presentation.withoutLocationAsk
 import ai.clomni.messenger.protocol.MessengerConfig
 import android.content.Context
 import android.content.ContextWrapper
@@ -215,6 +216,7 @@ internal fun ClomniChat(
         },
         pickFile = { document?.launch(arrayOf("*/*")) },
         pickLocation = location?.pick,
+        answerLocation = location?.answer ?: {},
         removePicked = { picked = null },
         startNew = {
             writeAnyway = false
@@ -249,7 +251,7 @@ internal fun ClomniChat(
     OpeningPages(ONE_PAGE, Unit, screen.phase != HomeScreen.Phase.LOADING, enter, theme.colors.background.color, theme, screen.loadingLabel) {
     CompositionLocalProvider(LocalVoicePlayback provides playback, LocalVoiceRecorder provides recorder, LocalSentPlace provides location?.sent) {
         ChatScreenView(
-            screen,
+            if (location == null) screen.withoutLocationAsk() else screen,
             theme,
             actions,
             draft = draft,
@@ -264,7 +266,9 @@ internal fun ClomniChat(
         )
     }
     }
-    if (location != null) LocationSheet(location, screen.composer.texts, theme, controller::mapPicture, controller::sendLocation)
+    if (location != null) {
+        LocationSheet(location, screen.composer.texts, theme, controller::mapPicture) { controller.sendLocation(it, asked = location.asked) }
+    }
     fullScreen?.let { url -> FullScreenImage(url, screen.header.closeLabel) { fullScreen = null } }
 }
 
@@ -586,7 +590,7 @@ private fun LazyTranscript(
 
 /** H2: the user's own message, choices and a form take the transcript to its end wherever the user was reading. */
 private fun ChatItem.takesToEnd(): Boolean = when (this) {
-    is ChatItem.RepliesItem -> true
+    is ChatItem.RepliesItem, is ChatItem.LocationAskItem -> true
     is ChatItem.BubbleItem -> bubble.side == Bubble.Side.OUTGOING || bubble.body is FormCard || bubble.body is RatingCard
     else -> false
 }

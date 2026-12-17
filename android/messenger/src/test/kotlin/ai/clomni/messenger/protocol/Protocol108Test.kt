@@ -103,6 +103,16 @@ class Protocol108Test {
         assertEquals("an empty name is none", null, (content("\"label\": null", "\"label\": \" \"") as MessageContent.Location).label)
     }
 
+    /** Contract R: the question is a text to whoever does not know the type, and to the store it is itself. */
+    @Test
+    fun aLocationRequestIsRead() {
+        fun content(json: String) = protocol.json.parseContent("location_request", kotlinx.serialization.json.Json.parseToJsonElement(json))
+        val asks = content("""{"text":"Skuteri tapmaq üçün olduğunuz yeri göndərin."}""")
+        assertEquals(MessageContent.LocationRequest("Skuteri tapmaq üçün olduğunuz yeri göndərin."), asks)
+        assertEquals(emptyList<String>(), protocol.warnings)
+        assertTrue("without its words: the fallback text", content("{}") is MessageContent.Unknown)
+    }
+
     /** What goes out is what fixture 125 says, and nothing that is not known. */
     @Test
     fun aLocationGoesOutWithWhatThePhoneKnows() {

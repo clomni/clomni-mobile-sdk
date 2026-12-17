@@ -288,6 +288,78 @@ class Release108Test {
         assertEquals("another refusal: sent again on a tap", entry.id, bubbles(pending = listOf(other)).single().status?.retryId)
     }
 
+    // R: the bot or the AI asks for the location
+
+    private val asks = ChatFixture.message(
+        "01-text-bot.json",
+        "id" to "msg_ask",
+        "seq" to 40,
+        "type" to "location_request",
+        "content" to mapOf("text" to "Skuteri tapmaq üçün olduğunuz yeri göndərin."),
+        "fallback_text" to "Skuteri tapmaq üçün olduğunuz yeri göndərin.",
+    )
+
+    private fun asked(
+        vararg after: Message,
+        pending: List<PendingMessage> = emptyList(),
+        location: Boolean = true,
+        status: String = "bot",
+        flow: String = "null",
+        language: String = "az",
+    ) = presenter(language).screen(
+        ChatSnapshot(
+            config = Fixture.exampleConfig.let { it.copy(composer = it.composer.copy(location = location)) },
+            conversation = ChatFixture.conversation(status, flow = flow),
+            messages = listOf(asks) + after,
+            pending = pending,
+            load = MessengerSnapshot.Load.LOADED,
+        ),
+    )
+
+    private fun ChatScreen.ask() = items.filterIsInstance<ChatItem.LocationAskItem>().singleOrNull()
+
+    @Test
+    fun theQuestionIsATextWithAButton() {
+        val screen = asked()
+        val at = screen.items.indexOfFirst { it is ChatItem.LocationAskItem }
+        val bubble = (screen.items[at - 1] as ChatItem.BubbleItem).bubble
+        assertEquals("Skuteri tapmaq üçün olduğunuz yeri göndərin.", (bubble.body as Bubble.TextBody).runs.joinToString("") { it.text })
+        assertTrue(bubble.accessibilityLabel, bubble.accessibilityLabel.endsWith("Skuteri tapmaq üçün olduğunuz yeri göndərin."))
+        assertEquals("Skuteri tapmaq üçün olduğunuz yeri göndərin.", bubble.copyText)
+        assertEquals(ChatItem.LocationAskItem("msg_ask", "Məkanımı göndər"), screen.ask())
+        assertEquals("Send my location", asked(language = "en").ask()?.title)
+        assertEquals("Отправить моё местоположение", asked(language = "ru").ask()?.title)
+    }
+
+    @Test
+    fun theButtonGoesOnceTheUserHasSentAnything() {
+        val operator = ChatFixture.message("02-text-operator-markdown.json", "seq" to 41)
+        assertEquals("an answer from our side leaves it", "msg_ask", asked(operator).ask()?.messageId)
+        assertEquals("only the newest question has one", "msg_again", asked(asks.copy(id = "msg_again", seq = 42)).ask()?.messageId)
+        assertEquals("a text will do", null, asked(ChatFixture.message("03-text-user.json", "seq" to 41)).ask())
+        assertEquals(null, asked(ChatFixture.message("126-location-user.json", "seq" to 41)).ask())
+        fun waiting(at: Long, state: PendingMessage.State) =
+            listOf(PendingMessage("conv_5521", ClientMessage.Location(40.37, 49.84, 12, null, false), null, at, state = state))
+        assertEquals("on its way", null, asked(pending = waiting(asks.createdAt + 1, PendingMessage.State.SENDING)).ask())
+        assertEquals("sent and failed", null, asked(pending = waiting(asks.createdAt + 1, PendingMessage.State.FAILED)).ask())
+        assertEquals("failed before the question", "msg_ask", asked(pending = waiting(asks.createdAt - 1, PendingMessage.State.FAILED)).ask()?.messageId)
+    }
+
+    @Test
+    fun withoutAWayToSendThereIsNoButton() {
+        assertEquals("the panel has it off", null, asked(location = false).ask())
+        assertEquals("closed", null, asked(status = "closed").ask())
+        val over = """{"active":false,"awaiting":null,"input_disabled":true}"""
+        assertEquals("the flow took the field away for good", null, asked(flow = over).ask())
+        val waits = """{"active":true,"awaiting":"text","input_disabled":false}"""
+        assertEquals("a flow waits for it", "msg_ask", asked(flow = waits).ask()?.messageId)
+        val undeclared = asked().withoutLocationAsk()
+        assertEquals("the app declares no permission: the words alone", null, undeclared.ask())
+        assertEquals(asked().items.size - 1, undeclared.items.size)
+        val off = asked(location = false)
+        assertTrue("nothing to leave out: the same screen", off === off.withoutLocationAsk())
+    }
+
     /** The list says what it is, not the web address in the fallback text. */
     @Test
     fun theListNamesALocation() {
@@ -310,10 +382,11 @@ class Release108Test {
             val texts = table.getValue(language).jsonObject
             val strings = ClomniStrings(language)
             for (key in ClomniStrings.Key.entries.filter { it.wire.startsWith("location_") || it.wire == "voice_disabled" }) {
+                if (key.wire !in texts && key == ClomniStrings.Key.LOCATION_ASK) continue
                 assertEquals("$language ${key.wire}", texts.getValue(key.wire).jsonPrimitive.content, strings[key])
             }
         }
-        assertEquals(12, ClomniStrings.Key.entries.count { it.wire.startsWith("location_") })
+        assertEquals(13, ClomniStrings.Key.entries.count { it.wire.startsWith("location_") })
         assertEquals("Точность примерно 12 м", ClomniStrings("ru").format(ClomniStrings.Key.LOCATION_ACCURACY, 12))
     }
 

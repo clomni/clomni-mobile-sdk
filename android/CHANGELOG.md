@@ -20,6 +20,9 @@
   the panel has it on (`composer.location`, off by default) and the app declares `ACCESS_FINE_LOCATION` and
   `ACCESS_COARSE_LOCATION` in its own manifest; the SDK's manifest declares neither. The location is read only while the
   sheet is open, with the system's `LocationManager`: no new dependency. The map picture comes from Clomni's server.
+- A flow or the AI agent can ask for the location (`location_request`): under the message is «Məkanımı göndər», drawn as a
+  quick reply, which opens the same sheet and sends nothing by itself. It is under the newest such message only, until
+  the user has sent anything after it; not in a closed conversation, and not where «Məkanım» is missing.
 - "Powered by Clomni" opens clomni.ai with the app's package name in the address (`utm_campaign`).
 
 ## 1.0.7

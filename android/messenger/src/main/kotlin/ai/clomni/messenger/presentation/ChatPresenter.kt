@@ -175,6 +175,7 @@ internal class ChatPresenter(
         data class Draw(val draft: Draft) : Entry
         data class System(val line: SystemLine) : Entry
         data class Replies(val block: QuickReplyBlock) : Entry
+        data class LocationAsk(val messageId: String) : Entry
         data class Typing(val line: TypingLine) : Entry
     }
 
@@ -182,6 +183,7 @@ internal class ChatPresenter(
         val entries = mutableListOf<Entry>()
         // Contract 1.0.7 §1: the user deletes their own messages while the conversation is not closed.
         val canDelete = snapshot.conversation?.status != ConversationStatus.CLOSED
+        val asksLocation = locationAsk(snapshot)
         var previous: Long? = null
         fun separate(id: String, date: Long) {
             val last = previous
@@ -211,6 +213,7 @@ internal class ChatPresenter(
             if (content is MessageContent.QuickReplies && message.id in snapshot.answerable) {
                 entries += Entry.Replies(block(message.id, content))
             }
+            if (message.id == asksLocation) entries += Entry.LocationAsk(message.id)
         }
         for (pending in snapshot.pending) {
             val body = body(pending, snapshot) ?: continue
@@ -249,6 +252,21 @@ internal class ChatPresenter(
         }
         markStatuses(entries, snapshot)
         return runs(entries)
+    }
+
+    /**
+     * The message whose «Məkanımı göndər» is live (SDK 1.0.8): the newest that asks for the location, until the user has
+     * sent anything after it; none in a conversation that is closed or takes nothing more ([ChatComposer.Mode.Locked]), or
+     * while the panel has the location off. A message that failed before the question answers nothing.
+     */
+    private fun locationAsk(snapshot: ChatSnapshot): String? {
+        val flow = snapshot.conversation?.flow
+        val over = snapshot.conversation?.status == ConversationStatus.CLOSED || flow?.inputDisabled == true && !flow.active
+        if (over || snapshot.config?.composer?.location != true) return null
+        val asks = snapshot.messages.lastOrNull { it.content is MessageContent.LocationRequest } ?: return null
+        val answered = snapshot.messages.any { it.seq > asks.seq && it.sender.type == SenderType.USER } ||
+            snapshot.pending.any { it.state == PendingMessage.State.SENDING || it.createdAt > asks.createdAt }
+        return asks.id.takeUnless { answered }
     }
 
     /**
@@ -360,6 +378,7 @@ internal class ChatPresenter(
         is Entry.Time -> ChatItem.TimeItem(id, text)
         is Entry.System -> ChatItem.SystemItem(line)
         is Entry.Replies -> ChatItem.RepliesItem(block)
+        is Entry.LocationAsk -> ChatItem.LocationAskItem(messageId, strings[Key.LOCATION_ASK])
         is Entry.Typing -> ChatItem.TypingItem(line)
         is Entry.Draw -> null
     }
@@ -445,6 +464,7 @@ internal class ChatPresenter(
         is MessageContent.Image -> content.caption
         is MessageContent.QuickReplies -> content.text?.let(LimitedMarkdown::plainText)
         is MessageContent.Location -> coordinates(content.lat, content.lng)
+        is MessageContent.LocationRequest -> LimitedMarkdown.plainText(content.text)
         else -> null
     }
 
@@ -471,6 +491,7 @@ internal class ChatPresenter(
         is MessageContent.Rating -> content.text
         is MessageContent.Audio -> strings[Key.VOICE_MESSAGE] + (content.durationMs?.let { ", ${VoiceTime.length(it)}" } ?: "")
         is MessageContent.Location -> place(strings.place(content, message.sender), content.accuracyM)
+        is MessageContent.LocationRequest -> LimitedMarkdown.plainText(content.text)
         MessageContent.Deleted -> strings[Key.MESSAGE_DELETED]
         else -> message.fallbackText
     }
@@ -502,6 +523,7 @@ internal class ChatPresenter(
         is MessageContent.Audio -> Bubble.VoiceBody(VoiceNote.of(message.id, content, message.sender.type == SenderType.USER), strings)
         is MessageContent.Location ->
             Bubble.LocationBody(content.lat, content.lng, content.accuracyM, strings.place(content, message.sender), content.mapUrl)
+        is MessageContent.LocationRequest -> Bubble.TextBody(LimitedMarkdown.parse(content.text))
         is MessageContent.System -> null
         MessageContent.Deleted -> Bubble.DeletedBody(strings[Key.MESSAGE_DELETED])
         // Phase 2 types and anything unknown read as a plain bot bubble with the fallback text.

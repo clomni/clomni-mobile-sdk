@@ -92,6 +92,14 @@ internal sealed interface ChatItem {
         override val id: String get() = "replies-${block.messageId}"
     }
 
+    /**
+     * «Məkanımı göndər», under the message that asks for the location (SDK 1.0.8). A tap sends nothing: it opens the
+     * sheet the attachment sheet's «Məkanım» opens.
+     */
+    data class LocationAskItem(val messageId: String, val title: String) : ChatItem {
+        override val id: String get() = "location-$messageId"
+    }
+
     data class TypingItem(val line: TypingLine) : ChatItem {
         override val id: String get() = "typing"
     }
@@ -317,6 +325,10 @@ internal data class ChatComposer(
         data class Locked(val text: String?, val action: String) : Mode
     }
 }
+
+/** For an app that declares no location permission: the message that asks for the location is its words alone. */
+internal fun ChatScreen.withoutLocationAsk(): ChatScreen =
+    if (items.none { it is ChatItem.LocationAskItem }) this else copy(items = items.filterNot { it is ChatItem.LocationAskItem })
 
 /**
  * A flow waits for a choice and the last message offers it: nobody is writing, whatever the last "typing" said

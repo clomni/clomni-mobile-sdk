@@ -121,6 +121,8 @@ internal class ChatActions(
     val pickFile: () -> Unit = {},
     /** «Məkanım»: null while the panel has it off, or in an app that declares no location permission: no row then. */
     val pickLocation: (() -> Unit)? = null,
+    /** «Məkanımı göndər» under a message that asks for the location: the sheet [pickLocation] opens. */
+    val answerLocation: () -> Unit = {},
     /** The × on a picked file, before it is sent. */
     val removePicked: () -> Unit = {},
     val startNew: () -> Unit = {},
@@ -194,6 +196,7 @@ internal fun ChatItemView(item: ChatItem, theme: ClomniTheme, actions: ChatActio
         is ChatItem.BubbleItem -> BubbleRow(item.bubble, theme, actions)
         is ChatItem.SystemItem -> SystemLineView(item.line, theme)
         is ChatItem.RepliesItem -> QuickRepliesView(item.block, theme) { buttonId -> actions.tap(buttonId, item.block.messageId) }
+        is ChatItem.LocationAskItem -> LocationAskView(item, theme, actions.answerLocation)
         is ChatItem.TypingItem -> TypingRow(item.line, theme)
     }
 }
@@ -203,7 +206,7 @@ internal val ChatItem.arrival: Motion.Arrival?
     get() = when (this) {
         is ChatItem.BubbleItem -> if (bubble.side == Bubble.Side.INCOMING) Motion.Arrival.INCOMING else Motion.Arrival.OUTGOING
         is ChatItem.TypingItem -> Motion.Arrival.TYPING
-        is ChatItem.RepliesItem -> null
+        is ChatItem.RepliesItem, is ChatItem.LocationAskItem -> null
         else -> Motion.Arrival.FADE
     }
 

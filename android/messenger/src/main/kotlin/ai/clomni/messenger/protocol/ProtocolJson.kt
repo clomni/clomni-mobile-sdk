@@ -306,6 +306,7 @@ internal class ProtocolJson(private val logger: (String) -> Unit = {}) {
             "file" -> ::file
             "audio" -> { o -> audio(o, prefix) }
             "location" -> ::location
+            "location_request" -> { o -> MessageContent.LocationRequest(o.requireString("text")) }
             "form" -> ::form
             "system" -> ::system
             "card" -> { o -> MessageContent.Card(o.nonEmptyArray("cards").map { cardItem(it.asObject("card")) }) }

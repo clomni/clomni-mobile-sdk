@@ -333,6 +333,18 @@ class ChatControllerTest {
         assertEquals("the quote went with it", null, chat.screen.composer.quote)
     }
 
+    /** Contract R: from the button under a question it answers no message, and the quote over the field waits for the next. */
+    @Test
+    fun anAskedLocationQuotesNothing() {
+        source.set(listOf(ChatFixture.message("02-text-operator-markdown.json")))
+        val chat = controller()
+        chat.load()
+        chat.replyTo(chat.screen.items.filterIsInstance<ChatItem.BubbleItem>().single().bubble.messageId!!)
+        chat.sendLocation(PhonePosition(40.37215, 49.8432, 12f, 1_790_850_700_000L), asked = true)
+        assertEquals("location 40.37215 49.8432", source.calls.last { it.startsWith("location") })
+        assertTrue(chat.screen.composer.quote != null)
+    }
+
     /** The map of a position the sheet no longer shows is not drawn over the new one. */
     @Test
     fun aDroppedMapNeverArrives() {

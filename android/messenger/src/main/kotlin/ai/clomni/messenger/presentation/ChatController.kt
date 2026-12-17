@@ -408,10 +408,13 @@ internal class ChatController(
         }
     }
 
-    /** Where the user is (SDK 1.0.8): goes like a text, with the quote over the field. On [main]. */
-    fun sendLocation(position: PhonePosition) {
+    /**
+     * Where the user is (SDK 1.0.8): goes like a text, with the quote over the field. [asked]: from the button under a
+     * message that asks for it; it quotes nothing, and what stands over the field stays. On [main].
+     */
+    fun sendLocation(position: PhonePosition, asked: Boolean = false) {
         val id = conversationId
-        val quoted = takeQuote()
+        val quoted = if (asked) null else takeQuote()
         worker.execute { runCatching { source.sendLocation(position, id, quoted).get() } }
         sound(ChatSound.SENT)
     }

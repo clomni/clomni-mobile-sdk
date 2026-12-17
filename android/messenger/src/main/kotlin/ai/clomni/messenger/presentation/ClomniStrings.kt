@@ -164,6 +164,7 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
         LOCATION_FAILED("location_failed"),
         LOCATION_DISABLED("location_disabled"),
         LOCATION_MESSAGE("location_message"),
+        LOCATION_ASK("location_ask"),
     }
 
     /** az, en or ru; anything else reads as az. */
@@ -314,6 +315,7 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.LOCATION_FAILED to "Məkan müəyyən olunmadı. Yenidən yoxlayın.",
                 Key.LOCATION_DISABLED to "Məkan göndərmək bu tətbiqdə bağlıdır",
                 Key.LOCATION_MESSAGE to "Məkan",
+                Key.LOCATION_ASK to "Məkanımı göndər",
             ),
             "en" to mapOf(
                 Key.TODAY to "Today", Key.YESTERDAY to "Yesterday", Key.TOMORROW to "tomorrow", Key.SEND to "Send",
@@ -388,6 +390,7 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.LOCATION_FAILED to "Your location was not found. Try again.",
                 Key.LOCATION_DISABLED to "Sending a location is turned off in this app",
                 Key.LOCATION_MESSAGE to "Location",
+                Key.LOCATION_ASK to "Send my location",
             ),
             "ru" to mapOf(
                 Key.TODAY to "Сегодня", Key.YESTERDAY to "Вчера", Key.TOMORROW to "завтра", Key.SEND to "Отправить",
@@ -460,6 +463,7 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.LOCATION_FAILED to "Не удалось определить местоположение. Попробуйте ещё раз.",
                 Key.LOCATION_DISABLED to "Отправка местоположения в этом приложении отключена",
                 Key.LOCATION_MESSAGE to "Местоположение",
+                Key.LOCATION_ASK to "Отправить моё местоположение",
             ),
         )
     }
