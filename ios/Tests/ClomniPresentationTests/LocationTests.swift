@@ -162,10 +162,16 @@ final class LocationTests: XCTestCase {
 
     /// The contract's formula, at the equator, in Baku and near the poles.
     func testMetresPerPoint() {
-        XCTAssertEqual(MapGeometry.metresPerPoint(latitude: 0), 2.388_657, accuracy: 0.000_01)
-        XCTAssertEqual(MapGeometry.metresPerPoint(latitude: 40.37215), 1.819_797, accuracy: 0.000_1)
+        XCTAssertEqual(MapGeometry.metresPerPoint(latitude: 0), 1.194_329, accuracy: 0.000_01)
+        XCTAssertEqual(MapGeometry.metresPerPoint(latitude: 40.37215), 0.909_903, accuracy: 0.000_01)
         XCTAssertEqual(MapGeometry.metresPerPoint(latitude: -40.37215), MapGeometry.metresPerPoint(latitude: 40.37215), accuracy: 1e-12)
-        XCTAssertEqual(MapGeometry.metresPerPoint(latitude: 60), 2.388_657 / 2, accuracy: 0.000_01)
+        XCTAssertEqual(MapGeometry.metresPerPoint(latitude: 60), 1.194_329 / 2, accuracy: 0.000_01)
+    }
+
+    /// The whole picture is 720 pixels of zoom 18, the size the server's 2x drawing has: at the equator 430 m across.
+    func testThePicturesSizeOnTheGround() {
+        let world = 2 * Double.pi * 6_378_137
+        XCTAssertEqual(MapGeometry.width * MapGeometry.metresPerPoint(latitude: 0), world * 720 / (256 * 262_144), accuracy: 0.001)
     }
 
     func testThePictureFillsItsBox() {

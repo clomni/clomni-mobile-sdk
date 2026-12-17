@@ -15,9 +15,10 @@ package enum MapGeometry {
     /// A larger one covers any box it is drawn in.
     package static let largestCircle = 2_000.0
 
-    /// How many metres of the ground one point of the picture is, at its own size.
+    /// How many metres of the ground one point of the picture is, at its own size. A point of the picture is a pixel of
+    /// zoom 17: the server draws it at twice the size, and a point is two pixels of that.
     package static func metresPerPoint(latitude: Double) -> Double {
-        2 * 156_543.03392 * cos(latitude * .pi / 180) / 131_072
+        156_543.03392 * cos(latitude * .pi / 180) / 131_072
     }
 
     /// How far apart two places are, near enough for telling whether a map has to be asked for again.
