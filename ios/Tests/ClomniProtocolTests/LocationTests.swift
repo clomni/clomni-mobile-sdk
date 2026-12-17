@@ -99,6 +99,28 @@ final class LocationTests: ProtocolTestCase {
         XCTAssertEqual(Coordinates.pair(lat: 40.37215, lng: 49.8432), "40.37215, 49.8432")
     }
 
+    /// The server's own messages, fixtures 125 to 127.
+    func testTheServersFixtures() throws {
+        let sent = try XCTUnwrap(ProtocolJSON.parseClientMessage(try Fixtures.data("125-client-location.json")))
+        let position = try XCTUnwrap(ClientMessage.Position(
+            lat: 40.37215, lng: 49.8432, accuracyM: 12, capturedAt: ISOTime.parse("2026-12-17T11:03:05Z"), simulated: false))
+        XCTAssertEqual(sent.content, .location(position))
+        XCTAssertNil(sent.replyTo)
+
+        let mine = try Fixtures.message("126-location-user.json")
+        XCTAssertEqual(mine.content, .location(MessageContent.Location(
+            lat: 40.37215, lng: 49.8432, accuracyM: 12,
+            mapUrl: URL(string: "https://app.clomni.ai/v1/maps/eyJfcmFpbHMiOnsiZGF0YSI6ODEsInB1ciI6Im1hcCJ9fQ--0f3c9d"))))
+        XCTAssertEqual(mine.clientId, sent.clientId, "the server's copy of what was sent")
+
+        let place = try Fixtures.message("127-location-operator.json")
+        XCTAssertEqual(place.content, .location(MessageContent.Location(
+            lat: 40.3777, lng: 49.892, label: "Mərkəz ofis",
+            mapUrl: URL(string: "https://app.clomni.ai/v1/maps/eyJfcmFpbHMiOnsiZGF0YSI6ODIsInB1ciI6Im1hcCJ9fQ--7ab41e"))))
+        XCTAssertEqual(place.replyTo?.kind, "location")
+        XCTAssertEqual(place.replyTo?.excerpt, "Məkan")
+    }
+
     // MARK: - Config
 
     private func config(_ change: (inout [String: JSONValue]) -> Void) throws -> MessengerConfig {
@@ -115,5 +137,7 @@ final class LocationTests: ProtocolTestCase {
         XCTAssertFalse(try config { $0["composer"] = ["location": "yes"] }.composer.location, "not a boolean: off")
         let on = try config { $0["composer"] = ["location": true] }.composer
         XCTAssertEqual(on, MessengerConfig.Composer(attachments: true, emoji: true, voice: true, location: true))
+        let server = try XCTUnwrap(ProtocolJSON.parseConfig(try Fixtures.data("124-config-location.json")))
+        XCTAssertTrue(server.composer.location)
     }
 }

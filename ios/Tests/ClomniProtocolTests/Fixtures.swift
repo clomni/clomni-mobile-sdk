@@ -94,6 +94,15 @@ extension JSONValue {
         }
         return .object(fields)
     }
+
+    /// Without the keys that say null, at any depth.
+    var withoutNulls: JSONValue {
+        switch self {
+        case .object(let fields): return .object(fields.filter { $0.value != .null }.mapValues(\.withoutNulls))
+        case .array(let items): return .array(items.map(\.withoutNulls))
+        default: return self
+        }
+    }
 }
 
 extension MessageContent {

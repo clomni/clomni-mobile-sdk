@@ -26,7 +26,8 @@ info:
       method the path does not take (`405 method_not_allowed`, with `Allow`), a body over 1 MB outside `/uploads`
       (`413 payload_too_large`) and a request that took too long (`503 internal`). `request_id` is the response's
       `X-Request-Id`. A `5xx` is retried with exponential backoff, at most 3 times.
-    - Limits: 30 messages and 10 uploads per minute per user, 600 new sessions per minute per app. Over the limit:
+    - Limits: 30 messages, 10 uploads and 30 maps (`GET /mobile/map`) per minute per user, 600 new sessions per minute per app.
+      Over the limit:
       `429 rate_limited` with `Retry-After`.
 
     **Realtime**
@@ -532,6 +533,78 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /mobile/map:
+    get:
+      tags: [Config]
+      operationId: getMap
+      summary: The map around a point, before it is sent
+      description: |
+        SDK 1.0.8, for the sheet that shows the user where they are before they send it. The picture is made by
+        Clomni from OpenStreetMap, so the phone tells nobody else its position: PNG 720x432, the point exactly in the
+        middle, web Mercator zoom 17 at 2x (one point or dp is 2 px and `156543.03392 * cos(lat) / 2^17` metres).
+        No pin: the SDK draws it, the accuracy circle and "© OpenStreetMap", which must stay visible. Sending never
+        waits for it: on a `404` the SDK shows its placeholder with the pin.
+      parameters:
+        - $ref: '#/components/parameters/Sdk'
+        - name: lat
+          in: query
+          required: true
+          description: A plain decimal number, with a dot.
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+      responses:
+        '200':
+          $ref: '#/components/responses/MapPicture'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No map can be made of this point now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /maps/{token}:
+    get:
+      tags: [Config]
+      operationId: getMessageMap
+      summary: The map of a location message
+      description: |
+        `content.map_url` of a `location` message, the same picture as `GET /mobile/map`. No session and no SDK header
+        needed, so an image loader can fetch it as is. The token names the message and is signed by Clomni: it does not
+        run out, holds no coordinates, and stops working when the message is deleted.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/MapPicture'
+        '404':
+          description: Not a token Clomni gave out, the message is deleted, or no map can be made now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /conversations:
     get:
       tags: [Conversations]
@@ -733,6 +806,11 @@ paths:
         While the panel has voice messages off (`config.composer.voice` false, SDK 1.0.8), an `attachment` that is a
         voice message (an audio upload with `duration_ms` or `waveform`) is `400` with `fields.voice: disabled`; the
         SDK shows `strings.voice_disabled`. An audio file without them is a file and is sent.
+
+        A `location` (SDK 1.0.8) is where the user is now: `lat` and `lng`, and what the phone says about them. It is
+        taken only while `config.composer.location` is true; otherwise it is `400` with `fields.location: disabled`,
+        which the SDK shows as `strings.location_disabled` and does not retry. It comes back as a message of type
+        `location` with `map_url`, and answers a question of a flow the way a file does.
       parameters:
         - $ref: '#/components/parameters/Sdk'
         - $ref: '#/components/parameters/ConversationId'
@@ -764,6 +842,17 @@ paths:
                     reply_to: msg_8f21
                     button_id: b1
                     payload: set_lang:az
+              location:
+                value:
+                  client_id: 5e0a7c31-2f48-4d7b-9c16-8a3b1d2e4f60
+                  type: location
+                  content:
+                    lat: 40.37215
+                    lng: 49.8432
+                    accuracy_m: 12
+                    captured_at: '2026-12-17T11:03:05Z'
+                    simulated: false
+                    reply_to: null
       responses:
         '201':
           description: The user's message
@@ -1534,6 +1623,17 @@ components:
                 type: string
 
   responses:
+    MapPicture:
+      description: The map
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+      content:
+        image/png:
+          schema:
+            type: string
+            format: binary
     ValidationFailed:
       description: The request is malformed or a field is invalid
       content:

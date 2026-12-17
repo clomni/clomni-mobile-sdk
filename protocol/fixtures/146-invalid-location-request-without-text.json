@@ -1,0 +1,16 @@
+{
+  "id": "msg_l146",
+  "conversation_id": "conv_5521",
+  "type": "location_request",
+  "sender": {
+    "type": "bot",
+    "id": "bot_1",
+    "name": "Dəstək",
+    "avatar_url": null
+  },
+  "created_at": "2026-12-17T11:02:40Z",
+  "seq": 19,
+  "lang": "az",
+  "content": {},
+  "fallback_text": "Kuryer üçün olduğunuz yeri göndərin."
+}

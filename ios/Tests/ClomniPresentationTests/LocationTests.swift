@@ -215,7 +215,7 @@ final class LocationTests: XCTestCase {
         XCTAssertEqual(ClomniStrings(language: "en").accuracy(64.6), "Accurate to about 65 metres")
     }
 
-    /// The contract's table, letter for letter (protocol/strings.json has them too once it is synced: TextTests).
+    /// The contract's table, letter for letter (TextTests reads protocol/strings.json's).
     func testTheContractsTexts() {
         let table: [(ClomniStrings.Key, String, String, String)] = [
             (.locationRow, "Məkanım", "My location", "Моё местоположение"),

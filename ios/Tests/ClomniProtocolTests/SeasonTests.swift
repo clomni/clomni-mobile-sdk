@@ -16,5 +16,7 @@ final class SeasonTests: ProtocolTestCase {
         XCTAssertNil(try config { $0["season"] = "halloween" }.season, "one this SDK cannot draw is none")
         XCTAssertNil(try config { $0["season"] = true }.season)
         XCTAssertEqual(try config { $0["season"] = "new_year" }.season, .newYear)
+        XCTAssertEqual(ProtocolJSON.parseConfig(try Fixtures.data("137-config-new-year.json"))?.season, .newYear)
+        XCTAssertNil(ProtocolJSON.parseConfig(try Fixtures.data("124-config-location.json"))?.season, "an ordinary day")
     }
 }

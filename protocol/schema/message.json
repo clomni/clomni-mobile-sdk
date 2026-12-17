@@ -9,7 +9,7 @@
     "id": { "type": "string", "pattern": "^msg_.+" },
     "client_id": { "type": ["string", "null"], "minLength": 1, "maxLength": 64, "description": "UUID v4 the client sent with its own message; null for messages it did not send." },
     "conversation_id": { "type": "string", "pattern": "^conv_.+" },
-    "type": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Known in v1: text, quick_replies, image, file, audio, form, system, card, rating, deleted. Any other value is valid and rendered with fallback_text." },
+    "type": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Known in v1: text, quick_replies, image, file, audio, form, system, card, rating, deleted, location, location_request. Any other value is valid and rendered with fallback_text." },
     "sender": { "$ref": "#/$defs/sender" },
     "created_at": { "type": "string", "format": "date-time" },
     "seq": { "type": "integer", "minimum": 1, "description": "Rises within the conversation; ordering uses it, never the id." },
@@ -30,7 +30,9 @@
     { "if": { "properties": { "type": { "const": "system" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/system" } } } },
     { "if": { "properties": { "type": { "const": "card" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/card" } } } },
     { "if": { "properties": { "type": { "const": "rating" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/rating" } } } },
-    { "if": { "properties": { "type": { "const": "deleted" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/deleted" }, "reply_to": { "type": "null" } } } }
+    { "if": { "properties": { "type": { "const": "deleted" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/deleted" }, "reply_to": { "type": "null" } } } },
+    { "if": { "properties": { "type": { "const": "location" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/location" } } } },
+    { "if": { "properties": { "type": { "const": "location_request" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/location_request" } } } }
   ],
   "$defs": {
     "sender": {
@@ -56,7 +58,7 @@
           ]
         },
         "excerpt": { "type": ["string", "null"], "maxLength": 120, "description": "Plain text, on one line. null: the message was deleted or is not there; the quote reads quote_deleted." },
-        "kind": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Known in v1: text, image, file, audio. Any other value is shown as text." }
+        "kind": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Known in v1: text, image, file, audio, location. Any other value is shown as text." }
       }
     },
     "flow": {
@@ -226,6 +228,24 @@
         "comment": { "enum": ["none", "optional", "required"] },
         "submitted": { "type": ["object", "null"] }
       }
+    },
+    "location": {
+      "type": "object",
+      "description": "SDK 1.0.8. A place: where the user said they are, or one an agent sends from the panel. fallback_text is the word and a link to it on a map (Məkan: https://www.google.com/maps?q=40.37215,49.8432), which an older SDK and the web SDK show. A quote of it (reply_to) has kind location and the word as its excerpt.",
+      "required": ["lat", "lng"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "accuracy_m": { "type": ["number", "null"], "minimum": 0, "description": "null or absent: not known (a place an agent picked)." },
+        "label": { "type": ["string", "null"], "description": "The name of a place an agent picked." },
+        "map_url": { "type": ["string", "null"], "format": "uri", "description": "The map around the point (GET /maps/{token}): PNG 720x432, the point exactly in the middle, web Mercator zoom 17 at 2x, no pin. The SDK draws the pin, the accuracy circle and © OpenStreetMap over it. null, absent or 404: the plain placeholder with the pin." }
+      }
+    },
+    "location_request": {
+      "type": "object",
+      "description": "SDK 1.0.8. The bot or the AI agent asks the user where they are: the words in a normal bubble and under them one button, strings.location_ask, drawn as a quick reply. A tap opens the location sheet (config composer.location) and sends nothing; the location goes out with reply_to null. The button stands only on the newest message that asks, until the user sends anything after it, never in a closed conversation, and not when the app does not declare the permission or the switch is off. Sent only while composer.location is on, otherwise the same message is a text. fallback_text is the same words, which an older SDK and the web SDK show.",
+      "required": ["text"],
+      "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "Limited markdown, as a text message." } }
     }
   }
 }
