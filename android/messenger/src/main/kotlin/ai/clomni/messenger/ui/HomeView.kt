@@ -199,7 +199,7 @@ private fun HomeTop(header: HomeScreen.Header, theme: ClomniTheme, close: () -> 
         } else {
             Logo(header, theme, Modifier.weight(1f))
         }
-        TeamAvatars(header.teamAvatars, theme.colors.headerFrom, theme)
+        TeamAvatars(header.teamAvatars, theme.colors.headerFrom)
         if (header.teamAvatars.isNotEmpty()) Spacer(Modifier.width(12.dp - 4.dp))
         CloseButton(header.closeLabel, CloseStyle.ON_BRAND, theme, close)
     }

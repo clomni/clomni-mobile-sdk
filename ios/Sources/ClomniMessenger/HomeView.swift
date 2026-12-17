@@ -219,7 +219,7 @@ struct HomeTopBar: View {
         // Its circle 8 pt above the bar's end, as before the row grew to 48.
         ScreenBar(closeLabel: header.closeLabel, closeStyle: .onBrand, theme: theme, close: close,
                   below: CGFloat(ClomniTheme.Space.s - (ClomniTheme.Size.barRow - ClomniTheme.Size.closeCircle) / 2),
-                  top: CGFloat(ClomniTheme.Size.homeBarTop)) {
+                  top: CGFloat(ClomniTheme.Size.homeBarTop), leadingFills: !header.teamAvatars.isEmpty) {
             Group {
                 if let wordmark = header.wordmark {
                     WordmarkView(wordmark: wordmark, header: header, theme: theme, maxWidth: width * 0.6)
@@ -236,7 +236,7 @@ struct HomeTopBar: View {
             if !header.teamAvatars.isEmpty {
                 Spacer(minLength: 0)
                 // 12 pt from ✕'s circle: the bar's 8 pt gap and the 2 pt its target reaches past the circle, plus 2.
-                TeamAvatars(urls: header.teamAvatars, ring: theme.colors.headerFrom, theme: theme)
+                TeamAvatars(urls: header.teamAvatars, ring: theme.colors.headerFrom)
                     .padding(.trailing, 12 - CGFloat(ClomniTheme.Space.s) - ScreenBar<EmptyView>.overhang)
             }
         }
@@ -345,21 +345,54 @@ struct WordmarkView: View {
     }
 }
 
-/// Up to three 24 pt avatars overlapping by 7, each ringed in the header's colour.
+/// Up to three 24 pt avatars overlapping by 7, each ringed in the colour behind them. A face shows once its picture is
+/// here: one that does not open shows nothing, never an empty disc on the brand's colour (operator, 2026-12-18).
 struct TeamAvatars: View {
     let urls: [URL]
     let ring: RGBColor
-    let theme: ClomniTheme
+    var size = ClomniTheme.Size.headerAvatar
+    @Environment(\.displayScale) private var scale
+    @Environment(\.clomniLoadsRemoteImages) private var loadsImages
+    @StateObject private var loader = TeamFacesLoader()
 
     var body: some View {
+        let sized = urls.map { ImageSizing.url($0, kind: .icon, points: size, scale: Double(scale)) }
         HStack(spacing: -CGFloat(ClomniTheme.Size.headerAvatarOverlap) - 4) {
-            ForEach(urls, id: \.self) { url in
-                AvatarView(url: url, initial: "", size: ClomniTheme.Size.headerAvatar, theme: theme)
-                    .padding(2)
-                    .background(Circle().fill(ring.color))
+            ForEach(sized.filter { face($0) != nil }, id: \.self) { url in
+                if let image = face(url) {
+                    Picture(image: image)
+                        .frame(width: CGFloat(size), height: CGFloat(size))
+                        .clipShape(Circle())
+                        .padding(2)
+                        .background(Circle().fill(ring.color))
+                        .transition(.opacity)
+                }
             }
         }
+        .animation(.easeOut(duration: 0.2), value: loader.images.count)
+        .task(id: sized) {
+            if loadsImages { loader.load(sized) }
+        }
         .accessibilityHidden(true)
+    }
+
+    private func face(_ url: URL) -> UIImage? {
+        loader.images[url] ?? ImageCache.shared.kept(url)
+    }
+}
+
+/// The team's pictures that came, each on its own: a slow or missing one holds no other back.
+@MainActor
+final class TeamFacesLoader: ObservableObject {
+    @Published private(set) var images: [URL: UIImage] = [:]
+
+    func load(_ urls: [URL]) {
+        for url in urls where images[url] == nil {
+            Task { [weak self] in
+                guard let image = await ImageCache.shared.image(url) else { return }
+                self?.images[url] = image
+            }
+        }
     }
 }
 

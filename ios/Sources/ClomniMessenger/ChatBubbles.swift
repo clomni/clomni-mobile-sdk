@@ -732,7 +732,10 @@ struct SystemLineView: View {
 
     var body: some View {
         HStack(spacing: CGFloat(ClomniTheme.Space.xs)) {
-            if !line.avatars.isEmpty {
+            if !line.avatars.isEmpty, line.avatars.allSatisfy(\.initial.isEmpty) {
+                // The team's faces: there is no letter to stand in for a picture that does not open.
+                TeamAvatars(urls: line.avatars.compactMap(\.url), ring: theme.colors.background, size: 20)
+            } else if !line.avatars.isEmpty {
                 HStack(spacing: -11) {
                     ForEach(Array(line.avatars.enumerated()), id: \.offset) { _, avatar in
                         ChatAvatarView(avatar: avatar, size: 20, theme: theme)

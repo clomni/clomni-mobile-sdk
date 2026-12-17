@@ -24,6 +24,7 @@
   quick reply, which opens the same sheet and sends nothing by itself. It is under the newest such message only, until
   the user has sent anything after it; not in a closed conversation, and not where «Məkanım» is missing.
 - "Powered by Clomni" opens clomni.ai with the app's package name in the address (`utm_campaign`).
+- A team picture that does not open is left out of Home's header and of the conversation, where it used to be an empty disc.
 
 ## 1.0.7
 

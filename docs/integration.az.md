@@ -627,6 +627,11 @@ SDK icazəni istifadəçi seçimə basanda soruşur, məkanı yalnız həmin pə
 **iOS mətni SDK 1.0.8 işlədən hər tətbiqdə lazımdır**, seçim açıq olsa da, olmasa da: SDK CoreLocation-u işlədir və mətn
 olmasa, App Store Connect build üçün xəbərdarlıq göndərə bilər.
 
+**Google Play** `ACCESS_FINE_LOCATION` elan edən hər tətbiqdən Play Console-da (App content › Location permissions) bəyannamə
+istəyir, son tarix 27 yanvar 2027-dir. Bu seçim üçün birinci sualın cavabı «One time location sharing»-dir. İkincidə yazın ki,
+məkan bir dəfə, yalnız istifadəçi düyməyə basanda oxunur və dəstəyə göndərilir. Data safety formasında dəqiq məkanı da
+işarələyin: toplanır, könüllü, «App functionality».
+
 **Linklər.** Xəbər kartının düyməsi veb ünvan və ya tətbiqin öz deep link-i ola bilər. `onLink` olanda link
 tətbiqə gəlir.
 

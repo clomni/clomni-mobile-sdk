@@ -625,6 +625,11 @@ The SDK asks for the permission when the user taps the option, reads the locatio
 in the background. **The iOS text is needed in every app that uses SDK 1.0.8**, with the option on or off: the SDK links
 CoreLocation, and App Store Connect may send a warning about a build without the text.
 
+**Google Play** asks every app that declares `ACCESS_FINE_LOCATION` for a declaration in the Play Console (App content ›
+Location permissions), by 27 January 2027. For this option the answer to the first question is "One time location
+sharing"; in the second, say that the location is read once, only when the user taps the button, and is sent to
+support. In the Data safety form mark the precise location too: collected, optional, app functionality.
+
 **Links.** A news item's button carries a web address or the app's own deep link. With `onLink` the link goes to the
 app.
 

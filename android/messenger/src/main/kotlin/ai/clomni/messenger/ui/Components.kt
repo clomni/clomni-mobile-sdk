@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -104,19 +106,22 @@ internal fun Avatar(url: String?, initial: String, size: Float, theme: ClomniThe
 
 /**
  * Up to three 24 dp avatars overlapping by 7, each in a 2 dp [ring] of the colour behind them. The ring is drawn
- * outside the layout, as the reference's box-shadow is: the stack is 58 dp wide.
+ * outside the layout, as the reference's box-shadow is: the stack is 58 dp wide. A face shows once its picture is here:
+ * one that does not open shows nothing, never an empty disc on the brand's colour (operator, 2026-12-18).
  */
 @Composable
-internal fun TeamAvatars(urls: List<String>, ring: RgbColor, theme: ClomniTheme) {
-    if (urls.isEmpty()) return
+internal fun TeamAvatars(urls: List<String>, ring: RgbColor) {
+    val size = ClomniTheme.Size.headerAvatar
+    val faces = urls.mapNotNull { url -> key(url) { loadedImage(url, ImageSizing.Kind.ICON, size) } }
+    if (faces.isEmpty()) return
     val width = 2.dp
     Row(
         Modifier.bleed(width, width).clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(-ClomniTheme.Size.headerAvatarOverlap.dp - width * 2),
     ) {
-        for (url in urls) {
+        for (face in faces) {
             Box(Modifier.clip(CircleShape).background(ring.color).padding(width)) {
-                Avatar(url, "", ClomniTheme.Size.headerAvatar, theme)
+                Image(face, null, Modifier.size(size.dp).clip(CircleShape), contentScale = ContentScale.Crop)
             }
         }
     }

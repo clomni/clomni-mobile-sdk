@@ -710,7 +710,10 @@ private fun SystemLineView(line: SystemLine, theme: ClomniTheme) {
         horizontalArrangement = Arrangement.spacedBy(ClomniTheme.Space.xs.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (line.avatars.isNotEmpty()) {
+        if (line.avatars.isNotEmpty() && line.avatars.all { it.initial.isEmpty() }) {
+            // The team's faces: there is no letter to stand in for a picture that does not open.
+            TeamAvatars(line.avatars.mapNotNull { it.url }, theme.colors.background)
+        } else if (line.avatars.isNotEmpty()) {
             val ring = 2.dp
             Row(
                 Modifier.bleed(ring, ring).clearAndSetSemantics {},

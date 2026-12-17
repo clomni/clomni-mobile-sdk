@@ -12,7 +12,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -29,10 +31,13 @@ import coil.request.ErrorResult
 import coil.request.ImageRequest
 import coil.request.ImageResult
 import coil.request.SuccessResult
+import coil.size.Size
 import coil.transition.CrossfadeTransition
 import coil.transition.Transition
 import coil.transition.TransitionTarget
 import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import java.io.File
@@ -148,3 +153,18 @@ internal fun androidx.compose.foundation.layout.BoxScope.RemoteImageFill(
     placeholder: Color,
     fit: Boolean = false,
 ) = RemoteImage(url, kind, dp, placeholder, Modifier.matchParentSize(), fit)
+
+/** The panel's picture once it is here; null until then, and for good when its address does not open. */
+@Composable
+internal fun loadedImage(url: String, kind: ImageSizing.Kind, dp: Float): Painter? {
+    LocalPreviewImages.current[url]?.let { preview -> return remember(preview) { BitmapPainter(preview) } }
+    if (LocalInspectionMode.current) return null
+    val context = LocalContext.current
+    val density = LocalDensity.current.density
+    val request = remember(url, kind, dp, density) {
+        // Its own size: the address already asks for the width this screen needs, and nothing is laid out to measure yet.
+        ImageRequest.Builder(context).data(ImageSizing.url(url, kind, dp, density)).size(Size.ORIGINAL).build()
+    }
+    val painter = rememberAsyncImagePainter(request, ClomniImages.loader(context))
+    return painter.takeIf { it.state is AsyncImagePainter.State.Success }
+}

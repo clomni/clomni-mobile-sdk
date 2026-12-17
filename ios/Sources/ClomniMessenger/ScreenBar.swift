@@ -113,6 +113,9 @@ struct ScreenBar<Leading: View>: View {
     var below = CGFloat(ClomniTheme.Size.barBottom)
     /// Over the 48 pt row, under the safe area: 16, Home's 20.
     var top = CGFloat(ClomniTheme.Size.barTop)
+    /// `leading` has a spacer of its own and things on both sides of it (Home's logo and faces). A second spacer here
+    /// would share the free width with it and leave the faces in the middle of the bar.
+    var leadingFills = false
     @ViewBuilder let leading: () -> Leading
 
     static var overhang: CGFloat {
@@ -124,7 +127,7 @@ struct ScreenBar<Leading: View>: View {
             leading()
             // ✕ at the end even when `leading` is empty: a frame on an EmptyView lays out nothing, and the bar then
             // shrank to the button and sat on the leading side (Home without a logo).
-            Spacer(minLength: 0)
+            if !leadingFills { Spacer(minLength: 0) }
             CloseButton(label: closeLabel, style: closeStyle, theme: theme, action: close)
         }
         .frame(maxWidth: .infinity, minHeight: CGFloat(ClomniTheme.Size.barRow))

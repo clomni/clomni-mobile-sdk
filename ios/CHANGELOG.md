@@ -39,6 +39,9 @@ code. It moves only while Home is on the screen, and with Reduce Motion it stand
 Each news item is a card of its own, on Home and in the news list, 12 pt apart, with «Hamısı» under them on Home, as on
 Android. All of them used to be in one card with nothing between them, and two items read as one.
 
+The team's faces in Home's header stand beside ✕ again: they were in the middle of the bar. A team picture that does not
+open is left out, where it used to be an empty disc, in the header and in the conversation.
+
 ## 1.0.7
 
 Send empties the field on the tap, as on Android, and puts the text (or the picked file) back if it could not go. It
