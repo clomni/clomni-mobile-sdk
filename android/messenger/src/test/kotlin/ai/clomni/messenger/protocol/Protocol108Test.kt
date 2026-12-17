@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * SDK 1.0.8 (contracts A, C, L, N): the config's composer.voice, composer.location and season, a GIF's thumbnail, and the
- * location message (fixtures 118, 119, 123 to 129, 137).
+ * location message and the one that asks for it (fixtures 118, 119, 123 to 129, 137, 145).
  */
 class Protocol108Test {
     private val protocol = RecordingProtocol()
@@ -106,11 +106,11 @@ class Protocol108Test {
     /** Contract R: the question is a text to whoever does not know the type, and to the store it is itself. */
     @Test
     fun aLocationRequestIsRead() {
-        fun content(json: String) = protocol.json.parseContent("location_request", kotlinx.serialization.json.Json.parseToJsonElement(json))
-        val asks = content("""{"text":"Skuteri tapmaq üçün olduğunuz yeri göndərin."}""")
-        assertEquals(MessageContent.LocationRequest("Skuteri tapmaq üçün olduğunuz yeri göndərin."), asks)
+        val asks = protocol.json.parseMessage(ProtocolFiles.read("fixtures/145-location-request.json"))!!
+        assertEquals(MessageContent.LocationRequest("Kuryer üçün olduğunuz yeri göndərin."), asks.content)
         assertEquals(emptyList<String>(), protocol.warnings)
-        assertTrue("without its words: the fallback text", content("{}") is MessageContent.Unknown)
+        val bare = protocol.json.parseMessage(ProtocolFiles.read("fixtures/146-invalid-location-request-without-text.json"))!!
+        assertTrue("without its words: the fallback text", bare.content is MessageContent.Unknown)
     }
 
     /** What goes out is what fixture 125 says, and nothing that is not known. */

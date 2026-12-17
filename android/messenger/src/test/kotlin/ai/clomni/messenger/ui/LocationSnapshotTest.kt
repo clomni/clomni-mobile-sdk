@@ -180,14 +180,7 @@ class LocationSnapshotTest {
     /** The bot or the AI asks (contract R): «Məkanımı göndər» as a quick reply; without a way to send one, the words alone. */
     @Test
     fun asked() {
-        val words = "Skuteri tapmaq üçün olduğunuz yeri göndərin."
-        val asks = ChatFixture.message(
-            "01-text-bot.json",
-            "created_at" to "2026-10-01T10:30:00Z",
-            "type" to "location_request",
-            "content" to mapOf("text" to words),
-            "fallback_text" to words,
-        )
+        val asks = ChatFixture.message("145-location-request.json", "created_at" to "2026-10-01T10:30:00Z")
         snap("location_ask") { theme -> ChatScreenView(chat(asks), theme, ChatActions()) }
         snap("location_ask_dark", dark = true) { theme -> ChatScreenView(chat(asks), theme, ChatActions()) }
         snap("location_ask_ru") { theme -> ChatScreenView(chat(asks, language = "ru"), theme, ChatActions()) }

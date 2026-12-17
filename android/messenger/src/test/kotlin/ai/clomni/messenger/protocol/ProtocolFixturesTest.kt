@@ -185,6 +185,7 @@ class ProtocolFixturesTest(path: String) {
             "fixtures/126-location-user.json" to MessageContent.Location::class,
             "fixtures/127-location-operator.json" to MessageContent.Location::class,
             "fixtures/137-config-new-year.json" to MessengerConfig::class,
+            "fixtures/145-location-request.json" to MessageContent.LocationRequest::class,
             // "valid": false: none of these may crash; this is what the SDK makes of each (the same as iOS).
             "fixtures/85-invalid-appearance-text-too-long.json" to JsonObject::class,
             "fixtures/65-invalid-appearance-default-language-off.json" to JsonObject::class,
@@ -220,6 +221,8 @@ class ProtocolFixturesTest(path: String) {
             "fixtures/128-invalid-client-location-latitude.json" to null,
             // Half a place: the fallback text.
             "fixtures/129-invalid-location-without-lng.json" to MessageContent.Unknown::class,
+            // A question without its words: the fallback text.
+            "fixtures/146-invalid-location-request-without-text.json" to MessageContent.Unknown::class,
             "examples/brief/s5-language-select.json" to MessageContent.QuickReplies::class,
             "examples/brief/s5-button-reply.json" to ClientMessage.ButtonReply::class,
             "examples/brief/s5.1-envelope.json" to MessageContent.Text::class,

@@ -633,5 +633,16 @@
     "file": "137-config-new-year.json",
     "schema": "config.json",
     "note": "Yeni il: season new_year, Home ekranında başlığın üstündə işıq zənciri, başlığın üzərindən qar yağır. Yalnız Clomni açır, vaxtı bitəndə özü gedir"
+  },
+  {
+    "file": "145-location-request.json",
+    "schema": "message.json",
+    "note": "Bot yeri soruşur: mətnin altında sancaq işarəli «Məkanımı göndər» düyməsi. Toxunuş məkan vərəqini açır, özü heç nə göndərmir"
+  },
+  {
+    "file": "146-invalid-location-request-without-text.json",
+    "schema": "message.json",
+    "note": "Səhv: yeri soruşan mesajın mətni olmalıdır",
+    "valid": false
   }
 ]

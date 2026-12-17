@@ -155,6 +155,14 @@ the first login instead of leaving users unverified.
   SDK draws the pin, the accuracy circle and "© OpenStreetMap", which must stay visible. 404: the plain placeholder with
   the pin. Sending never waits for a map.
 - A flow takes a location the way it takes a file; the AI agent reads it as one line with the coordinates.
+- `type: location_request` is the bot or the AI agent asking for it: `content.text` in a normal bubble and under it one
+  button, `location_ask`, drawn as a quick reply with the pin. A tap opens the same sheet and sends nothing; the location
+  goes out with `reply_to: null`. The button is on the newest message that asks, until the user sends anything after it,
+  never in a closed conversation, and not where the app does not declare the permission or `composer.location` is off. The
+  server sends the type only while the switch is on, and the same message as `text` otherwise. `fallback_text` is the same
+  words for an SDK before 1.0.8 and the web SDK.
+- A flow that asks this way waits with `awaiting: "text"`, so the composer stays and the user can also write. Words instead
+  of a place are asked again once, then a person takes the conversation.
 
 ## Season (SDK 1.0.8)
 
@@ -202,6 +210,7 @@ saying what the screen must show.
 | `116`–`117` | the conversation list with `resume_conversation_id` (SDK 1.0.7); one that must fail |
 | `118`-`123` | SDK 1.0.8: the config with voice messages off (and one that must fail), FAQ answers with headings, numbered items and pictures, the same answers as an SDK before 1.0.8 gets them, a news text with every block, an operator's GIF |
 | `124`-`129` | location (SDK 1.0.8): the config with it on, the client message, the user's own, one an agent sent as a reply to it; two that must fail |
+| `145` to `146` | the bot asks for the location (SDK 1.0.8); one that must fail |
 | `137` | season (SDK 1.0.8): a config in New Year |
 
 Each file stands alone: the fixtures are cases, not one recorded conversation, so their `seq` and

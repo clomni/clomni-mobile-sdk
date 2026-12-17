@@ -290,14 +290,7 @@ class Release108Test {
 
     // R: the bot or the AI asks for the location
 
-    private val asks = ChatFixture.message(
-        "01-text-bot.json",
-        "id" to "msg_ask",
-        "seq" to 40,
-        "type" to "location_request",
-        "content" to mapOf("text" to "Skuteri tapmaq üçün olduğunuz yeri göndərin."),
-        "fallback_text" to "Skuteri tapmaq üçün olduğunuz yeri göndərin.",
-    )
+    private val asks = ChatFixture.message("145-location-request.json", "id" to "msg_ask", "seq" to 40)
 
     private fun asked(
         vararg after: Message,
@@ -323,9 +316,9 @@ class Release108Test {
         val screen = asked()
         val at = screen.items.indexOfFirst { it is ChatItem.LocationAskItem }
         val bubble = (screen.items[at - 1] as ChatItem.BubbleItem).bubble
-        assertEquals("Skuteri tapmaq üçün olduğunuz yeri göndərin.", (bubble.body as Bubble.TextBody).runs.joinToString("") { it.text })
-        assertTrue(bubble.accessibilityLabel, bubble.accessibilityLabel.endsWith("Skuteri tapmaq üçün olduğunuz yeri göndərin."))
-        assertEquals("Skuteri tapmaq üçün olduğunuz yeri göndərin.", bubble.copyText)
+        assertEquals("Kuryer üçün olduğunuz yeri göndərin.", (bubble.body as Bubble.TextBody).runs.joinToString("") { it.text })
+        assertTrue(bubble.accessibilityLabel, bubble.accessibilityLabel.endsWith("Kuryer üçün olduğunuz yeri göndərin."))
+        assertEquals("Kuryer üçün olduğunuz yeri göndərin.", bubble.copyText)
         assertEquals(ChatItem.LocationAskItem("msg_ask", "Məkanımı göndər"), screen.ask())
         assertEquals("Send my location", asked(language = "en").ask()?.title)
         assertEquals("Отправить моё местоположение", asked(language = "ru").ask()?.title)
@@ -382,7 +375,6 @@ class Release108Test {
             val texts = table.getValue(language).jsonObject
             val strings = ClomniStrings(language)
             for (key in ClomniStrings.Key.entries.filter { it.wire.startsWith("location_") || it.wire == "voice_disabled" }) {
-                if (key.wire !in texts && key == ClomniStrings.Key.LOCATION_ASK) continue
                 assertEquals("$language ${key.wire}", texts.getValue(key.wire).jsonPrimitive.content, strings[key])
             }
         }
