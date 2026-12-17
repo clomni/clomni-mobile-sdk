@@ -4,7 +4,6 @@ import ai.clomni.messenger.R
 import ai.clomni.messenger.presentation.ChatComposer
 import ai.clomni.messenger.presentation.ClomniStrings
 import ai.clomni.messenger.presentation.ClomniTheme
-import ai.clomni.messenger.presentation.RgbColor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -55,8 +54,8 @@ private val Decelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
  * The attachment sheet (DESIGN-PASS-2 12), a bottom sheet in the way of Material 3's (the SDK does not depend on its
  * library): a handle on top; rows 56 high, a 24 icon and 16 text: "Şəkil və ya video" (the system's photo picker),
  * "Kamera" and "Video çək" (the camera app, on a device that has a camera; test report G-10), "Fayl" (the system's file
- * picker), and last, its pin in the brand's colour, "Məkanım" ([LocationSheet], SDK 1.0.8). No cancel row: a tap on the
- * scrim, back, or dragging it down closes it.
+ * picker), and last "Məkanım" ([LocationSheet], SDK 1.0.8). Every icon is an outline in the text's colour. No cancel row:
+ * a tap on the scrim, back, or dragging it down closes it.
  */
 @Composable
 internal fun AttachmentSheet(composer: ChatComposer, theme: ClomniTheme, actions: ChatActions, dismiss: () -> Unit) {
@@ -70,7 +69,7 @@ internal fun AttachmentRows(composer: ChatComposer, theme: ClomniTheme, actions:
     actions.pickVideo?.let { video -> SheetRow(R.drawable.clomni_ic_file_video, composer.videoLabel, theme) { close(video) } }
     SheetRow(R.drawable.clomni_ic_file, composer.fileLabel, theme) { close(actions.pickFile) }
     actions.pickLocation?.let { location ->
-        SheetRow(R.drawable.clomni_ic_location, composer.texts[ClomniStrings.Key.LOCATION_ROW], theme, theme.colors.primary) { close(location) }
+        SheetRow(R.drawable.clomni_ic_location, composer.texts[ClomniStrings.Key.LOCATION_ROW], theme) { close(location) }
     }
 }
 
@@ -153,13 +152,13 @@ internal fun SheetSurface(
 }
 
 @Composable
-private fun SheetRow(icon: Int, label: String, theme: ClomniTheme, tint: RgbColor = theme.colors.textPrimary, pick: () -> Unit) {
+private fun SheetRow(icon: Int, label: String, theme: ClomniTheme, pick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().height(56.dp).button(label, onClick = pick).padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, tint, 24.dp)
+        Icon(icon, theme.colors.textPrimary, 24.dp)
         Spacer(Modifier.width(16.dp))
         BasicText(label, style = clomniText(16f, theme.colors.textPrimary))
     }
