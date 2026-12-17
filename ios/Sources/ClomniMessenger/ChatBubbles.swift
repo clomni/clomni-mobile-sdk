@@ -229,7 +229,7 @@ struct BubbleRow: View {
     }
 }
 
-/// The bubble itself: text, image, file card, form or rating.
+/// The bubble itself: text, image, file card, voice message, place on the map, form or rating.
 struct BubbleBody: View {
     let bubble: Bubble
     let theme: ClomniTheme
@@ -294,6 +294,21 @@ struct BubbleBody: View {
         case .voice(let note, let strings):
             quoted(VoiceBubbleView(note: note, strings: strings, theme: theme, stamp: stamp)
                 .background(shape.fill(bubble.quote == nil ? fill : .clear)))
+        case .location(let place):
+            // The map is cut to the bubble's shape; under a quote to a card's, inside the bubble the two are in.
+            let card = CGFloat(ClomniTheme.Radius.card)
+            let cut = bubble.quote == nil ? shape
+                : BubbleShape(topLeft: card, topRight: card, bottomLeft: card, bottomRight: card)
+            quoted(Button {
+                if let url = place.openUrl { openURL(url) }
+            } label: {
+                LocationBubble(place: place, theme: theme, ink: ink, stamp: stamp)
+                    .background(fill)
+                    .clipShape(cut)
+                    .contentShape(cut)
+            }
+            .buttonStyle(PlainButtonStyle())
+            .accessibilityLabel(Text(bubble.accessibilityLabel)))
         case .form(let card):
             FormCardView(card: card, theme: theme, bubble: shape, bubbleFill: fill,
                          stamp: stamp, submit: { values in await actions.submit(card.messageId, values) },

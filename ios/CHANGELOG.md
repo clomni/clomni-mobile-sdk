@@ -17,6 +17,16 @@ With voice messages turned off in the panel (`composer.voice` false) there is no
 paper clip stay where they are. A recording under way when it is turned off is thrown away, not sent. A voice message
 the server refuses for it says why («Səsli mesaj göndərmək bu tətbiqdə bağlıdır», `voice_disabled`) and offers no retry.
 
+The user can send where they are. With it turned on in the panel (`composer.location`, off by default) and
+`NSLocationWhenInUseUsageDescription` in the app's Info.plist, the attachment sheet ends with «Məkanım»: iOS asks for the
+permission while the app is used, then a sheet shows the place on a map with how sure the phone is, and «Məkanı göndər»
+sends it. The best position of 15 seconds at most; worse than 100 m it is said to be approximate and can be looked for
+again. Nothing is read before the tap, and nothing after the sheet is closed; the SDK never asks for the location in the
+background. Without the Info.plist text there is no such row and the log says what is missing. The map picture comes from
+Clomni's server, so nobody else is told where the user is. In the conversation a location, the user's or one an agent
+sends, is a map with a pin; a tap opens it in Apple Maps, and copying it gives the coordinates. The privacy manifest now
+lists the precise location: linked to the user, for the app's functionality, not for tracking.
+
 Each news item is a card of its own, on Home and in the news list, 12 pt apart, with «Hamısı» under them on Home, as on
 Android. All of them used to be in one card with nothing between them, and two items read as one.
 

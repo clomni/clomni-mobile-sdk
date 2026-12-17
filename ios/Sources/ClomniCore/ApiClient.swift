@@ -324,6 +324,16 @@ actor ApiClient {
         return try read(response, ProtocolJSON.parseUpload)
     }
 
+    /// GET /mobile/map (SDK 1.0.8): the map around a place as a PNG, the place in its middle. Clomni's server draws it,
+    /// so the phone asks no map company about the user. 404: there is no map of it.
+    func map(lat: Double, lng: Double) async throws -> Data {
+        let response = try await request("GET", "/mobile/map",
+                                         query: ["lat": Coordinates.text(lat), "lng": Coordinates.text(lng)],
+                                         headers: ["Accept": "image/png"])
+        guard !response.body.isEmpty else { throw ClomniError.unreadableResponse }
+        return response.body
+    }
+
     func user() async throws -> MobileUser {
         try read(try await request("GET", "/users/me"), ProtocolJSON.parseUser)
     }
@@ -380,7 +390,7 @@ actor ApiClient {
         while true {
             var request = HTTPRequest(method: method, url: url, headers: headers, body: body)
             request.headers["X-Clomni-SDK"] = "ios/\(SDKInfo.version)"
-            request.headers["Accept"] = "application/json"
+            request.headers["Accept"] = headers["Accept"] ?? "application/json"
             if body != nil { request.headers["Content-Type"] = contentType }
             var token: String?
             switch auth {

@@ -117,6 +117,7 @@ package struct ChatPresenter: Sendable {
         composer.voiceSeconds = config?.limits.voiceSeconds ?? MessengerConfig.Limits.defaultVoiceSeconds
         composer.texts = strings
         composer.voice = config?.composer.voice ?? true
+        composer.location = config?.composer.location ?? false
         return composer
     }
 
@@ -196,7 +197,14 @@ package struct ChatPresenter: Sendable {
         for pending in snapshot.pending {
             guard let body = body(pending, snapshot) else { continue }
             separate(pending.id, pending.createdAt)
-            let text = pending.preview ?? (pending.upload?.fileName ?? strings[.back])
+            let text: String
+            var copy = pending.preview
+            if case .location(let position) = pending.message.content {
+                text = readable(strings[.locationRow], accuracyM: position.accuracyM)
+                copy = Coordinates.pair(lat: position.lat, lng: position.lng)
+            } else {
+                text = pending.preview ?? (pending.upload?.fileName ?? strings[.back])
+            }
             entries.append(.draft(Draft(
                 id: pending.id, side: .outgoing, sender: "user", date: pending.createdAt, body: body, avatar: nil,
                 author: nil, status: status(pending),
@@ -205,7 +213,7 @@ package struct ChatPresenter: Sendable {
                     snapshot.messages.first { $0.id == id }.map { quote($0, snapshot) }
                         ?? Bubble.Quote(messageId: id, author: "", excerpt: strings[.quoteDeleted])
                 },
-                copyText: pending.preview,
+                copyText: copy,
                 // Not sent yet: "Sil" takes it off the outbox.
                 deleteId: deletable ? pending.id : nil)))
         }
@@ -357,7 +365,7 @@ package struct ChatPresenter: Sendable {
         switch body {
         case .image: return strings[.opensImage]
         case .file(let file): return file.url == nil ? nil : strings[.opensFile]
-        case .text, .voice, .form, .rating, .deleted: return nil
+        case .text, .voice, .location, .form, .rating, .deleted: return nil
         }
     }
 
@@ -381,9 +389,16 @@ package struct ChatPresenter: Sendable {
         case .form(let form): return form.text.map(LimitedMarkdown.plainText) ?? message.fallbackText
         case .rating(let rating): return LimitedMarkdown.plainText(rating.text)
         case .audio(let audio): return strings[.voiceMessage] + (audio.durationMs.map { ", \(VoiceTime.length($0))" } ?? "")
+        case .location(let location):
+            return readable(strings.location(location, own: message.sender.type == .user), accuracyM: location.accuracyM)
         case .deleted: return strings[.messageDeleted]
         default: return message.fallbackText
         }
+    }
+
+    /// "Məkanım. Dəqiqlik təxminən 12 metr": the map itself says nothing to VoiceOver.
+    private func readable(_ place: String, accuracyM: Double?) -> String {
+        accuracyM.map { "\(place). \(strings.accuracy($0))" } ?? place
     }
 
     /// What a message shows in its bubble; nil for quick replies without text (only the buttons show).
@@ -407,6 +422,11 @@ package struct ChatPresenter: Sendable {
             return .rating(card(message.id, rating, snapshot))
         case .audio(let audio):
             return .voice(VoiceNote(id: message.id, audio: audio, outgoing: message.sender.type == .user), strings)
+        case .location(let location):
+            let title = strings.location(location, own: message.sender.type == .user)
+            return .location(Bubble.LocationBody(lat: location.lat, lng: location.lng, accuracyM: location.accuracyM,
+                                                 title: title, mapUrl: location.mapUrl,
+                                                 openUrl: MapLink.appleMaps(lat: location.lat, lng: location.lng, label: title)))
         case .system:
             return nil
         case .deleted:
@@ -448,6 +468,11 @@ package struct ChatPresenter: Sendable {
             return .file(Bubble.FileBody(name: upload.fileName,
                                          size: Media.fileSize(upload.size, language: strings.language),
                                          symbol: Media.fileSymbol(mime: upload.mime), url: nil))
+        case .location(let position):
+            let title = strings[.locationRow]
+            return .location(Bubble.LocationBody(lat: position.lat, lng: position.lng, accuracyM: position.accuracyM,
+                                                 title: title, mapUrl: nil,
+                                                 openUrl: MapLink.appleMaps(lat: position.lat, lng: position.lng, label: title)))
         case .formSubmit, .ratingSubmit:
             return nil
         }
@@ -459,12 +484,19 @@ package struct ChatPresenter: Sendable {
         if pending.fields[Self.voiceField] == Self.voiceDisabled {
             return Bubble.Status(text: strings[.voiceDisabled], isFailure: true, retryId: nil)
         }
+        // The same for a location.
+        if pending.fields[Self.locationField] == Self.locationDisabled {
+            return Bubble.Status(text: strings[.locationDisabled], isFailure: true, retryId: nil)
+        }
         return Bubble.Status(text: "\(strings[.failed]) · \(strings[.retry])", isFailure: true, retryId: pending.id)
     }
 
     /// A voice message refused while the panel has voice messages off: 400 validation_failed, fields {voice: disabled}.
     package static let voiceField = "voice"
     package static let voiceDisabled = "disabled"
+    /// A location refused while the panel has it off: 400 validation_failed, fields {location: disabled}.
+    package static let locationField = "location"
+    package static let locationDisabled = "disabled"
 
     private func block(_ messageId: String, _ replies: MessageContent.QuickReplies) -> QuickReplyBlock {
         let buttons = replies.buttons.enumerated().map { index, button -> ReplyButton in
@@ -585,6 +617,8 @@ package struct ChatPresenter: Sendable {
         case .image(let image): excerpt = image.caption ?? strings[.image]
         case .file(let file): excerpt = file.name
         case .audio: excerpt = strings[.voiceMessage]
+        // The server's word for it, so the quote reads the same once its copy comes.
+        case .location: excerpt = strings[.locationMessage]
         case .deleted: excerpt = strings[.quoteDeleted]
         default: excerpt = readable(message)
         }
@@ -606,6 +640,7 @@ package struct ChatPresenter: Sendable {
         case .text(let text): return LimitedMarkdown.plainText(text)
         case .image(let image): return image.caption
         case .quickReplies(let replies): return replies.text.map(LimitedMarkdown.plainText)
+        case .location(let location): return Coordinates.pair(lat: location.lat, lng: location.lng)
         default: return nil
         }
     }

@@ -97,6 +97,10 @@ extension MessageContent {
         case .rating(let rating):
             return ["text": .string(rating.text), "scale": .string(rating.scale.rawValue),
                     "comment": .string(rating.comment.rawValue), "submitted": rating.submitted.map(JSONValue.object) ?? .null]
+        case .location(let location):
+            return ["lat": .number(location.lat), "lng": .number(location.lng),
+                    "accuracy_m": location.accuracyM.map(JSONValue.number) ?? .null, "label": .orNull(location.label),
+                    "map_url": .orNull(location.mapUrl?.absoluteString)]
         case .deleted:
             return ["type": "deleted"]
         case .unknown(_, let raw):

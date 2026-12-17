@@ -21,9 +21,12 @@ final class ChatModel: ObservableObject {
     /// microphone. `recorder` replaces the live one (the debug build's demo uses a microphone double).
     let playback: VoicePlayback
     let recorder: VoiceRecorder?
+    /// Sending where the user is (SDK 1.0.8). It knows nothing and asks nothing until "Məkanım" is tapped.
+    let place: LocationModel
 
     init(controller: ChatController, recorder: VoiceRecorder?? = nil) {
         self.controller = controller
+        place = LocationModel(controller: controller)
         playback = VoicePlayback.live()
         self.recorder = recorder ?? VoiceRecorder.live(
             maxSeconds: controller.config?.limits.voiceSeconds ?? MessengerConfig.Limits.defaultVoiceSeconds
@@ -42,6 +45,8 @@ final class ChatModel: ObservableObject {
         // SDK 1.0.8: the panel turned voice messages off. A recording under way, or waiting to be sent, is thrown away;
         // the finger coming up later sends nothing.
         if voiceWasOn && !screen.composer.voice { recorder?.controller.close() }
+        // The same for a location being looked for.
+        if !screen.composer.location { place.close() }
     }
 }
 
@@ -211,6 +216,7 @@ struct ChatView: View {
             attachmentSheet
         }
         .modifier(MediaPicker(isPresented: $showingPhotos, staged: $staged))
+        .modifier(LocationPicking(place: model.place, strings: model.screen.composer.texts, theme: theme, send: sendPlace))
         .sheet(isPresented: $pickingPhoto) {
             PhotoPicker { image in
                 pickingPhoto = false
@@ -368,7 +374,9 @@ struct ChatView: View {
     @ViewBuilder
     private var attachmentSheet: some View {
         let camera = AttachmentSource.cameraAvailable
-        let sheet = AttachmentSheet(composer: model.screen.composer, theme: theme, cameraAvailable: camera) { source in
+        let location = AttachmentSource.locationAvailable(model.screen.composer)
+        let sheet = AttachmentSheet(composer: model.screen.composer, theme: theme, cameraAvailable: camera,
+                                    locationAvailable: location) { source in
             choosingAttachment = false
             // The next sheet once this one is gone.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
@@ -377,15 +385,25 @@ struct ChatView: View {
                     if #available(iOS 16.0, *) { showingPhotos = true } else { pickingPhoto = true }
                 case .camera: pickingCamera = true
                 case .file: pickingFile = true
+                case .location: model.place.begin()
                 }
             }
         }
         if #available(iOS 16.0, *) {
             sheet
-                .presentationDetents([.height(AttachmentSheet.height(rows: camera ? 3 : 2))])
+                .presentationDetents([.height(AttachmentSheet.height(rows: 2 + (camera ? 1 : 0) + (location ? 1 : 0)))])
                 .presentationDragIndicator(.visible)
         } else {
             sheet
+        }
+    }
+
+    /// The user's location, confirmed on the map. What could not go is said once the sheet has slid away.
+    private func sendPlace(_ fix: PositionFix) {
+        Task { @MainActor in
+            guard let problem = await model.controller.sendLocation(fix) else { return }
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            refusal = problem
         }
     }
 

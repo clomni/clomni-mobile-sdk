@@ -271,11 +271,13 @@ struct StagedPreview: View {
 }
 
 /// The attachment sheet (DESIGN-PASS-2 12): rows 56 high, a 24 pt icon and the text 16: the photo library, the
-/// camera (only when the app may use it), any file. A grabber on top, no cancel: it is swiped down.
+/// camera (only when the app may use it), any file, and where the user is (only when the panel turned it on and the app
+/// may ask, SDK 1.0.8). A grabber on top, no cancel: it is swiped down.
 struct AttachmentSheet: View {
     let composer: ChatComposer
     let theme: ClomniTheme
     let cameraAvailable: Bool
+    var locationAvailable = false
     let pick: (AttachmentSource) -> Void
 
     var body: some View {
@@ -285,6 +287,9 @@ struct AttachmentSheet: View {
                 row("camera", composer.cameraLabel) { pick(.camera) }
             }
             row("doc", composer.fileLabel) { pick(.file) }
+            if locationAvailable {
+                row("mappin.and.ellipse", composer.texts[.locationRow]) { pick(.location) }
+            }
         }
         .padding(.top, CGFloat(ClomniTheme.Space.xxl))
         .frame(maxHeight: .infinity, alignment: .top)
@@ -316,7 +321,7 @@ struct AttachmentSheet: View {
 }
 
 enum AttachmentSource {
-    case media, camera, file
+    case media, camera, file, location
 
     /// The camera, when the device has one and the app declared why it uses it (NSCameraUsageDescription); without
     /// that, the log says so (CameraOption).
@@ -324,6 +329,15 @@ enum AttachmentSource {
     static var cameraAvailable: Bool {
         CameraOption.offered(deviceHasCamera: UIImagePickerController.isSourceTypeAvailable(.camera),
                              usageDescription: Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription"))
+    }
+
+    /// Where the user is, when the panel turned it on and the app declared why it asks
+    /// (NSLocationWhenInUseUsageDescription); turned on without that, the log says so (LocationOption).
+    @MainActor
+    static func locationAvailable(_ composer: ChatComposer) -> Bool {
+        LocationOption.offered(
+            turnedOn: composer.location,
+            usageDescription: Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription"))
     }
 }
 

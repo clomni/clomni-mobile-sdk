@@ -6,7 +6,7 @@ import XCTest
 /// server's validator (protocol/scripts/validate.mjs) checks them against the schemas.
 final class FixtureIndexTests: ProtocolTestCase {
     private static let contentTypes: Set = ["text", "quick_replies", "image", "file", "audio", "form", "system", "card", "rating",
-                                            "deleted"]
+                                            "location", "deleted"]
     private static let events: Set = ["ready", "message.created", "message.updated", "typing", "read",
                                       "conversation.updated", "unread.changed", "config.changed"]
 

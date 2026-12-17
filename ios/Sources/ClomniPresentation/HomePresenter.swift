@@ -409,7 +409,15 @@ package struct HomePresenter: Sendable {
             name = brand ?? ""
             other = company
         }
-        let preview = message.isDeleted ? strings[.messageDeleted] : Self.plainText(message)
+        let preview: String
+        if message.isDeleted {
+            preview = strings[.messageDeleted]
+        } else if case .location(let location) = message.content {
+            // Not its fallback text, a web address for SDKs that cannot draw a map.
+            preview = strings.location(location, own: message.sender.type == .user)
+        } else {
+            preview = Self.plainText(message)
+        }
         let ago = time.ago(message.createdAt, now: now)
         let unread = conversation.unreadCount > 0
         return ConversationRow(

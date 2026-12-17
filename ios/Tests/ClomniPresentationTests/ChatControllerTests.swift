@@ -119,6 +119,16 @@ actor FakeChat: ChatDataSource {
         return entry
     }
 
+    func sendLocation(_ position: ClientMessage.Position, in conversationId: String, replyTo: String?) throws -> PendingMessage {
+        calls.append("location \(position.lat) \(position.lng) \(position.accuracyM ?? -1)" + (replyTo.map { " ↩ \($0)" } ?? ""))
+        return queue(.location(position), in: conversationId, preview: nil, replyTo: replyTo)
+    }
+
+    func mapPicture(lat: Double, lng: Double) -> Data? {
+        calls.append("map \(lat) \(lng)")
+        return Data("png".utf8)
+    }
+
     func retry(_ clientId: String) throws { calls.append("retry \(clientId)") }
 
     /// What the server answers a delete (`.deleted` unless a test says otherwise); the engine's work is in EngineTests.

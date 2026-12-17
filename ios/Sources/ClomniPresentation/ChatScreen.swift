@@ -112,6 +112,8 @@ package struct Bubble: Sendable, Equatable, Identifiable {
         case file(FileBody)
         /// A voice message (CM-130): drawn by VoiceMessageBubble, in the strings' words.
         case voice(VoiceNote, ClomniStrings)
+        /// A place on the map (SDK 1.0.8): where the user is, or one an agent picked.
+        case location(LocationBody)
         case form(FormCard)
         case rating(RatingCard)
         /// A deleted message (SDK 1.0.7): "Bu mesaj silindi" in italics on a muted bubble, its time kept.
@@ -130,6 +132,18 @@ package struct Bubble: Sendable, Equatable, Identifiable {
         /// false: a placeholder of this size until the image loads.
         package let sizeKnown: Bool
         package let caption: [TextRun]?
+    }
+
+    package struct LocationBody: Sendable, Equatable {
+        package let lat: Double
+        package let lng: Double
+        package let accuracyM: Double?
+        /// Under the map: "Məkanım" on the user's own, the place's name or "Məkan" on an agent's.
+        package let title: String
+        /// The server's map; nil while the message is on its way, and when there is none: a plain place with the pin.
+        package let mapUrl: URL?
+        /// What a tap opens: Apple Maps at the place.
+        package let openUrl: URL?
     }
 
     package struct FileBody: Sendable, Equatable {
@@ -332,6 +346,9 @@ package struct ChatComposer: Sendable, Equatable {
     /// The microphone (config composer.voice, SDK 1.0.8). Off: no microphone, the arrow in its place, and a recording
     /// under way when it went off is thrown away.
     package var voice = true
+    /// Sending where the user is (config composer.location, SDK 1.0.8): the attachment sheet's last row, when the app
+    /// declares the permission too (`LocationOption`).
+    package var location = false
 }
 
 extension ChatSnapshot {

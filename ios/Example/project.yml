@@ -56,6 +56,8 @@ targets:
         NSCameraUsageDescription: Söhbətə şəkil çəkib göndərmək üçün.
         # Voice messages (CM-130): without it the messenger shows no microphone.
         NSMicrophoneUsageDescription: Dəstəyə səsli mesaj göndərmək üçün.
+        # Sending a location (SDK 1.0.8): without it the attachment sheet has no such row.
+        NSLocationWhenInUseUsageDescription: Dəstəyə olduğunuz yeri göndərmək üçün.
     entitlements:
       path: ClomniExample.entitlements
       properties:
