@@ -27,6 +27,9 @@ Clomni's server, so nobody else is told where the user is. In the conversation a
 sends, is a map with a pin; a tap opens it in Apple Maps, and copying it gives the coordinates. The privacy manifest now
 lists the precise location: linked to the user, for the app's functionality, not for tracking.
 
+At New Year, while it is on in Clomni, Home has a garland under the status bar and snow behind the greeting, drawn in
+code. It moves only while Home is on the screen, and with Reduce Motion it stands still. Without it nothing changes.
+
 Each news item is a card of its own, on Home and in the news list, 12 pt apart, with «Hamısı» under them on Home, as on
 Android. All of them used to be in one card with nothing between them, and two items read as one.
 

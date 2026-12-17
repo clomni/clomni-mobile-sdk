@@ -28,6 +28,13 @@ package struct MessengerConfig: Sendable, Equatable {
     package let sounds: Bool
     /// The questions the panel shares (GET /faq, SDK 1.0.7): the faq tab and Home's faq card. Off when absent.
     package let faqEnabled: Bool
+    /// What Home is decorated for right now (SDK 1.0.8); nil most of the year. Clomni turns it on, not the panel.
+    package let season: Season?
+
+    package enum Season: String, Sendable, Equatable {
+        /// A garland under the status bar and falling snow.
+        case newYear = "new_year"
+    }
 
     package struct Brand: Sendable, Equatable {
         package let name: String
@@ -345,6 +352,7 @@ extension MessengerConfig {
         singleConversation = section(f, "conversation").optionalBool("single") ?? false
         sounds = f.optionalBool("sounds") ?? true
         faqEnabled = section(f, "faq").optionalBool("enabled") ?? false
+        season = f.optionalString("season").flatMap(Season.init(rawValue:))
     }
 
     /// The six colours (and header_text when there), or nil.

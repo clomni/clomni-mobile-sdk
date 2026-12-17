@@ -31,7 +31,8 @@ struct MessengerActions {
 /// Home (DESIGN-PASS-2, Intercom's layout): no header block. The brand's colour runs full under the logo and the
 /// greeting and 16 pt past them, then fades into the page over 160 pt, where the cards start; text never stands in
 /// the fade. The logo top left and ✕ top right. The "Mesajlar" card leads to the conversations; with the tab bar
-/// (SDK 1.0.7) so does its tab.
+/// (SDK 1.0.7) so does its tab. At New Year a garland hangs under the status bar and snow falls behind the words, which
+/// stand a little lower (SDK 1.0.8).
 struct HomeView: View {
     let screen: HomeScreen
     let theme: ClomniTheme
@@ -41,6 +42,15 @@ struct HomeView: View {
 
     static let fullPast: CGFloat = 16
     static let fade: CGFloat = 160
+
+    /// The garland's room over the logo.
+    private var shift: CGFloat { screen.header.newYear ? CGFloat(NewYear.shift) : 0 }
+
+    /// Dark words: the brand's colour is a light one. Over a picture they are white (`GreetingView`).
+    private var headerIsLight: Bool {
+        if case .image = screen.header.style { return false }
+        return theme.colors.headerText.luminance < 0.5
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -63,13 +73,19 @@ struct HomeView: View {
                         .padding(.horizontal, CGFloat(ClomniTheme.Size.barEdge))
                         .padding(.bottom, CGFloat(ClomniTheme.Space.xxl))
                 }
-                .padding(.top, proxy.safeAreaInsets.top)
+                .padding(.top, proxy.safeAreaInsets.top + shift)
                 .background(HomeScrollTop())
                 .background(alignment: .top) {
-                    let full = proxy.safeAreaInsets.top + block + Self.fullPast
+                    let full = proxy.safeAreaInsets.top + shift + block + Self.fullPast
                     HomeBackground(style: screen.header.style, glow: screen.header.glow, theme: theme,
                                    solidShare: full / (full + Self.fade))
                         .frame(height: full + Self.fade)
+                        .overlay(alignment: .top) {
+                            if screen.header.newYear {
+                                NewYearView(top: proxy.safeAreaInsets.top, onLight: headerIsLight)
+                                    .frame(height: full)
+                            }
+                        }
                 }
             }
             .ignoresSafeArea(.container, edges: .top)
@@ -77,7 +93,7 @@ struct HomeView: View {
         // 8 under the logo's 48 pt row, which starts 20 under the safe area; it stays there as the page scrolls.
         .overlay(alignment: .top) {
             OfflineCapsule(offline: screen.offline, connected: screen.connected, theme: theme)
-                .padding(.top, CGFloat(ClomniTheme.Size.homeBarTop + ClomniTheme.Size.barRow) + 8)
+                .padding(.top, CGFloat(ClomniTheme.Size.homeBarTop + ClomniTheme.Size.barRow) + 8 + shift)
         }
         .background(Self.page(theme).ignoresSafeArea())
     }

@@ -36,6 +36,8 @@ package struct HomeScreen: Sendable, Equatable {
         /// The panel's size for the two lines.
         package let titleSize: TitleSize
         package let closeLabel: String
+        /// The garland and the snow (SDK 1.0.8), and the words lower by `NewYear.shift`.
+        package let newYear: Bool
     }
 
     package struct Wordmark: Sendable, Equatable {
@@ -449,7 +451,7 @@ package struct HomePresenter: Sendable {
             greeting: greeting(snapshot.userName),
             title: strings[.greetingLine2],
             titleSize: HomeScreen.TitleSize(scale: config?.home.titleScale ?? 100),
-            closeLabel: strings[.close])
+            closeLabel: strings[.close], newYear: config?.season == .newYear)
     }
 
     /// greeting_line1 with {name} and {first_name} filled in from the user's name; greeting_line1_anonymous without
