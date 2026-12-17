@@ -5,6 +5,7 @@ import ai.clomni.messenger.presentation.ClomniTheme
 import ai.clomni.messenger.presentation.HomeScreen
 import ai.clomni.messenger.presentation.ImageSizing
 import ai.clomni.messenger.presentation.NewYear
+import ai.clomni.messenger.presentation.PoweredByLink
 import ai.clomni.messenger.presentation.RgbColor
 import ai.clomni.messenger.protocol.MessengerConfig
 import androidx.compose.animation.Crossfade
@@ -323,7 +324,8 @@ private fun HomeCards(screen: HomeScreen, theme: ClomniTheme, actions: Messenger
                             }
                         }
                     }
-                    screen.poweredBy?.let { PoweredBy(it, theme) { actions.openLink(CLOMNI_SITE) } }
+                    val app = LocalContext.current.packageName
+                    screen.poweredBy?.let { PoweredBy(it, theme) { actions.openLink(PoweredByLink.url(app)) } }
                 }
             }
         }
@@ -332,7 +334,7 @@ private fun HomeCards(screen: HomeScreen, theme: ClomniTheme, actions: Messenger
 
 /**
  * H3: "Powered by", 11 in text_muted, and the Clomni wordmark from the brand's own files (14 high, 85%): the dark one on
- * a light page, the white one on a dark page. A tap opens clomni.ai.
+ * a light page, the white one on a dark page. A tap opens clomni.ai ([PoweredByLink]).
  */
 @Composable
 private fun PoweredBy(words: String, theme: ClomniTheme, open: () -> Unit) {
@@ -354,8 +356,6 @@ private fun PoweredBy(words: String, theme: ClomniTheme, open: () -> Unit) {
         }
     }
 }
-
-private const val CLOMNI_SITE = "https://clomni.ai"
 
 /** Whether Home's cards have come in once since the messenger opened (M8); none outside the messenger. */
 internal class HomeIntro(var played: Boolean)
