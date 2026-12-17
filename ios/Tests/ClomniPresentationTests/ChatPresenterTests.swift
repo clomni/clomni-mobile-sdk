@@ -766,6 +766,16 @@ final class ChatPresenterTests: XCTestCase {
                        Bubble.Quote(messageId: "msg_f60", author: "Siz", excerpt: "Mesaj silinib"))
         XCTAssertNil(quoteOf("70-invalid-reply-to-without-kind.json"), "a broken reply_to: the message without its quote")
 
+        // A location answered: its map stands in the quote while it is here.
+        let place = Fixture.message("127-location-operator.json")
+        let answering127 = screen([place]) {
+            $0.conversation = Fixture.conversation(status: "open")
+            $0.replyingTo = place.id
+        }
+        let quoted = answering127.composer.quote?.place
+        XCTAssertNotNil(quoted)
+        XCTAssertEqual(quoted.map { Bubble.Body.location($0) }, bubbles(answering127).last?.body)
+
         // Answering: the quote over the field; the user's message on its way shows it too.
         let fromLeyla = Fixture.message("02-text-operator-markdown.json")
         let answering = screen([fromLeyla]) {

@@ -426,11 +426,13 @@ internal class ChatPresenter(
      * so before any quote of it is sent again, protocol fixture 108).
      */
     private fun quote(ref: ReplyRef, snapshot: ChatSnapshot): Bubble.Quote {
-        val deleted = snapshot.messages.any { it.id == ref.id && it.content is MessageContent.Deleted }
+        val original = snapshot.messages.firstOrNull { it.id == ref.id }
+        val deleted = original?.content is MessageContent.Deleted
         return Bubble.Quote(
             ref.id,
             ref.sender?.let { author(it, snapshot) }.orEmpty(),
             ref.excerpt?.takeUnless { deleted }?.let(::oneLine)?.takeIf { it.isNotEmpty() } ?: strings[Key.QUOTE_DELETED],
+            original?.let(::place),
         )
     }
 
@@ -444,7 +446,12 @@ internal class ChatPresenter(
             is MessageContent.Location -> strings[Key.LOCATION_MESSAGE]
             else -> readable(message)
         }
-        return Bubble.Quote(message.id, author(message.sender, snapshot), oneLine(excerpt).take(EXCERPT_CHARS))
+        return Bubble.Quote(message.id, author(message.sender, snapshot), oneLine(excerpt).take(EXCERPT_CHARS), place(message))
+    }
+
+    /** The message's place on the map; null when it is not a location. */
+    private fun place(message: Message): Bubble.LocationBody? = (message.content as? MessageContent.Location)?.let {
+        Bubble.LocationBody(it.lat, it.lng, it.accuracyM, strings.place(it, message.sender), it.mapUrl)
     }
 
     private fun author(sender: Sender, snapshot: ChatSnapshot): String =
@@ -521,8 +528,7 @@ internal class ChatPresenter(
         is MessageContent.Form -> card(message, content, snapshot)
         is MessageContent.Rating -> rating(message, content, snapshot)
         is MessageContent.Audio -> Bubble.VoiceBody(VoiceNote.of(message.id, content, message.sender.type == SenderType.USER), strings)
-        is MessageContent.Location ->
-            Bubble.LocationBody(content.lat, content.lng, content.accuracyM, strings.place(content, message.sender), content.mapUrl)
+        is MessageContent.Location -> place(message)
         is MessageContent.LocationRequest -> Bubble.TextBody(LimitedMarkdown.parse(content.text))
         is MessageContent.System -> null
         MessageContent.Deleted -> Bubble.DeletedBody(strings[Key.MESSAGE_DELETED])

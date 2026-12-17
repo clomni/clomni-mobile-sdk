@@ -17,10 +17,14 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,27 +97,35 @@ private fun quoteText(quote: Bubble.Quote, excerptColor: Color): AnnotatedString
 }
 
 /**
- * Inside the bubble, at its top: who wrote the quoted message and two lines of it, on the text colour at 6% (radius
- * 10). On the user's brand-coloured bubble the "text" is the colour on it, so its tint is a little stronger there.
+ * Inside the bubble, at its top and as wide as it: who wrote the quoted message and two lines of it, on the text colour
+ * at 6% (radius 10); a quoted location with its map at the end. On the user's brand-coloured bubble the "text" is the
+ * colour on it, so its tint is a little stronger there.
  */
 @Composable
-internal fun QuoteBlock(quote: Bubble.Quote, ink: RgbColor, outgoing: Boolean, modifier: Modifier = Modifier) {
+internal fun QuoteBlock(quote: Bubble.Quote, ink: RgbColor, outgoing: Boolean, theme: ClomniTheme, modifier: Modifier = Modifier) {
     val jump = LocalTranscript.current.jump
-    BasicText(
-        quoteText(quote, ink.color.copy(alpha = if (outgoing) 0.85f else 0.7f)),
-        modifier.widthIn(min = 48.dp).heightIn(min = 48.dp)
+    Row(
+        modifier.widthIn(min = 48.dp).heightIn(min = 48.dp).height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(10.dp))
             .background(ink.color.copy(alpha = if (outgoing) 0.16f else 0.06f))
             .clickable(role = Role.Button) { jump(quote.messageId) }
             .clearAndSetSemantics {
                 contentDescription = "${quote.author}: ${quote.excerpt}"
                 role = Role.Button
-            }
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        style = clomniText(13f, ink),
-        maxLines = if (quote.author.isEmpty()) 2 else 3,
-        overflow = TextOverflow.Ellipsis,
-    )
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            quoteText(quote, ink.color.copy(alpha = if (outgoing) 0.85f else 0.7f)),
+            // Without a map the words keep to the top, where they were.
+            Modifier.weight(1f).then(if (quote.place == null) Modifier.align(Alignment.Top) else Modifier)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            style = clomniText(13f, ink),
+            maxLines = if (quote.author.isEmpty()) 2 else 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        quote.place?.let { PlaceThumb(it, theme, Modifier.width(72.dp).heightIn(min = 52.dp).fillMaxHeight()) }
+    }
 }
 
 /** Over the field while answering: the brand's 3 dp line, who wrote it (13 semibold), one line of it, and ✕. */
@@ -131,6 +143,7 @@ internal fun QuoteStrip(quote: Bubble.Quote, cancelLabel: String, theme: ClomniT
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        quote.place?.let { PlaceThumb(it, theme, Modifier.padding(start = 8.dp).size(width = 56.dp, height = 40.dp).clip(RoundedCornerShape(8.dp))) }
         Box(Modifier.size(48.dp).button(cancelLabel, CircleShape, 32.dp, cancel), Alignment.Center) {
             Icon(R.drawable.clomni_ic_close, theme.colors.textSecondary, 18.dp)
         }

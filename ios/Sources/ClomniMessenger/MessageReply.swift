@@ -15,14 +15,20 @@ private func quoteText(_ quote: Bubble.Quote, excerpt: Color) -> Text {
 }
 
 /// Inside the bubble, at its top: who wrote the quoted message and two lines of it, on the text colour at 6% (radius
-/// 10). On the user's brand-coloured bubble the "text" is the colour on it, so its tint is a little stronger there.
+/// 10); a quoted location with its map at the end. On the user's brand-coloured bubble the "text" is the colour on it,
+/// so its tint is a little stronger there.
 struct QuoteBlock: View {
+    static let mapWidth: CGFloat = 72
     let quote: Bubble.Quote
     let ink: Color
     let outgoing: Bool
+    let theme: ClomniTheme
+    /// As wide as it may be, not as its words are (`quotedOver`).
+    var fills = false
     let jump: (String) -> Void
 
     var body: some View {
+        let card = RoundedRectangle(cornerRadius: 10, style: .continuous)
         Button { jump(quote.messageId) } label: {
             quoteText(quote, excerpt: ink.opacity(outgoing ? 0.85 : 0.7))
                 .clomniFont(13, relativeTo: .footnote)
@@ -31,12 +37,33 @@ struct QuoteBlock: View {
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .frame(minWidth: 48, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(ink.opacity(outgoing ? 0.16 : 0.06)))
+                .padding(.trailing, quote.place == nil ? 0 : Self.mapWidth)
+                .frame(minWidth: 48, maxWidth: fills ? .infinity : nil, minHeight: quote.place == nil ? nil : 52,
+                       alignment: .leading)
+                .overlay(alignment: .trailing) {
+                    if let place = quote.place { PlaceThumb(place: place, theme: theme).frame(width: Self.mapWidth) }
+                }
+                .background(ink.opacity(outgoing ? 0.16 : 0.06))
+                .clipShape(card)
+                .contentShape(card)
         }
         .buttonStyle(PlainButtonStyle())
         .accessibilityLabel(Text(verbatim: "\(quote.author): \(quote.excerpt)"))
+    }
+}
+
+extension View {
+    /// This view with the quote it answers over it, the quote as wide as the wider of the two. SwiftUI has no "as wide as
+    /// my sibling": a hidden copy of the quote keeps its room, and the one that shows is laid over the whole. `width`
+    /// is this view's own when it has one: the quote then wraps to it.
+    func quotedOver(_ quote: QuoteBlock, inset: CGFloat = 0, width: CGFloat? = nil) -> some View {
+        var wide = quote
+        wide.fills = true
+        return VStack(alignment: .leading, spacing: 4) {
+            quote.padding(inset).frame(maxWidth: width).hidden().accessibilityHidden(true)
+            self
+        }
+        .overlay(alignment: .top) { wide.padding(inset) }
     }
 }
 
@@ -58,6 +85,12 @@ struct QuoteStrip: View {
                 .overlay(alignment: .leading) { Rectangle().fill(theme.colors.primary.color).frame(width: 3) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: "\(quote.author): \(quote.excerpt)"))
+            if let place = quote.place {
+                PlaceThumb(place: place, theme: theme)
+                    .frame(width: 56, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .padding(.leading, 8)
+            }
             Button(action: cancel) {
                 Image(systemName: "xmark")
                     .font(.system(size: 13, weight: .semibold))

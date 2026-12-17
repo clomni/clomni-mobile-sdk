@@ -64,6 +64,49 @@ struct PlaceMap: View {
     }
 }
 
+/// A quoted location's map: the same picture at half its size, so the streets around still show in a box this small, and
+/// a small pin. Too small for words: whose map it is stands on the message it leads to.
+struct PlaceThumb: View {
+    /// The pin stands in the middle of the box: its tip, and the place, this far under it.
+    private static let tip = MapPin.size.height / 4
+    let place: Bubble.LocationBody
+    let theme: ClomniTheme
+    @Environment(\.clomniLoadsRemoteImages) private var loadsImages
+    @StateObject private var loader = ImageLoader()
+
+    var body: some View {
+        GeometryReader { proxy in
+            let box = proxy.size
+            let scale = max(0.5, (box.height + 2 * Self.tip) / CGFloat(MapGeometry.height))
+            ZStack {
+                theme.colors.primarySoft.color
+                if let picture = loader.image ?? place.heldMap {
+                    Image(uiImage: picture)
+                        .resizable()
+                        .frame(width: CGFloat(MapGeometry.width) * scale, height: CGFloat(MapGeometry.height) * scale)
+                        .offset(y: Self.tip)
+                    if theme.isDark { Color.black.opacity(0.2) }
+                }
+                MapPin(theme: theme).scaleEffect(0.5)
+            }
+            .frame(width: box.width, height: box.height)
+            .clipped()
+        }
+        .accessibilityHidden(true)
+        .task(id: place.mapUrl) {
+            guard loadsImages, let url = place.mapUrl else { return }
+            await loader.load(url)
+        }
+    }
+}
+
+private extension Bubble.LocationBody {
+    /// The server's picture when it is already here, else the one the sheet showed.
+    var heldMap: UIImage? {
+        mapUrl.flatMap { ImageCache.shared.kept($0) } ?? SeenMap.picture(lat: lat, lng: lng)
+    }
+}
+
 /// The pin: the brand's colour, a white edge and a white dot; the middle of its bottom edge is the tip.
 struct MapPin: View {
     static let size = CGSize(width: 28, height: 36)
@@ -153,8 +196,6 @@ struct LocationBubble: View {
         }
     }
 
-    private var picture: UIImage? {
-        loader.image ?? place.mapUrl.flatMap { ImageCache.shared.kept($0) } ?? SeenMap.picture(lat: place.lat, lng: place.lng)
-    }
+    private var picture: UIImage? { loader.image ?? place.heldMap }
 }
 #endif

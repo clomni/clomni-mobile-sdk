@@ -228,6 +228,8 @@ package struct Bubble: Sendable, Equatable, Identifiable {
         package let messageId: String
         package let author: String
         package let excerpt: String
+        /// The quoted message is a location that is here: its map, small, at the quote's end.
+        package var place: LocationBody?
     }
 }
 

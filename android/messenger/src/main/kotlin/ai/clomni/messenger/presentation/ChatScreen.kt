@@ -131,7 +131,13 @@ internal data class Bubble(
     val deletable: Boolean = false,
 ) {
     /** Who wrote the quoted message ("Siz", "Leyla", the brand) and one line of it, or "Mesaj silinib". */
-    data class Quote(val messageId: String, val author: String, val excerpt: String)
+    data class Quote(
+        val messageId: String,
+        val author: String,
+        val excerpt: String,
+        /** The quoted message is a location that is here: its map, small, at the quote's end. */
+        val place: LocationBody? = null,
+    )
 
     enum class Side { INCOMING, OUTGOING }
 

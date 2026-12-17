@@ -80,6 +80,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutModifier
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
@@ -356,7 +357,7 @@ private fun BubbleBody(bubble: Bubble, theme: ClomniTheme, actions: ChatActions,
                 .then(if (longPress != null) Modifier.longPressOverLinks(longPress) else Modifier)
                 .padding(top = if (quote != null) 6.dp else 10.dp, bottom = META_BOTTOM, start = if (quote != null) 6.dp else 14.dp, end = if (quote != null) 6.dp else 14.dp),
         ) {
-            if (quote != null) QuoteBlock(quote, ink, !incoming, Modifier.padding(bottom = 4.dp))
+            if (quote != null) QuoteBlock(quote, ink, !incoming, theme, Modifier.fillMaxWidth().padding(bottom = 4.dp))
             TimedText(
                 attributedText(body.runs, if (incoming) theme.colors.primaryText else theme.colors.onPrimary),
                 clomniText(ClomniTheme.FontSize.message, ink),
@@ -372,13 +373,13 @@ private fun BubbleBody(bubble: Bubble, theme: ClomniTheme, actions: ChatActions,
             ) { meta(null) }
         }
         is RatingCard -> RatingCardView(body, theme) { score, comment -> actions.rate(body.messageId, score, comment) }
-        is Bubble.ImageBody -> Quoted(quote, shape, fill, ink, !incoming) {
+        is Bubble.ImageBody -> Quoted(quote, shape, fill, ink, !incoming, theme) {
             ImageBubble(body, bubble.accessibilityLabel, theme, fill, ink, actions.openImage, longPress, a11y, meta)
         }
-        is Bubble.LocationBody -> Quoted(quote, shape, fill, ink, !incoming) {
-            LocationBubble(body, bubble.accessibilityLabel, theme, shape, fill, ink, longPress, a11y) { meta(null) }
+        is Bubble.LocationBody -> Quoted(quote, shape, fill, ink, !incoming, theme) {
+            LocationBubble(body, bubble.accessibilityLabel, theme, shape, fill, ink, longPress, a11y, quoting = quote != null) { meta(null) }
         }
-        is Bubble.FileBody -> Quoted(quote, shape, fill, ink, !incoming) {
+        is Bubble.FileBody -> Quoted(quote, shape, fill, ink, !incoming, theme) {
             val uriHandler = LocalUriHandler.current
             FileCard(
                 body,
@@ -395,7 +396,7 @@ private fun BubbleBody(bubble: Bubble, theme: ClomniTheme, actions: ChatActions,
                     },
             )
         }
-        is Bubble.VoiceBody -> Quoted(quote, shape, fill, ink, !incoming) {
+        is Bubble.VoiceBody -> Quoted(quote, shape, fill, ink, !incoming, theme) {
             val look = Modifier.clip(shape).background(fill.color)
                 .then(if (longPress != null) Modifier.longPressOverLinks(longPress) else Modifier)
                 .semantics { if (a11y.isNotEmpty()) customActions = a11y }
@@ -431,12 +432,36 @@ private fun Modifier.longPressOverLinks(longPress: () -> Unit): Modifier = point
     }
 }
 
-/** An image or file that answers a message: the quote over it, both in one bubble of its colour. */
+/** Asks for no more than [most] of the width an `IntrinsicSize.Max` parent looks for; drawn as wide as it is then given. */
+private class WidthAsked(private val most: Dp) : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int): Int =
+        measurable.maxIntrinsicWidth(height).coerceAtMost(most.roundToPx())
+}
+
+private val QUOTE_WIDTH = 200.dp
+
+/**
+ * An image, file, voice message or location that answers a message: the quote over it, both in one bubble of its colour.
+ * The bubble is as wide as what it carries, and the quote wraps to that (a small picture leaves it [QUOTE_WIDTH]).
+ */
 @Composable
-private fun Quoted(quote: Bubble.Quote?, shape: Shape, fill: RgbColor, ink: RgbColor, outgoing: Boolean, content: @Composable () -> Unit) {
+private fun Quoted(
+    quote: Bubble.Quote?,
+    shape: Shape,
+    fill: RgbColor,
+    ink: RgbColor,
+    outgoing: Boolean,
+    theme: ClomniTheme,
+    content: @Composable () -> Unit,
+) {
     if (quote == null) return content()
     Column(Modifier.width(IntrinsicSize.Max).clip(shape).background(fill.color).padding(4.dp)) {
-        QuoteBlock(quote, ink, outgoing, Modifier.fillMaxWidth().padding(2.dp))
+        QuoteBlock(quote, ink, outgoing, theme, WidthAsked(QUOTE_WIDTH).fillMaxWidth().padding(2.dp))
         Spacer(Modifier.height(4.dp))
         content()
     }

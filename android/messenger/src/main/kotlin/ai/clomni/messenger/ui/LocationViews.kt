@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -342,12 +343,15 @@ internal fun LocationBubble(
     ink: RgbColor,
     longPress: (() -> Unit)?,
     a11y: List<CustomAccessibilityAction>,
+    /** Under a quote, inside the bubble the two are in: as wide as it, the map a card of its own. */
+    quoting: Boolean,
     meta: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val browser = LocalUriHandler.current
     Column(
-        Modifier.width(236.dp).clip(shape).background(fill.color)
+        (if (quoting) Modifier.fillMaxWidth() else Modifier).width(236.dp).clip(if (quoting) RoundedCornerShape(ClomniTheme.Radius.card.dp) else shape)
+            .background(fill.color)
             .combinedClickable(role = Role.Button, onLongClick = longPress) {
                 PhoneLocation.openMap(context, place.lat, place.lng, place.word, browser::openUri)
             }
@@ -357,7 +361,8 @@ internal fun LocationBubble(
                 if (a11y.isNotEmpty()) customActions = a11y
             },
     ) {
-        PlaceMap(place.lat, place.accuracyM, messageMap(place), theme, Modifier.fillMaxWidth().height(138.dp))
+        val card = if (quoting) Modifier.padding(horizontal = 2.dp).clip(RoundedCornerShape(ClomniTheme.Radius.card.dp)) else Modifier
+        PlaceMap(place.lat, place.accuracyM, messageMap(place), theme, card.fillMaxWidth().height(138.dp))
         Row(
             Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 9.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -431,10 +436,32 @@ internal fun PlaceMap(lat: Double, accuracyM: Int?, picture: Painter?, theme: Cl
     }
 }
 
-/** A drop 28 wide and 40 high in the brand's colour, its edge and the dot in it white, its [tip] on the place. */
-private fun DrawScope.drawPin(brand: Color, tip: Offset) {
+/**
+ * A quoted location's map: the same picture at half its size, so the streets around still show in a box this small, and
+ * a small pin. Too small for words: whose map it is stands on the message it leads to.
+ */
+@Composable
+internal fun PlaceThumb(place: Bubble.LocationBody, theme: ClomniTheme, modifier: Modifier) {
+    val picture = messageMap(place)
+    val here = picture != null && (picture !is AsyncImagePainter || picture.state is AsyncImagePainter.State.Success)
+    Canvas(modifier.clipToBounds()) {
+        drawRect(theme.colors.primarySoft.color)
+        // The pin stands in the middle of the box: its tip, and the place, a little under it.
+        val tip = center + Offset(0f, 9.dp.toPx())
+        if (picture != null) {
+            val scale = maxOf(0.5f, 2 * tip.y / density / MapPicture.HEIGHT)
+            val whole = Size((MapPicture.WIDTH * scale).dp.toPx(), (MapPicture.HEIGHT * scale).dp.toPx())
+            translate(tip.x - whole.width / 2, tip.y - whole.height / 2) { with(picture) { draw(whole) } }
+            if (here && theme.isDark) drawRect(Color.Black.copy(alpha = 0.2f))
+        }
+        drawPin(theme.colors.primary.color, tip, 0.5f)
+    }
+}
+
+/** A drop 28 wide and 40 high (times [scale]) in the brand's colour, its edge and the dot in it white, its [tip] on the place. */
+private fun DrawScope.drawPin(brand: Color, tip: Offset, scale: Float = 1f) {
     // The outline of location_on (Material Icons, Apache License 2.0), 14 x 20 units of 2 dp, its tip at 0, 0.
-    val unit = 2.dp.toPx()
+    val unit = 2.dp.toPx() * scale
     val pin = Path().apply {
         moveTo(0f, -20f * unit)
         cubicTo(-3.87f * unit, -20f * unit, -7f * unit, -16.87f * unit, -7f * unit, -13f * unit)
@@ -444,9 +471,9 @@ private fun DrawScope.drawPin(brand: Color, tip: Offset) {
         close()
     }
     translate(tip.x, tip.y) {
-        drawPath(pin, Color.White, style = Stroke(5.dp.toPx(), join = StrokeJoin.Round))
+        drawPath(pin, Color.White, style = Stroke(5.dp.toPx() * scale, join = StrokeJoin.Round))
         drawPath(pin, brand)
-        drawCircle(Color.White, 5.dp.toPx(), Offset(0f, -13f * unit))
+        drawCircle(Color.White, 5.dp.toPx() * scale, Offset(0f, -13f * unit))
     }
 }
 

@@ -89,7 +89,12 @@ class LocationSnapshotTest {
         "reply_to" to mapOf("id" to mine.id, "sender" to mapOf("type" to "user"), "excerpt" to "Məkan", "kind" to "location"),
     )
 
-    private fun chat(vararg messages: Message, pending: List<PendingMessage> = emptyList(), language: String = "az"): ChatScreen =
+    private fun chat(
+        vararg messages: Message,
+        pending: List<PendingMessage> = emptyList(),
+        language: String = "az",
+        replyingTo: String? = null,
+    ): ChatScreen =
         ChatPresenter(ClomniStrings(language), TimeZone.getTimeZone("UTC"), now).screen(
             ChatSnapshot(
                 config = config,
@@ -97,6 +102,7 @@ class LocationSnapshotTest {
                 messages = messages.toList(),
                 pending = pending,
                 load = MessengerSnapshot.Load.LOADED,
+                replyingTo = replyingTo,
             ),
         )
 
@@ -192,6 +198,28 @@ class LocationSnapshotTest {
         snap("location_chat") { theme -> ChatScreenView(chat(question, mine), theme, ChatActions()) }
         snap("location_chat_both") { theme -> ChatScreenView(chat(question, mine, theirs, answer), theme, ChatActions()) }
         snap("location_chat_both_dark", dark = true) { theme -> ChatScreenView(chat(question, mine, theirs, answer), theme, ChatActions()) }
+    }
+
+    /** A location answered, by either side, with a word or with a location, and being answered: its map, small, in the quote. */
+    @Test
+    fun quoted() {
+        val thanks = ChatFixture.message(
+            "03-text-user.json",
+            "id" to "msg_l129",
+            "seq" to 33,
+            "created_at" to "2026-10-01T10:33:00Z",
+            "content" to mapOf("text" to "Gəlirəm"),
+            "reply_to" to mapOf(
+                "id" to theirs.id, "sender" to mapOf("type" to "operator", "name" to "Leyla"),
+                "excerpt" to "Skuter dayanacağı, 28 May", "kind" to "location",
+            ),
+        )
+        val here = mine.copy(id = "msg_l130", seq = 34, replyTo = thanks.replyTo)
+        for (dark in listOf(false, true)) {
+            snap(if (dark) "location_quoted_dark" else "location_quoted", dark = dark) { theme ->
+                ChatScreenView(chat(mine, theirs, answer, thanks, here, replyingTo = theirs.id), theme, ChatActions())
+            }
+        }
     }
 
     /** On its way with the map its sheet showed, then refused while the panel has the location off. */

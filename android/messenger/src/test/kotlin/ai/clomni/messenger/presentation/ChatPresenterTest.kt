@@ -748,6 +748,15 @@ class ChatPresenterTest {
         assertEquals(Bubble.Quote("msg_f60", "Siz", "Mesaj silinib"), quoteOf("68-reply-to-deleted.json"))
         assertNull("a broken reply_to: the message without its quote", quoteOf("70-invalid-reply-to-without-kind.json"))
 
+        val place = ChatFixture.message("126-location-user.json")
+        val reply = ChatFixture.message(
+            "02-text-operator-markdown.json",
+            "reply_to" to mapOf("id" to place.id, "sender" to mapOf("type" to "user"), "excerpt" to "Məkan", "kind" to "location"),
+        )
+        val shown = bubbles(screen(listOf(place, reply)))
+        assertEquals("a location that is here is quoted with its map", shown.first().body, shown.last().quote?.place)
+        assertNull("an older one, not loaded, in words alone", bubbles(screen(listOf(reply))).single().quote?.place)
+
         // Answering: the quote over the field; the user's message while it is on its way shows it too.
         val operator = ChatFixture.message("02-text-operator-markdown.json")
         val answering = screen(listOf(operator)) { it.copy(conversation = ChatFixture.conversation("open"), replyingTo = operator.id) }

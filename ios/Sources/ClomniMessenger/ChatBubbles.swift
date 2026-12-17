@@ -250,11 +250,8 @@ struct BubbleBody: View {
         switch bubble.body {
         case .text(let runs):
             // With a quote: 6 around, the quote, then the text 8 in.
-            VStack(alignment: .leading, spacing: 4) {
-                if let quote = bubble.quote {
-                    QuoteBlock(quote: quote, ink: ink, outgoing: !incoming, jump: actions.jump)
-                }
-                StampedText(text: attributedText(runs), size: ClomniTheme.FontSize.message, stamp: stamp, theme: theme,
+            Group {
+                let words = StampedText(text: attributedText(runs), size: ClomniTheme.FontSize.message, stamp: stamp, theme: theme,
                             drawsStamp: bubble.quote == nil)
                     .lineSpacing(3)
                     .foregroundStyle(ink)
@@ -264,6 +261,7 @@ struct BubbleBody: View {
                     .padding(bubble.quote == nil ? EdgeInsets(top: 10, leading: 14, bottom: 8, trailing: 14)
                              : EdgeInsets(top: 0, leading: 8, bottom: 4, trailing: 8))
                     .accessibilityLabel(Text(bubble.accessibilityLabel))
+                if let quote = bubble.quote { words.quotedOver(block(quote)) } else { words }
             }
             .overlay(alignment: .bottomTrailing) {
                 // With a quote the stamp keeps the bubble's corner, where the text's own room would leave it mid-way.
@@ -312,7 +310,7 @@ struct BubbleBody: View {
                     .contentShape(cut)
             }
             .buttonStyle(PlainButtonStyle())
-            .accessibilityLabel(Text(bubble.accessibilityLabel)))
+            .accessibilityLabel(Text(bubble.accessibilityLabel)), width: LocationBubble.width)
         case .form(let card):
             FormCardView(card: card, theme: theme, bubble: shape, bubbleFill: fill,
                          stamp: stamp, submit: { values in await actions.submit(card.messageId, values) },
@@ -376,18 +374,18 @@ private struct VoiceBubbleView: View {
 extension BubbleBody {
     /// An image or file that answers a message: the quote over it, both in one bubble of its colour.
     @ViewBuilder
-    func quoted<V: View>(_ content: V) -> some View {
+    func quoted<V: View>(_ content: V, width: CGFloat? = nil) -> some View {
         if let quote = bubble.quote {
-            VStack(alignment: .leading, spacing: 4) {
-                QuoteBlock(quote: quote, ink: ink, outgoing: !incoming, jump: actions.jump)
-                    .padding(2)
-                content
-            }
-            .padding(4)
-            .background(shape.fill(fill))
+            content.quotedOver(block(quote), inset: 2, width: width)
+                .padding(4)
+                .background(shape.fill(fill))
         } else {
             content
         }
+    }
+
+    private func block(_ quote: Bubble.Quote) -> QuoteBlock {
+        QuoteBlock(quote: quote, ink: ink, outgoing: !incoming, theme: theme, jump: actions.jump)
     }
 }
 

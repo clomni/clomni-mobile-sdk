@@ -442,11 +442,8 @@ package struct ChatPresenter: Sendable {
             return .rating(card(message.id, rating, snapshot))
         case .audio(let audio):
             return .voice(VoiceNote(id: message.id, audio: audio, outgoing: message.sender.type == .user), strings)
-        case .location(let location):
-            let title = strings.location(location, own: message.sender.type == .user)
-            return .location(Bubble.LocationBody(lat: location.lat, lng: location.lng, accuracyM: location.accuracyM,
-                                                 title: title, mapUrl: location.mapUrl,
-                                                 openUrl: MapLink.appleMaps(lat: location.lat, lng: location.lng, label: title)))
+        case .location:
+            return place(message).map { .location($0) }
         case .system:
             return nil
         case .deleted:
@@ -624,10 +621,10 @@ package struct ChatPresenter: Sendable {
     /// The server's description of the quoted message.
     private func quote(_ ref: ReplyRef, _ snapshot: ChatSnapshot) -> Bubble.Quote {
         // The quoted message deleted since: the server does not send its quotes again (protocol/README.md).
-        let gone = snapshot.messages.contains { $0.id == ref.id && $0.isDeleted }
-        let excerpt = gone ? "" : ref.excerpt.map(oneLine) ?? ""
+        let original = snapshot.messages.first { $0.id == ref.id }
+        let excerpt = original?.isDeleted == true ? "" : ref.excerpt.map(oneLine) ?? ""
         return Bubble.Quote(messageId: ref.id, author: ref.sender.map { author($0, snapshot) } ?? "",
-                            excerpt: excerpt.isEmpty ? strings[.quoteDeleted] : excerpt)
+                            excerpt: excerpt.isEmpty ? strings[.quoteDeleted] : excerpt, place: original.flatMap(place))
     }
 
     /// A message here being quoted: over the field, and in the user's bubble until the server's copy comes.
@@ -643,7 +640,16 @@ package struct ChatPresenter: Sendable {
         default: excerpt = readable(message)
         }
         return Bubble.Quote(messageId: message.id, author: author(message.sender, snapshot),
-                            excerpt: String(oneLine(excerpt).prefix(Self.excerptLength)))
+                            excerpt: String(oneLine(excerpt).prefix(Self.excerptLength)), place: place(message))
+    }
+
+    /// The message's place on the map; nil when it is not a location.
+    private func place(_ message: Message) -> Bubble.LocationBody? {
+        guard case .location(let location) = message.content else { return nil }
+        let title = strings.location(location, own: message.sender.type == .user)
+        return Bubble.LocationBody(lat: location.lat, lng: location.lng, accuracyM: location.accuracyM,
+                                   title: title, mapUrl: location.mapUrl,
+                                   openUrl: MapLink.appleMaps(lat: location.lat, lng: location.lng, label: title))
     }
 
     private func author(_ sender: Sender, _ snapshot: ChatSnapshot) -> String {
