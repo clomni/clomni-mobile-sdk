@@ -41,6 +41,8 @@ export default {
     ['@clomni/react-native', {
       photoLibraryPermission: 'To send photos to support',      // iOS
       cameraPermission: 'To take and send photos to support',   // iOS
+      microphonePermission: 'To send voice messages to support', // the iOS text and the Android permission
+      locationPermission: 'To send your location to support',   // the iOS text and the Android permissions
       push: true,                                               // the default
       notificationIcon: './assets/notification-icon.png',       // Android, a white silhouette PNG
     }],
@@ -50,13 +52,20 @@ export default {
 
 With `push: true` the plugin adds the `aps-environment` entitlement and the `remote-notification` background mode on
 iOS, and the `POST_NOTIFICATIONS` permission on Android. The icon is copied as the drawable
-`clomni_notification_icon`.
+`clomni_notification_icon`. Without `microphonePermission` there is no microphone, without `locationPermission` no "My
+location".
 
-In a bare React Native app, add the two iOS texts to `Info.plist` yourself (see the [iOS chapter](04-ios.md#infoplist)).
+> From SDK 1.0.8 `Info.plist` must have the location text, even if you do not send locations
+> ([why](04-ios.md#infoplist)). If you leave `locationPermission` out, write the text in `app.config.ts` as
+> `ios.infoPlist.NSLocationWhenInUseUsageDescription`: no permission is then added on Android.
 
-On iOS, add the permission texts for photos, the camera and the microphone to the app's `Info.plist`: [iOS →
-Info.plist](04-ios.md#infoplist). On Android, voice messages (from SDK 1.0.2) need `RECORD_AUDIO` declared in the app's
-manifest: [Android → Requirements](03-android.md#requirements).
+In a bare React Native app, add the iOS texts to `Info.plist` yourself (see the [iOS chapter](04-ios.md#infoplist)).
+
+On iOS, add the permission texts for photos, the camera, the microphone and the location to the app's `Info.plist`: [iOS →
+Info.plist](04-ios.md#infoplist). The location text is always needed from SDK 1.0.8. On Android, the app's manifest
+declares `RECORD_AUDIO` for voice messages (from SDK 1.0.2), and `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` for
+sending a location (from SDK 1.0.8): [Android → Requirements](03-android.md#requirements). There is nothing to call in
+the code.
 
 ## Initialize
 

@@ -62,6 +62,23 @@ və ya MDM profiliniz yalnız siyahıdakı hostlara icazə verirsə, bu hostu ə
 API açarı bir platformaya bağlıdır: iOS açarı Android tətbiqində işləmir. React Native, Flutter və Unity tətbiqləri
 hansı platformada işləyirlərsə, onun açarını verirlər.
 
+## Mağazaların məxfilik sualları
+
+App Store (App Privacy) və Google Play (Data safety) tətbiqin hansı məlumatı topladığını soruşur. SDK-nın göndərdikləri:
+
+| Məlumat | Nə vaxt | App Store | Google Play |
+|---|---|---|---|
+| SDK-nın özü yaratdığı təsadüfi cihaz nömrəsi | həmişə | Device ID | Device or other IDs |
+| İstifadəçinin ID-si, adı, e-poçtu, telefonu | tətbiq SDK-ya verəndə | User ID, Name, Email Address, Phone Number | User IDs, Name, Email address, Phone number |
+| Mesajlar və form cavabları | istifadəçi yazanda | Customer Support | Other in-app messages |
+| Şəkil, video, səsli mesaj, fayl | istifadəçi göndərəndə | Photos or Videos, Audio Data, Other User Content | Photos, Videos, Voice or sound recordings, Files and docs |
+| Məkan | istifadəçi «Məkanım»a basıb təsdiqləyəndə (SDK 1.0.8-dən) | Precise Location, Coarse Location | Precise location, Approximate location |
+| Messenger-in haradan açıldığı və `startFlow` hadisələri | tətbiq SDK-ya verəndə | Product Interaction | App interactions |
+
+Hamısı istifadəçi ilə bağlıdır, məqsəd tətbiqin işləməsidir (App Functionality). İzləmə (tracking) və reklam yoxdur.
+Məkan göndərməyi açmırsınızsa, məkan sətrini yazmayın. Xəritənin şəklini Clomni serveri hazırlayır, telefon heç bir
+xəritə şirkətinə qoşulmur.
+
 ## Təlimatdakı sözlər
 
 - **Kanal** (paneldə **Gələn qutular** siyahısında, ingiliscə inbox): Clomni-də bir tətbiq. Onun mesajları, açarları və

@@ -173,6 +173,11 @@ off and publish, and users cannot send voice messages from the app: SDK 1.0.8 an
 can still send voice messages. An app on an older SDK still shows the microphone, but the server refuses the voice
 message.
 
+The **Sending a location** switch is in the v2 panel: **Appearance › Conversation**. It is off by default. Turn it on and
+publish, and users can send where they are with "My location" in the attachment menu (from SDK 1.0.8). The app has to
+declare the location permission for it: [Android](03-android.md#requirements), [iOS](04-ios.md#infoplist). Without the
+permission, or with the switch off, the option is not shown.
+
 ### Flows
 
 ![Flows](../images/panel-flows-en.png)

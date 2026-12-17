@@ -65,6 +65,23 @@ MDM-профиль разрешают только хосты из списка,
 API-ключ привязан к одной платформе: ключ iOS не работает в Android-приложении. Приложения на React Native, Flutter и
 Unity передают ключ той платформы, на которой запущены.
 
+## Вопросы магазинов о конфиденциальности
+
+App Store (App Privacy) и Google Play (Data safety) спрашивают, какие данные собирает приложение. Что отправляет SDK:
+
+| Данные | Когда | App Store | Google Play |
+|---|---|---|---|
+| Случайный номер устройства, который создаёт сам SDK | всегда | Device ID | Device or other IDs |
+| ID, имя, e-mail и телефон пользователя | когда приложение передаёт их в SDK | User ID, Name, Email Address, Phone Number | User IDs, Name, Email address, Phone number |
+| Сообщения и ответы в формах | когда пользователь пишет | Customer Support | Other in-app messages |
+| Фото, видео, голосовые сообщения, файлы | когда пользователь их отправляет | Photos or Videos, Audio Data, Other User Content | Photos, Videos, Voice or sound recordings, Files and docs |
+| Местоположение | когда пользователь нажимает «Моё местоположение» и подтверждает (с SDK 1.0.8) | Precise Location, Coarse Location | Precise location, Approximate location |
+| Откуда открыт Messenger и события `startFlow` | когда приложение передаёт их в SDK | Product Interaction | App interactions |
+
+Всё это связано с пользователем и нужно для работы приложения (App Functionality). Отслеживания и рекламы нет. Если вы не
+включаете отправку местоположения, строку о нём не указывайте. Картинку карты делает сервер Clomni, телефон не обращается
+ни к какой картографической компании.
+
 ## Термины
 
 - **Канал (inbox)**: одно приложение в Clomni. Его сообщения, ключи и настройки хранятся вместе.

@@ -45,9 +45,11 @@ diğer platformlarda her çağrı hiçbir şey yapmaz; ilk çağrı bunu logda b
 Hızlıca denemek için: Package Manager → Clomni Messenger → Samples → **Basic** → Import. `ClomniBasicSample`'ı boş
 bir GameObject'e ekleyin, Inspector'da App ID'yi ve anahtarları doldurun ve bir cihaza build alın.
 
-iOS'ta uygulamanın `Info.plist` dosyasına fotoğraf, kamera ve mikrofon için izin metinlerini ekleyin: [iOS →
-Info.plist](04-ios.md#infoplist). Android'de sesli mesaj (SDK 1.0.2'den itibaren) için uygulamanın manifestinde
-`RECORD_AUDIO` bildirilmelidir: [Android → Gereksinimler](03-android.md#gereksinimler).
+iOS'ta uygulamanın `Info.plist` dosyasına fotoğraf, kamera, mikrofon ve konum için izin metinlerini ekleyin: [iOS →
+Info.plist](04-ios.md#infoplist). Konum metni SDK 1.0.8'den itibaren her zaman gereklidir. Android'de uygulamanın
+manifestinde sesli mesaj (SDK 1.0.2'den itibaren) için `RECORD_AUDIO`, konum göndermek (SDK 1.0.8'den itibaren) için
+`ACCESS_FINE_LOCATION` ve `ACCESS_COARSE_LOCATION` bildirilmelidir: [Android →
+Gereksinimler](03-android.md#gereksinimler). Kodda ek bir çağrı yoktur.
 
 ## Başlatma
 

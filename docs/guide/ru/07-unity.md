@@ -44,9 +44,10 @@
 Чтобы быстро попробовать: Package Manager → Clomni Messenger → Samples → **Basic** → Import. Добавьте
 `ClomniBasicSample` на пустой GameObject, заполните App ID и ключи в Inspector и соберите проект на устройство.
 
-На iOS добавьте в `Info.plist` приложения тексты разрешений для фото, камеры и микрофона: [iOS →
-Info.plist](04-ios.md#infoplist). На Android голосовым сообщениям (с SDK 1.0.2) нужно `RECORD_AUDIO`, объявленное в
-манифесте приложения: [Android → Требования](03-android.md#требования).
+На iOS добавьте в `Info.plist` приложения тексты разрешений для фото, камеры, микрофона и местоположения: [iOS →
+Info.plist](04-ios.md#infoplist). Текст о местоположении с SDK 1.0.8 нужен всегда. На Android в манифесте приложения
+объявляются `RECORD_AUDIO` для голосовых сообщений (с SDK 1.0.2), `ACCESS_FINE_LOCATION` и `ACCESS_COARSE_LOCATION` для
+отправки местоположения (с SDK 1.0.8): [Android → Требования](03-android.md#требования). В коде ничего вызывать не нужно.
 
 ## Инициализация
 

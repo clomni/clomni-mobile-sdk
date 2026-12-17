@@ -41,6 +41,8 @@ export default {
     ['@clomni/react-native', {
       photoLibraryPermission: 'Чтобы отправлять фото в поддержку',            // iOS
       cameraPermission: 'Чтобы снимать и отправлять фото в поддержку',         // iOS
+      microphonePermission: 'Чтобы отправлять голосовые сообщения в поддержку', // текст iOS и разрешение Android
+      locationPermission: 'Чтобы отправить в поддержку, где вы находитесь',    // текст iOS и разрешения Android
       push: true,                                                              // по умолчанию
       notificationIcon: './assets/notification-icon.png',                      // Android, белый PNG-силуэт
     }],
@@ -49,14 +51,20 @@ export default {
 ```
 
 С `push: true` плагин добавляет на iOS entitlement `aps-environment` и фоновый режим `remote-notification`, а на
-Android - разрешение `POST_NOTIFICATIONS`. Иконка копируется как drawable `clomni_notification_icon`.
+Android - разрешение `POST_NOTIFICATIONS`. Иконка копируется как drawable `clomni_notification_icon`. Без
+`microphonePermission` нет микрофона, без `locationPermission` нет пункта «Моё местоположение».
 
-В «голом» React Native-приложении (без Expo) добавьте два текста для iOS в `Info.plist` сами (см.
+> С SDK 1.0.8 в `Info.plist` обязательно должен быть текст о местоположении, даже если вы его не отправляете
+> ([почему](04-ios.md#infoplist)). Если `locationPermission` не указан, задайте текст в `app.config.ts` как
+> `ios.infoPlist.NSLocationWhenInUseUsageDescription`: тогда на Android разрешения не добавятся.
+
+В «голом» React Native-приложении (без Expo) добавьте тексты для iOS в `Info.plist` сами (см.
 [главу об iOS](04-ios.md#infoplist)).
 
-На iOS добавьте в `Info.plist` приложения тексты разрешений для фото, камеры и микрофона: [iOS →
-Info.plist](04-ios.md#infoplist). На Android голосовым сообщениям (с SDK 1.0.2) нужно `RECORD_AUDIO`, объявленное в
-манифесте приложения: [Android → Требования](03-android.md#требования).
+На iOS добавьте в `Info.plist` приложения тексты разрешений для фото, камеры, микрофона и местоположения: [iOS →
+Info.plist](04-ios.md#infoplist). Текст о местоположении с SDK 1.0.8 нужен всегда. На Android в манифесте приложения
+объявляются `RECORD_AUDIO` для голосовых сообщений (с SDK 1.0.2), `ACCESS_FINE_LOCATION` и `ACCESS_COARSE_LOCATION` для
+отправки местоположения (с SDK 1.0.8): [Android → Требования](03-android.md#требования). В коде ничего вызывать не нужно.
 
 ## Инициализация
 

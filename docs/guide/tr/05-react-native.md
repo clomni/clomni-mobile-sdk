@@ -42,6 +42,8 @@ export default {
     ['@clomni/react-native', {
       photoLibraryPermission: 'Destek ekibine fotoğraf göndermek için',        // iOS
       cameraPermission: 'Fotoğraf çekip destek ekibine göndermek için',         // iOS
+      microphonePermission: 'Desteğe sesli mesaj göndermek için',               // iOS metni ve Android izni
+      locationPermission: 'Bulunduğunuz yeri desteğe göndermek için',           // iOS metni ve Android izinleri
       push: true,                                                               // varsayılan
       notificationIcon: './assets/notification-icon.png',                       // Android, beyaz siluet PNG
     }],
@@ -51,13 +53,20 @@ export default {
 
 `push: true` ile plugin iOS'ta `aps-environment` entitlement'ını ve `remote-notification` arka plan modunu,
 Android'de ise `POST_NOTIFICATIONS` iznini ekler. Simge `clomni_notification_icon` drawable'ı olarak kopyalanır.
+`microphonePermission` verilmezse mikrofon, `locationPermission` verilmezse konum seçeneği olmaz.
 
-Expo kullanmayan (bare) bir React Native uygulamasında iki iOS metnini `Info.plist`'e kendiniz ekleyin
+> SDK 1.0.8'den itibaren, konum göndermeseniz bile `Info.plist`'te konum metni mutlaka olmalıdır
+> ([nedeni](04-ios.md#infoplist)). `locationPermission` vermiyorsanız metni `app.config.ts` içinde
+> `ios.infoPlist.NSLocationWhenInUseUsageDescription` olarak yazın: o zaman Android'e izin eklenmez.
+
+Expo kullanmayan (bare) bir React Native uygulamasında iOS metinlerini `Info.plist`'e kendiniz ekleyin
 ([iOS bölümüne](04-ios.md#infoplist) bakın).
 
-iOS'ta uygulamanın `Info.plist` dosyasına fotoğraf, kamera ve mikrofon için izin metinlerini ekleyin: [iOS →
-Info.plist](04-ios.md#infoplist). Android'de sesli mesaj (SDK 1.0.2'den itibaren) için uygulamanın manifestinde
-`RECORD_AUDIO` bildirilmelidir: [Android → Gereksinimler](03-android.md#gereksinimler).
+iOS'ta uygulamanın `Info.plist` dosyasına fotoğraf, kamera, mikrofon ve konum için izin metinlerini ekleyin: [iOS →
+Info.plist](04-ios.md#infoplist). Konum metni SDK 1.0.8'den itibaren her zaman gereklidir. Android'de uygulamanın
+manifestinde sesli mesaj (SDK 1.0.2'den itibaren) için `RECORD_AUDIO`, konum göndermek (SDK 1.0.8'den itibaren) için
+`ACCESS_FINE_LOCATION` ve `ACCESS_COARSE_LOCATION` bildirilmelidir: [Android →
+Gereksinimler](03-android.md#gereksinimler). Kodda ek bir çağrı yoktur.
 
 ## Başlatma
 

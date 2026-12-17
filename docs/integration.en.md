@@ -604,6 +604,24 @@ there is no microphone button, and the log says so once. React Native with Expo:
 <string>To send voice messages to support</string>
 ```
 
+**Location.** From SDK 1.0.8 a user can send where they are ("My location" in the attachment menu) when **Sending a
+location** is on in the v2 panel (Appearance › Conversation; off by default) and the app declares the location. Nothing
+to call in the code. Without the declaration the option is not shown, and the log says so once. React Native with Expo:
+the plugin's `locationPermission`.
+
+```xml
+<!-- Android: AndroidManifest.xml, both -->
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<!-- iOS: Info.plist -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>To send your location to support</string>
+```
+
+The SDK asks for the permission when the user taps the option, reads the location only while that sheet is open and never
+in the background. **The iOS text is needed in every app that uses SDK 1.0.8**, with the option on or off: the SDK links
+CoreLocation, and App Store Connect may send a warning about a build without the text.
+
 **Links.** A news item's button carries a web address or the app's own deep link. With `onLink` the link goes to the
 app.
 

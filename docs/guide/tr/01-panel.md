@@ -173,6 +173,11 @@ birlikte bulunur. Uygulamanın kodda verdiği değer (`setTheme`, `setLauncherVi
 yayınlarsanız kullanıcı uygulamadan sesli mesaj gönderemez: SDK 1.0.8 ve sonrasında mikrofon görünmez. Ekibiniz yine
 sesli mesaj gönderebilir. Eski SDK'lı bir uygulamada mikrofon görünür, ama sunucu sesli mesajı reddeder.
 
+**Sending a location** anahtarı v2 paneldedir: **Appearance › Conversation**. Varsayılan olarak kapalıdır. Açıp
+yayınlarsanız kullanıcı ek menüsündeki konum seçeneğiyle bulunduğu yeri gönderebilir (SDK 1.0.8'den itibaren). Bunun
+için uygulama konum iznini bildirmelidir: [Android](03-android.md#gereksinimler), [iOS](04-ios.md#infoplist). İzin
+bildirilmemişse veya anahtar kapalıysa seçenek görünmez.
+
 ### Flows
 
 ![Flows](../images/panel-flows-en.png)

@@ -172,6 +172,11 @@ aşağıdan məsafəsi ilə birlikdə. Tətbiqin kodda verdiyi dəyər (`setThem
 istifadəçi tətbiqdən səsli mesaj göndərə bilməz: SDK 1.0.8 və yenisində mikrofon görünmür. Əməkdaşlar yenə səsli
 mesaj göndərə bilər. Köhnə SDK-lı tətbiqdə mikrofon görünür, amma server səsli mesajı rədd edir.
 
+**Məkan göndərmə** açarı v2 paneldədir: **Görünüş › Söhbət**. Susmaya görə söndürülüdür. Açıb dərc etsəniz, istifadəçi
+əlavə et menyusundakı «Məkanım» ilə olduğu yeri göndərə bilir (SDK 1.0.8-dən). Bunun üçün tətbiq məkan icazəsini elan
+etməlidir: [Android](03-android.md#tələblər), [iOS](04-ios.md#infoplist). Elan olunmayıbsa və ya açar söndürülübsə,
+seçim görünmür.
+
 ### Flow-lar
 
 ![Flow-lar bölməsi](../images/panel-flows-az.png)

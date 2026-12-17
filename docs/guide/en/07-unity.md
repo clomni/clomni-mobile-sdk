@@ -44,9 +44,11 @@ and on other platforms every call does nothing, and the first call says so once 
 To try it quickly: Package Manager → Clomni Messenger → Samples → **Basic** → Import. Add `ClomniBasicSample` to an
 empty GameObject, fill in the App ID and keys in the Inspector and build to a device.
 
-On iOS, add the permission texts for photos, the camera and the microphone to the app's `Info.plist`: [iOS →
-Info.plist](04-ios.md#infoplist). On Android, voice messages (from SDK 1.0.2) need `RECORD_AUDIO` declared in the app's
-manifest: [Android → Requirements](03-android.md#requirements).
+On iOS, add the permission texts for photos, the camera, the microphone and the location to the app's `Info.plist`: [iOS →
+Info.plist](04-ios.md#infoplist). The location text is always needed from SDK 1.0.8. On Android, the app's manifest
+declares `RECORD_AUDIO` for voice messages (from SDK 1.0.2), and `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` for
+sending a location (from SDK 1.0.8): [Android → Requirements](03-android.md#requirements). There is nothing to call in
+the code.
 
 ## Initialize
 

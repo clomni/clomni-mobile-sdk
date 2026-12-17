@@ -62,6 +62,23 @@ an MDM profile only allows listed hosts, add this one.
 An API key belongs to one platform: the iOS key does not work in the Android app. React Native, Flutter and Unity
 apps pass the key of the platform they run on.
 
+## The stores' privacy questions
+
+The App Store (App Privacy) and Google Play (Data safety) ask which data the app collects. What the SDK sends:
+
+| Data | When | App Store | Google Play |
+|---|---|---|---|
+| A random device id the SDK makes itself | always | Device ID | Device or other IDs |
+| The user's id, name, email, phone | when the app gives them to the SDK | User ID, Name, Email Address, Phone Number | User IDs, Name, Email address, Phone number |
+| Messages and form answers | when the user writes | Customer Support | Other in-app messages |
+| Photos, videos, voice messages, files | when the user sends them | Photos or Videos, Audio Data, Other User Content | Photos, Videos, Voice or sound recordings, Files and docs |
+| Location | when the user taps "My location" and confirms (from SDK 1.0.8) | Precise Location, Coarse Location | Precise location, Approximate location |
+| Where the Messenger was opened from, and `startFlow` events | when the app gives them to the SDK | Product Interaction | App interactions |
+
+All of it is linked to the user and serves the app's functionality. There is no tracking and no advertising. If you do not
+turn on sending a location, leave the location row out. The map picture is made by Clomni's server; the phone connects to
+no map company.
+
 ## Words used in this guide
 
 - **Inbox (channel)**: one app in Clomni. Its messages, keys and settings live together.

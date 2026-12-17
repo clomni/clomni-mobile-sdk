@@ -16,8 +16,15 @@ Tüm platformlarda aynı:
 - GIF'ler hareket eder: sohbette, tam ekran görüntüleyicide ve haber ile SSS metnindeki resimlerde.
 - Kanal ayarlarındaki «Sesli mesajlar» anahtarıyla uygulama kullanıcıları için sesli mesaj kapatılabilir. O zaman
   uygulamada mikrofon olmaz; ekibiniz yine sesli mesaj gönderebilir.
+- Kullanıcı bulunduğu yeri gönderebilir: ek menüsünden konum seçeneği, göndermeden önce haritada görüp onaylar.
+  Konuşmada harita görünür, dokununca telefonun harita uygulaması açılır. Varsayılan olarak kapalıdır, v2 paneldeki
+  **Sending a location** anahtarıyla açılır. Uygulama konum iznini bildirmelidir:
+  [Android](03-android.md#gereksinimler), [iOS](04-ios.md#infoplist).
 
-Kodda değişiklik gerekmez, yeni özellikler panelden gelir. Güncellemek için sürümü 1.0.8 yapın: Android
+**Bir iOS uygulamasını güncellerken `Info.plist`'e `NSLocationWhenInUseUsageDescription` metnini ekleyin**, konum
+göndermeyi açmasanız bile: [iOS → Info.plist](04-ios.md#infoplist).
+
+Kodda başka değişiklik gerekmez, yeni özellikler panelden gelir. Güncellemek için sürümü 1.0.8 yapın: Android
 `ai.clomni:messenger:1.0.8`, iOS 1.0.8, React Native `@clomni/react-native@1.0.8`, Flutter `clomni_flutter: ^1.0.8`,
 Unity `#unity-1.0.8` (ardından EDM4U ile resolve). 1.0.7 veya daha eski sürümdeki bir uygulama haberleri ve cevapları
 yine gösterir: her resmin yerinde bir bağlantı, her başlığın yerinde kalın metin olur. Sesli mesajlar kapalıysa böyle

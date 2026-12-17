@@ -47,10 +47,18 @@ Kullanıcılar konuşmada fotoğraf gönderebilir. iOS'un erişim isterken göst
 <string>Fotoğraf çekip destek ekibine göndermek için</string>
 <key>NSMicrophoneUsageDescription</key>
 <string>Desteğe sesli mesaj göndermek için</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Bulunduğunuz yeri desteğe göndermek için</string>
 ```
 
 - `NSCameraUsageDescription` yoksa Messenger kamera seçeneğini göstermez.
 - `NSMicrophoneUsageDescription` yoksa mikrofon düğmesi görünmez (sesli mesaj SDK 1.0.2 ile gelir).
+- `NSLocationWhenInUseUsageDescription` yoksa konum seçeneği görünmez (konum göndermek SDK 1.0.8 ile gelir). SDK izni
+  yalnızca kullanıcı bu seçeneğe dokununca ister.
+
+> **1.0.8'e geçerken `NSLocationWhenInUseUsageDescription` metnini mutlaka ekleyin**, konum göndermeyi açmasanız bile.
+> SDK 1.0.8'den itibaren iOS'un CoreLocation kitaplığını kullanır ve bu metin olmadan App Store Connect build için uyarı
+> gönderebilir. Seçenek panelde kapalıyken kullanıcıya hiçbir şey sorulmaz.
 
 ## Başlatma
 

@@ -44,9 +44,10 @@ platformalarda çağırışlar heç nə etmir, ilk çağırış bunu log-a bir d
 Tez sınamaq üçün: Package Manager → Clomni Messenger → Samples → **Basic** → Import. Boş GameObject-ə
 `ClomniBasicSample` əlavə edin, Inspector-da App ID və açarları yazın və cihaza build edin.
 
-iOS-da tətbiqin `Info.plist`-inə şəkil, kamera və mikrofon üçün icazə mətnlərini əlavə edin: [iOS →
-Info.plist](04-ios.md#infoplist). Android-də səsli mesaj üçün (SDK 1.0.2-dən) tətbiqin manifestində `RECORD_AUDIO` elan
-olunmalıdır: [Android → Tələblər](03-android.md#tələblər).
+iOS-da tətbiqin `Info.plist`-inə şəkil, kamera, mikrofon və məkan üçün icazə mətnlərini əlavə edin: [iOS →
+Info.plist](04-ios.md#infoplist). Məkan mətni SDK 1.0.8-dən həmişə lazımdır. Android-də tətbiqin manifestində səsli mesaj
+üçün (SDK 1.0.2-dən) `RECORD_AUDIO`, məkan göndərmək üçün (SDK 1.0.8-dən) `ACCESS_FINE_LOCATION` və
+`ACCESS_COARSE_LOCATION` elan olunmalıdır: [Android → Tələblər](03-android.md#tələblər). Kodda əlavə çağırış yoxdur.
 
 ## Başlatma
 

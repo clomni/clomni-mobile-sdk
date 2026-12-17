@@ -16,8 +16,15 @@ The same on every platform:
 - GIFs move: in the conversation, in the full screen viewer and in the pictures of news and FAQ answers.
 - Voice messages can be turned off for the app's users with the **Voice messages** switch in the channel's settings.
   Then there is no microphone in the app; your team can still send voice messages.
+- Users can send where they are: "My location" in the attachment menu, checked on a map before it goes. The conversation
+  shows the map, and a tap opens the phone's maps. It is off by default; the **Sending a location** switch in the v2
+  panel turns it on. The app has to declare the location permission: [Android](03-android.md#requirements),
+  [iOS](04-ios.md#infoplist).
 
-No code changes; the new features come from the panel. To update, set the version to 1.0.8: Android
+**When you update an iOS app, add the `NSLocationWhenInUseUsageDescription` text to `Info.plist`**, even if you do not
+turn on sending a location: [iOS → Info.plist](04-ios.md#infoplist).
+
+Nothing else changes in the code; the new features come from the panel. To update, set the version to 1.0.8: Android
 `ai.clomni:messenger:1.0.8`, iOS 1.0.8, React Native `@clomni/react-native@1.0.8`, Flutter `clomni_flutter: ^1.0.8`,
 Unity `#unity-1.0.8` (then resolve with EDM4U). An app on 1.0.7 or older still shows the news and the answers, with a
 link in place of each picture and bold text in place of each heading. With voice messages off, such an app still shows

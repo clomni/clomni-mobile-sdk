@@ -19,6 +19,18 @@ ilə şəkil və video çəkmək və səsli mesaj göndərmək olar:
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
 ```
 
+- **Məkan göndərmək** üçün (SDK 1.0.8-dən) tətbiq hər iki məkan icazəsini elan etməlidir. Elan olunmayıbsa, «Məkanım»
+  seçimi görünmür və SDK bunu loga yazır. Seçim paneldə də açılmalıdır: [Clomni paneli](01-panel.md#görünüş).
+  SDK icazəni yalnız istifadəçi «Məkanım»a basanda soruşur və məkanı yalnız həmin pəncərə açıq olanda oxuyur, arxa
+  fonda heç vaxt.
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+```
+
+SDK-nın öz manifestində məkan icazəsi yoxdur: məkan göndərməyən tətbiqin icazə siyahısı dəyişmir.
+
 ## Quraşdırma
 
 Paket Maven Central-dadır. Əksər layihələrdə `settings.gradle.kts`-də `mavenCentral()` artıq var.

@@ -16,8 +16,14 @@ Bütün platformalarda eynidir:
 - GIF-lər hərəkət edir: söhbətdə, tam ekran baxışda, xəbər və FAQ mətnindəki şəkillərdə.
 - Kanalın ayarlarında «Səsli mesajlar» açarı ilə tətbiq istifadəçiləri üçün səsli mesajı söndürmək olar. Onda
   tətbiqdə mikrofon olmur. Əməkdaşlar yenə səsli mesaj göndərə bilir.
+- İstifadəçi olduğu yeri göndərə bilir: əlavə et menyusunda «Məkanım», xəritədə baxıb təsdiqləyir. Söhbətdə xəritə
+  görünür, basanda telefonun xəritə tətbiqi açılır. Susmaya görə söndürülüdür, v2 paneldə «Məkan göndərmə» açarı ilə
+  açılır. Tətbiq məkan icazəsini elan etməlidir: [Android](03-android.md#tələblər), [iOS](04-ios.md#infoplist).
 
-Kodda heç nə dəyişmir, yeni funksiyalar paneldən gəlir. Yeniləmək üçün versiyanı 1.0.8 edin: Android
+**iOS tətbiqində yeniləyəndə `Info.plist`-ə `NSLocationWhenInUseUsageDescription` mətnini əlavə edin**, məkan
+göndərməyi açmasanız da: [iOS → Info.plist](04-ios.md#infoplist).
+
+Kodda başqa heç nə dəyişmir, yeni funksiyalar paneldən gəlir. Yeniləmək üçün versiyanı 1.0.8 edin: Android
 `ai.clomni:messenger:1.0.8`, iOS 1.0.8, React Native `@clomni/react-native@1.0.8`, Flutter `clomni_flutter: ^1.0.8`,
 Unity `#unity-1.0.8` (sonra EDM4U ilə resolve). 1.0.7 və köhnə versiyalı tətbiq xəbərləri və cavabları yenə göstərir:
 şəklin yerində link, başlığın yerində qalın mətn olur. Səsli mesajlar söndürülübsə, belə tətbiqdə mikrofon görünür,

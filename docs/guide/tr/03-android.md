@@ -19,6 +19,17 @@ konuşmada kamerayla fotoğraf ve video çekmek ve sesli mesaj göndermek mümk�
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
 ```
 
+- **Konum göndermek** için (SDK 1.0.8'den itibaren) uygulama iki konum iznini de bildirmelidir. Bildirilmemişse konum
+  seçeneği görünmez ve SDK bunu loga yazar. Özellik panelde de açılmalıdır: [Clomni paneli](01-panel.md#appearance).
+  SDK izni yalnızca kullanıcı bu seçeneğe dokununca ister ve konumu yalnızca o pencere açıkken okur, arka planda asla.
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+```
+
+SDK'nın kendi manifestinde konum izni yoktur: konum göndermeyen bir uygulamada hiçbir şey değişmez.
+
 ## Kurulum
 
 Paket Maven Central'dadır. Çoğu projede `settings.gradle.kts` içinde `mavenCentral()` zaten bulunur.

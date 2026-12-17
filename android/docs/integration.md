@@ -28,6 +28,18 @@ held). Without it the composer's round button is only the send arrow, and the lo
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
 ```
 
+Sending a location (SDK 1.0.8) is the same: the app declares both permissions, the panel turns it on («Məkan göndərmə»,
+off by default), and the SDK asks the user when they tap «Məkanım» in the attachment sheet. It reads the location only
+while that sheet is open, through the system's own `LocationManager` (no Google Play services). Without the declaration
+there is no such row, and the log says why once. The SDK's own manifest has no location permission, so an app that does
+not send locations asks for nothing new.
+
+```xml
+<!-- AndroidManifest.xml of the app -->
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+```
+
 ## 3. Initialize, once
 
 In the app's `Application` (named in the manifest with `android:name`), so that a notification that starts the app

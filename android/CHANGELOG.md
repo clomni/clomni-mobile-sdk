@@ -14,6 +14,13 @@
   the paper clip stay where they are. A recording under way when it is turned off is thrown away, not sent. A voice
   message the server refuses for it says why («Səsli mesaj göndərmək bu tətbiqdə bağlıdır», `voice_disabled`) and
   offers no retry.
+- The user can send where they are: «Məkanım», the last row of the attachment sheet. A sheet shows the place on a map
+  with the accuracy, and «Məkanı göndər» sends it; it goes through the queue as a text does. In the conversation it is a
+  map with a pin, on either side; a tap opens the phone's maps, «Kopyala» gives the coordinates. The row is there when
+  the panel has it on (`composer.location`, off by default) and the app declares `ACCESS_FINE_LOCATION` and
+  `ACCESS_COARSE_LOCATION` in its own manifest; the SDK's manifest declares neither. The location is read only while the
+  sheet is open, with the system's `LocationManager`: no new dependency. The map picture comes from Clomni's server.
+- "Powered by Clomni" opens clomni.ai with the app's package name in the address (`utm_campaign`).
 
 ## 1.0.7
 

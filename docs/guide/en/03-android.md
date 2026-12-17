@@ -19,6 +19,18 @@ conversation can take photos and videos with the camera and send voice messages:
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
 ```
 
+- **Sending a location** (from SDK 1.0.8) needs both location permissions, declared by the app. Without them the
+  "My location" option does not show, and the SDK says so in the log. The panel has to turn it on too:
+  [The Clomni panel](01-panel.md#appearance). The SDK asks for the permission only when the user taps "My location", and
+  reads the location only while that sheet is open, never in the background.
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+```
+
+The SDK's own manifest has no location permission, so nothing changes for an app that does not send locations.
+
 ## Install
 
 The package is on Maven Central. Most projects already list `mavenCentral()` in `settings.gradle.kts`.

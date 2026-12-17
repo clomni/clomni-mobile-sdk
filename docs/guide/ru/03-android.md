@@ -19,6 +19,18 @@ SDK 1.0.1 не запрашивает собственных разрешени�
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
 ```
 
+- **Отправке местоположения** (с SDK 1.0.8) нужны оба разрешения на местоположение, их объявляет приложение. Без них
+  пункта «Моё местоположение» нет, а SDK пишет об этом в лог. Функцию нужно включить и в панели:
+  [Панель Clomni](01-panel.md#appearance). SDK запрашивает разрешение, только когда пользователь нажимает этот пункт, и
+  читает местоположение, только пока открыто это окно, в фоне никогда.
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+```
+
+В манифесте самого SDK разрешений на местоположение нет: для приложения, которое его не отправляет, ничего не меняется.
+
 ## Установка
 
 Пакет опубликован в Maven Central. В большинстве проектов `mavenCentral()` уже указан в `settings.gradle.kts`.

@@ -46,10 +46,18 @@ pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git'
 <string>Чтобы снимать и отправлять фото в поддержку</string>
 <key>NSMicrophoneUsageDescription</key>
 <string>Чтобы отправлять голосовые сообщения в поддержку</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Чтобы отправить в поддержку, где вы находитесь</string>
 ```
 
 - Без `NSCameraUsageDescription` Messenger не предлагает камеру.
 - Без `NSMicrophoneUsageDescription` кнопка микрофона не показывается (голосовые сообщения появятся в SDK 1.0.2).
+- Без `NSLocationWhenInUseUsageDescription` пункта «Моё местоположение» нет (отправка местоположения появилась в SDK
+  1.0.8). SDK запрашивает разрешение, только когда пользователь нажимает этот пункт.
+
+> **При переходе на 1.0.8 обязательно добавьте текст `NSLocationWhenInUseUsageDescription`**, даже если не включаете
+> отправку местоположения. С 1.0.8 SDK использует системную библиотеку CoreLocation, и App Store Connect может прислать
+> предупреждение о сборке без этого текста. Пока функция выключена в панели, у пользователя ничего не спрашивают.
 
 ## Инициализация
 

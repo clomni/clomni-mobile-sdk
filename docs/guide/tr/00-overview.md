@@ -65,6 +65,23 @@ ağınız veya bir MDM profili yalnızca listedeki sunuculara izin veriyorsa bu 
 Bir API anahtarı tek bir platforma aittir: iOS anahtarı Android uygulamasında çalışmaz. React Native, Flutter ve
 Unity uygulamaları, üzerinde çalıştıkları platformun anahtarını verir.
 
+## Mağazaların gizlilik soruları
+
+App Store (App Privacy) ve Google Play (Data safety) uygulamanın hangi verileri topladığını sorar. SDK'nın gönderdikleri:
+
+| Veri | Ne zaman | App Store | Google Play |
+|---|---|---|---|
+| SDK'nın kendi oluşturduğu rastgele cihaz numarası | her zaman | Device ID | Device or other IDs |
+| Kullanıcının ID'si, adı, e-postası, telefonu | uygulama SDK'ya verince | User ID, Name, Email Address, Phone Number | User IDs, Name, Email address, Phone number |
+| Mesajlar ve form cevapları | kullanıcı yazınca | Customer Support | Other in-app messages |
+| Fotoğraf, video, sesli mesaj, dosya | kullanıcı gönderince | Photos or Videos, Audio Data, Other User Content | Photos, Videos, Voice or sound recordings, Files and docs |
+| Konum | kullanıcı konum seçeneğine dokunup onaylayınca (SDK 1.0.8'den itibaren) | Precise Location, Coarse Location | Precise location, Approximate location |
+| Messenger'ın nereden açıldığı ve `startFlow` olayları | uygulama SDK'ya verince | Product Interaction | App interactions |
+
+Hepsi kullanıcıyla ilişkilidir ve uygulamanın çalışması içindir (App Functionality). İzleme ve reklam yoktur. Konum
+göndermeyi açmıyorsanız konum satırını yazmayın. Harita resmini Clomni sunucusu hazırlar, telefon hiçbir harita şirketine
+bağlanmaz.
+
 ## Bu kılavuzda geçen terimler
 
 - **Gelen kutusu (kanal)**: Clomni'deki tek bir uygulama. Mesajları, anahtarları ve ayarları bir arada durur.

@@ -42,6 +42,8 @@ export default {
     ['@clomni/react-native', {
       photoLibraryPermission: 'Dəstəyə şəkil göndərmək üçün',        // iOS
       cameraPermission: 'Şəkil çəkib dəstəyə göndərmək üçün',        // iOS
+      microphonePermission: 'Dəstəyə səsli mesaj göndərmək üçün',   // iOS mətni və Android icazəsi
+      locationPermission: 'Olduğunuz yeri dəstəyə göndərmək üçün',  // iOS mətni və Android icazələri
       push: true,                                                   // standart dəyər
       notificationIcon: './assets/notification-icon.png',           // Android, ağ siluet PNG
     }],
@@ -51,14 +53,19 @@ export default {
 
 `push: true` ilə plugin iOS-da `aps-environment` entitlement-ini və `remote-notification` background mode-u,
 Android-də isə `POST_NOTIFICATIONS` icazəsini əlavə edir. İkon `clomni_notification_icon` adlı drawable kimi
-köçürülür.
+köçürülür. `microphonePermission` və `locationPermission` verilməsə, mikrofon və «Məkanım» seçimi olmur.
 
-Adi (bare) React Native tətbiqində iOS-un iki mətnini `Info.plist`-ə özünüz əlavə edin
+> SDK 1.0.8-dən `Info.plist`-də məkan mətni mütləq olmalıdır, məkan göndərməsəniz də ([səbəbi](04-ios.md#infoplist)).
+> `locationPermission` vermirsinizsə, mətni `app.config.ts`-də
+> `ios.infoPlist.NSLocationWhenInUseUsageDescription` kimi yazın: onda Android-ə icazə əlavə olunmur.
+
+Adi (bare) React Native tətbiqində iOS mətnlərini `Info.plist`-ə özünüz əlavə edin
 ([iOS bölməsinə](04-ios.md#infoplist) baxın).
 
-iOS-da tətbiqin `Info.plist`-inə şəkil, kamera və mikrofon üçün icazə mətnlərini əlavə edin: [iOS →
-Info.plist](04-ios.md#infoplist). Android-də səsli mesaj üçün (SDK 1.0.2-dən) tətbiqin manifestində `RECORD_AUDIO` elan
-olunmalıdır: [Android → Tələblər](03-android.md#tələblər).
+iOS-da tətbiqin `Info.plist`-inə şəkil, kamera, mikrofon və məkan üçün icazə mətnlərini əlavə edin: [iOS →
+Info.plist](04-ios.md#infoplist). Məkan mətni SDK 1.0.8-dən həmişə lazımdır. Android-də tətbiqin manifestində səsli mesaj
+üçün (SDK 1.0.2-dən) `RECORD_AUDIO`, məkan göndərmək üçün (SDK 1.0.8-dən) `ACCESS_FINE_LOCATION` və
+`ACCESS_COARSE_LOCATION` elan olunmalıdır: [Android → Tələblər](03-android.md#tələblər). Kodda əlavə çağırış yoxdur.
 
 ## Başlatma
 

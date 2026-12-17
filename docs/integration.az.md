@@ -606,6 +606,24 @@ düyməsi görünmür, log bir dəfə bunu yazır. Expo ilə React Native: plugi
 <string>Dəstəyə səsli mesaj göndərmək üçün</string>
 ```
 
+**Məkan.** SDK 1.0.8-dən istifadəçi olduğu yeri göndərə bilir (əlavə et menyusunda «Məkanım»). Bunun üçün v2 paneldə
+**Məkan göndərmə** açıq olmalıdır (Görünüş › Söhbət; susmaya görə söndürülüdür) və tətbiq məkan icazəsini elan etməlidir.
+Kodda əlavə çağırış yoxdur. Elan olunmayıbsa, seçim görünmür və log bunu bir dəfə yazır. Expo ilə React Native-də
+plugin-in `locationPermission` parametri.
+
+```xml
+<!-- Android: AndroidManifest.xml, hər ikisi -->
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<!-- iOS: Info.plist -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Olduğunuz yeri dəstəyə göndərmək üçün</string>
+```
+
+SDK icazəni istifadəçi seçimə basanda soruşur, məkanı yalnız həmin pəncərə açıq olanda oxuyur, arxa fonda heç vaxt.
+**iOS mətni SDK 1.0.8 işlədən hər tətbiqdə lazımdır**, seçim açıq olsa da, olmasa da: SDK CoreLocation-u işlədir və mətn
+olmasa, App Store Connect build üçün xəbərdarlıq göndərə bilər.
+
 **Linklər.** Xəbər kartının düyməsi veb ünvan və ya tətbiqin öz deep link-i ola bilər. `onLink` olanda link
 tətbiqə gəlir.
 

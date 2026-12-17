@@ -46,10 +46,18 @@ pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git'
 <string>Şəkil çəkib dəstəyə göndərmək üçün</string>
 <key>NSMicrophoneUsageDescription</key>
 <string>Dəstəyə səsli mesaj göndərmək üçün</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Olduğunuz yeri dəstəyə göndərmək üçün</string>
 ```
 
 - `NSCameraUsageDescription` yoxdursa, Messenger kamera seçimini göstərmir.
 - `NSMicrophoneUsageDescription` yoxdursa, mikrofon düyməsi görünmür (səsli mesaj SDK 1.0.2-dən).
+- `NSLocationWhenInUseUsageDescription` yoxdursa, «Məkanım» seçimi görünmür (məkan göndərmək SDK 1.0.8-dən). SDK icazəni
+  yalnız istifadəçi bu seçimə basanda soruşur.
+
+> **1.0.8-ə keçəndə `NSLocationWhenInUseUsageDescription` mətnini mütləq yazın**, məkan göndərməyi açmasanız da. SDK
+> 1.0.8-dən iOS-un CoreLocation kitabxanasını işlədir və mətn olmasa, App Store Connect build üçün xəbərdarlıq göndərə
+> bilər. Seçim paneldə söndürülü olanda istifadəçidən heç nə soruşulmur.
 
 ## Başlatma
 

@@ -26,9 +26,11 @@ Both native SDKs render the same `protocol/fixtures`; their tests fail when a fi
 | Unity | 1.0.8 | `https://github.com/clomni/clomni-mobile-sdk.git?path=unity#unity-1.0.8` |
 | iOS | 1.0.8 | Swift Package Manager or CocoaPods from the tag `1.0.8` (below) |
 
-1.0.8 is the same on every platform: news and FAQ answers with headings, lists and pictures, GIFs that move, and
-a switch in the panel that turns voice messages off for the app's users. What each version brought is in each
-platform's `CHANGELOG.md`.
+1.0.8 is the same on every platform: news and FAQ answers with headings, lists and pictures, GIFs that move, sending
+the user's location (off until the panel turns it on; the app declares the permission), and a switch in the panel that
+turns voice messages off for the app's users. **An iOS app that moves to 1.0.8 adds
+`NSLocationWhenInUseUsageDescription` to its `Info.plist`**, whether it sends locations or not. What each version brought
+is in each platform's `CHANGELOG.md`.
 
 ## iOS
 

@@ -46,10 +46,18 @@ Users can send photos in a conversation. Add the texts iOS shows when it asks fo
 <string>To take and send photos to support</string>
 <key>NSMicrophoneUsageDescription</key>
 <string>To send voice messages to support</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>To send your location to support</string>
 ```
 
 - Without `NSCameraUsageDescription` the Messenger does not offer the camera.
 - Without `NSMicrophoneUsageDescription` the microphone button does not show (voice messages come with SDK 1.0.2).
+- Without `NSLocationWhenInUseUsageDescription` the "My location" option does not show (sending a location comes with
+  SDK 1.0.8). The SDK asks for the permission only when the user taps it.
+
+> **When you move to 1.0.8, always add the `NSLocationWhenInUseUsageDescription` text**, even if you do not turn on
+> sending a location. From 1.0.8 the SDK links iOS's CoreLocation, and App Store Connect may send a warning about a build
+> without the text. With the option off in the panel, the user is never asked.
 
 ## Initialize
 
