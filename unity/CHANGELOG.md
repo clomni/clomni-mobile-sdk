@@ -4,7 +4,14 @@
 
 The native SDKs are 1.0.8 on both platforms. News and FAQ answers show headings, lists and pictures written in the
 panel; GIFs move in the conversation and in the pictures of news and answers; the panel can turn voice messages off
-for the app's users, and then there is no microphone. Nothing changes in the wrapper's API.
+for the app's users, and then there is no microphone. The wrapper's API does not change.
+
+The user can send where they are ("My location" in the attachment sheet), checked on a map before it goes. It is off
+until the panel turns it on, and the app declares the permission: `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` in
+the Android manifest, `NSLocationWhenInUseUsageDescription` in `Info.plist` (*Player Settings → iOS → Location Usage Description*).
+
+**Add the iOS text when you update, with the option on or off**: the iOS SDK 1.0.8 links CoreLocation, and App Store
+Connect may send a warning about a build without it.
 
 ## 1.0.7
 

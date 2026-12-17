@@ -7,7 +7,9 @@
 //   Android: the POST_NOTIFICATIONS permission (Android 13+) and, given a picture, the small icon of Clomni's
 //            notifications as res/drawable/clomni_notification_icon.png (then Clomni.setNotificationIcon);
 //   both:    given `microphonePermission`, voice messages: NSMicrophoneUsageDescription and RECORD_AUDIO. Without
-//            it the messenger has no microphone (the app declares it, as a native app would).
+//            it the messenger has no microphone (the app declares it, as a native app would). Given
+//            `locationPermission`, sending the location (SDK 1.0.8): NSLocationWhenInUseUsageDescription,
+//            ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION. Without it there is no "My location".
 //
 // What the app already has stays: a text, an entitlement or a permission is only added where it is missing, unless an
 // option names it. MainActivity is not touched; React Native needs nothing there.
@@ -49,6 +51,9 @@ const NOTIFICATION_ICON = 'clomni_notification_icon';
  * @property {string} [cameraPermission] iOS NSCameraUsageDescription.
  * @property {string} [microphonePermission] Voice messages: iOS NSMicrophoneUsageDescription with this text, and
  *   Android's RECORD_AUDIO permission. Off without it.
+ * @property {string} [locationPermission] Sending the location: iOS NSLocationWhenInUseUsageDescription with this text,
+ *   and Android's ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION permissions. Off without it. An app that leaves it
+ *   out still needs the iOS text (ios.infoPlist in its config): the iOS SDK links CoreLocation.
  * @property {boolean} [push] Push notifications (default true): the entitlement and background mode on iOS, the
  *   notification permission on Android.
  * @property {'development' | 'production'} [apsEnvironment] iOS: the aps-environment to write (default development,
@@ -74,6 +79,7 @@ function setInfoPlist(plist, options) {
     else if (!plist[key]) plist[key] = defaults[/** @type {keyof typeof defaults} */ (key)];
   }
   if (options.microphonePermission) plist.NSMicrophoneUsageDescription = options.microphonePermission;
+  if (options.locationPermission) plist.NSLocationWhenInUseUsageDescription = options.locationPermission;
   if (options.push !== false) {
     const modes = Array.isArray(plist.UIBackgroundModes) ? plist.UIBackgroundModes : [];
     if (!modes.includes('remote-notification')) modes.push('remote-notification');
@@ -95,6 +101,9 @@ function setAndroidManifest(manifest, options) {
   const wanted = [];
   if (options.push !== false) wanted.push('android.permission.POST_NOTIFICATIONS');
   if (options.microphonePermission) wanted.push('android.permission.RECORD_AUDIO');
+  if (options.locationPermission) {
+    wanted.push('android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION');
+  }
   if (wanted.length) AndroidConfig.Permissions.ensurePermissions(manifest, wanted);
   return manifest;
 }

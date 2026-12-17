@@ -60,6 +60,9 @@ thread-ində çağırılmalıdır, hadisələr də orada gəlir.
   (`UnityEngine.Android.Permission.RequestUserPermission`).
 - Səsli mesajlar: `Assets/Plugins/Android/AndroidManifest.xml`-də
   `<uses-permission android:name="android.permission.RECORD_AUDIO" />`; onsuz mikrofon görünmür.
+- Məkan göndərmək (1.0.8-dən): həmin faylda `android.permission.ACCESS_FINE_LOCATION` və
+  `android.permission.ACCESS_COARSE_LOCATION`; onlarsız «Məkanım» görünmür. Seçim paneldə də açılmalıdır. C#-da əlavə
+  çağırış yoxdur.
 - Bildiriş ikonu: drawable-ı `.androidlib` qovluğuna qoyun (`Assets/Plugins/Android/ClomniRes.androidlib/res/drawable/`)
   və `Clomni.SetNotificationIcon("ic_notification")`.
 
@@ -73,6 +76,9 @@ thread-ində çağırılmalıdır, hadisələr də orada gəlir.
 - Player Settings → Target minimum iOS Version: **15.0**.
 - Səsli mesajlar: *Player Settings → iOS → Microphone Usage Description* (`NSMicrophoneUsageDescription`); onsuz mikrofon
   görünmür.
+- Məkan: *Player Settings → iOS → Location Usage Description* (`NSLocationWhenInUseUsageDescription`). **1.0.8-dən bu mətn
+  məkan göndərməsəniz də lazımdır**: iOS SDK CoreLocation-u işlədir və mətn olmasa, App Store Connect build üçün
+  xəbərdarlıq göndərə bilər.
 - EDM4U Podfile-a `ClomniMessenger` pod-unu yazır; build-dən sonra `.xcworkspace`-i açın.
 - `Plugins/iOS/ClomniUnityBridge.swift` və `ClomniUnityBridge.mm` Xcode layihəsində `UnityFramework` hədəfinə düşür.
   Swift faylı pod-u `import ClomniMessenger` ilə çağırır; `.mm` faylı ona `UnitySendMessage`-in ünvanını verir, ona görə
@@ -116,8 +122,13 @@ CocoaPods; until then Android and iOS builds cannot resolve them.
 
 **Android**: call `Initialize` as early as possible (`RuntimeInitializeLoadType.BeforeSceneLoad`); ask for
 `POST_NOTIFICATIONS` on Android 13+; voice messages need `RECORD_AUDIO` in `Assets/Plugins/Android/AndroidManifest.xml`
-(and on iOS *Player Settings → Microphone Usage Description*), without which there is no microphone; the notification icon is a drawable in an `.androidlib` folder, named with
-`SetNotificationIcon`.
+(and on iOS *Player Settings → Microphone Usage Description*), without which there is no microphone; sending the location
+(from 1.0.8, turned on in the panel) needs `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` there, without which there
+is no "My location"; the notification icon is a drawable in an `.androidlib` folder, named with `SetNotificationIcon`.
+
+**iOS from 1.0.8**: fill in *Player Settings → iOS → Location Usage Description* (`NSLocationWhenInUseUsageDescription`)
+whether the game sends locations or not: the iOS SDK links CoreLocation, and App Store Connect may send a warning about a
+build without the text.
 
 **Unity 6 (6000.x)**: the version to test is 6000.3. Unity 6 starts with GameActivity by default; the package works
 with it, as the messenger opens on its own screen and needs nothing from the game's activity. *Player → Android*: Minimum

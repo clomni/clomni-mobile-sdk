@@ -31,15 +31,23 @@ optional launcher draws on the app's activity and needs an AndroidX activity und
 class MainActivity : FlutterFragmentActivity()
 ```
 
-Voice messages: the app declares the microphone. Without it there is no microphone.
+Voice messages and the location: the app declares them. Without the microphone there is no microphone button, without the
+location no "My location" (SDK 1.0.8; the panel also has to turn it on). There is nothing to call from Dart.
 
 ```xml
 <!-- android/app/src/main/AndroidManifest.xml -->
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 <!-- ios/Runner/Info.plist -->
 <key>NSMicrophoneUsageDescription</key>
 <string>To send voice messages to support</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>To send your location to support</string>
 ```
+
+**The iOS location text is needed from 1.0.8 whether the app sends locations or not**: the iOS SDK links CoreLocation, and
+App Store Connect may send a warning about a build without it.
 
 To build against a checkout of this repository instead:
 

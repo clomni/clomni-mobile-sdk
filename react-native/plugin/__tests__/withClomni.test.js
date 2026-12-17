@@ -71,6 +71,12 @@ describe('Info.plist', () => {
     expect(setInfoPlist({}, {}).NSMicrophoneUsageDescription).toBeUndefined();
     expect(setInfoPlist({}, { microphonePermission: 'Səsli mesaj üçün' }).NSMicrophoneUsageDescription).toBe('Səsli mesaj üçün');
   });
+
+  it('adds the location text only when the app asks for it, and leaves the one the app has', () => {
+    expect(setInfoPlist({}, {}).NSLocationWhenInUseUsageDescription).toBeUndefined();
+    expect(setInfoPlist({}, { locationPermission: 'Olduğunuz yer üçün' }).NSLocationWhenInUseUsageDescription).toBe('Olduğunuz yer üçün');
+    expect(setInfoPlist({ NSLocationWhenInUseUsageDescription: 'Xəritə üçün' }, {}).NSLocationWhenInUseUsageDescription).toBe('Xəritə üçün');
+  });
 });
 
 describe('entitlements', () => {
@@ -90,6 +96,14 @@ describe('Android manifest', () => {
     expect(permissions(setAndroidManifest(manifest(), { push: false, microphonePermission: 'Səs' })))
       .toEqual(['android.permission.RECORD_AUDIO']);
     expect(permissions(setAndroidManifest(manifest(), { push: false }))).toEqual([]);
+  });
+
+  it('asks for both location permissions only for sending the location', () => {
+    expect(permissions(setAndroidManifest(manifest(), { push: false, locationPermission: 'Məkan' })))
+      .toEqual(['android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION']);
+    const once = setAndroidManifest(manifest(), { push: false, microphonePermission: 'Səs', locationPermission: 'Məkan' });
+    expect(permissions(setAndroidManifest(once, { push: false, locationPermission: 'Məkan' })))
+      .toEqual(['android.permission.RECORD_AUDIO', 'android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION']);
   });
 
   it('asks for POST_NOTIFICATIONS once', () => {

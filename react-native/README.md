@@ -56,6 +56,8 @@ plugins: [
     {
       photoLibraryPermission: 'Dəstəyə şəkil göndərmək üçün',   // iOS; a default otherwise
       cameraPermission: 'Dəstəyə şəkil çəkib göndərmək üçün',     // iOS; a default otherwise
+      microphonePermission: 'Dəstəyə səsli mesaj göndərmək üçün', // both platforms; off without it
+      locationPermission: 'Olduğunuz yeri dəstəyə göndərmək üçün', // both platforms; off without it
       push: true,                                                // default
       apsEnvironment: 'production',                              // iOS; development when the app has none
       notificationIcon: './assets/notification-icon.png',        // Android, a white silhouette PNG
@@ -68,6 +70,7 @@ plugins: [
 |---|---|
 | `photoLibraryPermission`, `cameraPermission` | iOS `NSPhotoLibraryUsageDescription`, `NSCameraUsageDescription` |
 | `microphonePermission` | Voice messages: iOS `NSMicrophoneUsageDescription` with this text, Android `RECORD_AUDIO`. Without it there is no microphone |
+| `locationPermission` | Sending the location (SDK 1.0.8): iOS `NSLocationWhenInUseUsageDescription` with this text, Android `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`. Without it there is no "My location" |
 | `push` (default `true`) | iOS `aps-environment` and `UIBackgroundModes: remote-notification`; Android `POST_NOTIFICATIONS` (Android 13+; the app asks the user for it) |
 | `apsEnvironment` | iOS `aps-environment`, when the app should not keep its own |
 | `notificationIcon` | Android `res/drawable/clomni_notification_icon.png`: then call `Clomni.setNotificationIcon('clomni_notification_icon')` |
@@ -75,6 +78,10 @@ plugins: [
 
 What the app already has stays: a text, an entitlement, a background mode or a permission is only added where it is
 missing, unless an option names it. MainActivity is not changed; React Native needs nothing there.
+
+**From 1.0.8 the app needs the iOS location text whether it sends locations or not**: the iOS SDK links CoreLocation, and
+App Store Connect may send a warning about a build without it. Give `locationPermission`, or write
+`ios.infoPlist.NSLocationWhenInUseUsageDescription` in the app's config: then Android gets no permission.
 
 ### Adding it to an app like the Clomni mobile app (Expo 57, RN 0.86)
 
@@ -107,14 +114,20 @@ That app already sets both Info.plist texts, `aps-environment: production`, `UIB
    }
    ```
 
-Voice messages without Expo: the app declares the microphone, as a native app does. Without it there is no microphone.
+Voice messages and the location without Expo: the app declares them, as a native app does. Without the microphone there
+is no microphone button, without the location no "My location" (which the panel also has to turn on). The iOS location
+text is needed from 1.0.8 in every app. There is nothing to call from JavaScript.
 
 ```xml
 <!-- android/app/src/main/AndroidManifest.xml -->
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 <!-- ios/<App>/Info.plist -->
 <key>NSMicrophoneUsageDescription</key>
 <string>To send voice messages to support</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>To send your location to support</string>
 ```
 
 ## Use
