@@ -98,13 +98,18 @@ package struct LauncherState: Sendable, Equatable {
     package static let size: Double = 56
     /// From the screen's side and bottom edges.
     package static let edgePadding: Double = 18
-    /// The operator's line mascot in the circle (DESIGN-PASS-3 E1).
-    package static let mascotSize: Double = 30
+    /// The Clomni icon in the circle: the same shape as on the website's chat button, in a 48 × 48 box. An even size, so
+    /// that it stands on whole pixels.
+    package static let iconSize: Double = 38
+    package static let iconBox: Double = 48
+    package static let icon = SVGPath("M7 16.83C7 10.48 10.68 6.8 17.03 6.8H30.97C37.32 6.8 41 10.48 41 16.83V23.57"
+        + "C41 29.92 37.67 33.6 31.92 33.6C31.09 33.6 30.31 33.99 29.82 34.66L25.53 40.51C24.77 41.55 23.23 41.55 "
+        + "22.47 40.51L18.18 34.66C17.69 33.99 16.91 33.6 16.08 33.6C10.33 33.6 7 29.92 7 23.57Z")!
     /// Pressed, the button gives a little: this scale, in 120 ms.
     package static let pressedScale: Double = 0.97
 
-    /// White lines when `on_primary` is light, black ones when it is dark.
-    package static func whiteMascot(on onPrimary: RGBColor) -> Bool {
+    /// White when `on_primary` is light, black when it is dark.
+    package static func whiteIcon(on onPrimary: RGBColor) -> Bool {
         onPrimary.luminance > 0.5
     }
 

@@ -70,9 +70,9 @@ class LauncherSnapshotTest {
         assertEquals("it gives from its centre", ((16 + 28) * density), view.pivotX, 0.5f)
         view.isPressed = true
         assertTrue(view.isPressed)
-        assertTrue("white lines on the default dark brand", view.whiteLines)
+        assertTrue("a white icon on the default dark brand", view.whiteIcon)
         val light = ai.clomni.messenger.presentation.ChatFixture.config("""{"brand":{"primary_color":"#FFE14D"}}""").brand
         val onLight = LauncherView(paparazzi.context).apply { bind(state, ClomniTheme.make(light, false)) {} }
-        assertFalse("black lines where on_primary is dark", onLight.whiteLines)
+        assertFalse("a black one where on_primary is dark", onLight.whiteIcon)
     }
 }

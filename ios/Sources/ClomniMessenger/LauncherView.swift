@@ -10,8 +10,7 @@ import ClomniPresentation
 #endif
 
 /// The optional floating button (DESIGN-PASS-3 E1): a 56 pt circle in the brand colour at the bottom corner with the
-/// operator's line mascot in it, 30 pt, white lines when on_primary is light and black ones when it is dark (the
-/// original drawings, only shrunk; their optical centre in the middle). A soft shadow (y 4, blur 12, 18%), 0.94 while
+/// Clomni icon in it, 38 pt, white when on_primary is light and black when it is dark. A soft shadow (y 4, blur 12, 18%), 0.94 while
 /// pressed (120 ms), the unread count on the red 18 pt badge. It lives in a window of its own, only as large as the
 /// button and its shadow, so the app's screen below stays untouched; the window exists only while the launcher shows.
 @MainActor
@@ -91,7 +90,7 @@ struct LauncherButton: View {
 
     var body: some View {
         Button(action: tap) {
-            mascot
+            icon
                 .frame(width: CGFloat(LauncherState.size), height: CGFloat(LauncherState.size))
                 .background(Circle().fill(theme.colors.primary.color)
                     .shadow(color: Color.black.opacity(0.18), radius: 6, x: 0, y: 4))
@@ -116,13 +115,10 @@ struct LauncherButton: View {
         .environment(\.clomniThemeOverride, themeOverride)
     }
 
-    private var mascot: some View {
-        let name = LauncherState.whiteMascot(on: theme.colors.onPrimary)
-            ? "clomni_launcher_mascot_white" : "clomni_launcher_mascot_black"
-        return Image(name, bundle: ClomniResources.bundle("ClomniMessenger_Media"))
-            .resizable()
-            .interpolation(.high)
-            .frame(width: CGFloat(LauncherState.mascotSize), height: CGFloat(LauncherState.mascotSize))
+    private var icon: some View {
+        SVGShape(svg: LauncherState.icon, box: LauncherState.iconBox)
+            .fill(LauncherState.whiteIcon(on: theme.colors.onPrimary) ? Color.white : Color(white: 0.067))
+            .frame(width: CGFloat(LauncherState.iconSize), height: CGFloat(LauncherState.iconSize))
             .accessibilityHidden(true)
     }
 }

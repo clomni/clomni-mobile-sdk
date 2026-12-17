@@ -114,9 +114,8 @@ internal class ActivityLauncherSurface : LauncherOverlay.Surface<Activity> {
 
 /**
  * The optional floating button (DESIGN-PASS-3 E1): a 56 dp circle in the brand colour at the bottom corner with the
- * operator's line mascot in it, 30 dp, white lines when on_primary is white and black ones when it is dark (the
- * original drawings, only shrunk; the asset puts their optical centre in the middle). A soft shadow (y 4, blur 12,
- * 18%), 0.97 while pressed (M6: on a spring), and the unread count in an 18 dp red badge at the top end ("99+"). A plain View,
+ * Clomni icon in it, 38 dp (an even size, so that it stands on whole pixels), white when on_primary is white and black
+ * when it is dark. A soft shadow (y 4, blur 12, 18%), 0.97 while pressed (M6: on a spring), and the unread count in an 18 dp red badge at the top end ("99+"). A plain View,
  * so it works on any activity, Compose or not.
  */
 @SuppressLint("ViewConstructor")
@@ -131,12 +130,11 @@ internal class LauncherView(context: Context) : View(context) {
         // Sized with the circle, not with the user's font scale.
         textSize = 11 * resources.displayMetrics.density
     }
-    private val whiteMascot = context.getDrawable(R.drawable.clomni_launcher_mascot_white)
-    private val blackMascot = context.getDrawable(R.drawable.clomni_launcher_mascot_black)
-    private var mascot: Drawable? = whiteMascot
+    private val icon: Drawable? = context.getDrawable(R.drawable.clomni_launcher_icon)?.mutate()
 
-    /** The white drawing is in the circle (for tests). */
-    internal val whiteLines: Boolean get() = mascot === whiteMascot
+    /** The icon in the circle is white, not black (for tests). */
+    internal var whiteIcon = true
+        private set
     private var state: LauncherState? = null
     private val badgeBox = RectF()
     private val ringBox = RectF()
@@ -177,7 +175,8 @@ internal class LauncherView(context: Context) : View(context) {
         badgePaint.color = theme.colors.badge.argb
         ringPaint.color = theme.colors.background.argb
         textPaint.color = 0xFFFFFFFF.toInt()
-        mascot = if (theme.colors.onPrimary.luminance > 0.5) whiteMascot else blackMascot
+        whiteIcon = theme.colors.onPrimary.luminance > 0.5
+        icon?.setTint(if (whiteIcon) WHITE else BLACK)
         textPaint.typeface = Typeface.create(ClomniFonts.typeface ?: Typeface.DEFAULT, Typeface.BOLD)
         contentDescription = state.accessibilityLabel
         setOnClickListener { tap() }
@@ -236,8 +235,8 @@ internal class LauncherView(context: Context) : View(context) {
         val cx = margin + radius
         val cy = margin + radius
         canvas.drawCircle(cx, cy, radius, circlePaint)
-        mascot?.let {
-            val half = (MASCOT / 2 * density).toInt()
+        icon?.let {
+            val half = (ICON / 2 * density).toInt()
             it.setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
             it.draw(canvas)
         }
@@ -264,7 +263,9 @@ internal class LauncherView(context: Context) : View(context) {
     }
 
     private companion object {
-        const val MASCOT = 30f
+        const val ICON = 38f
+        const val WHITE = 0xFFFFFFFF.toInt()
+        const val BLACK = 0xFF111111.toInt()
         const val PRESSED_SCALE = 0.97f
         const val PRESS_MS = 220L
 
