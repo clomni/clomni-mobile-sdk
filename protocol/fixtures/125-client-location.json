@@ -1,0 +1,12 @@
+{
+  "client_id": "5e0a7c31-2f48-4d7b-9c16-8a3b1d2e4f60",
+  "type": "location",
+  "content": {
+    "lat": 40.37215,
+    "lng": 49.8432,
+    "accuracy_m": 12,
+    "captured_at": "2026-12-17T11:03:05Z",
+    "simulated": false,
+    "reply_to": null
+  }
+}

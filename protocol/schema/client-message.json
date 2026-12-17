@@ -7,7 +7,7 @@
   "required": ["client_id", "type", "content"],
   "properties": {
     "client_id": { "type": "string", "minLength": 1, "maxLength": 64, "description": "UUID v4." },
-    "type": { "enum": ["text", "button_reply", "form_submit", "attachment", "rating_submit"] },
+    "type": { "enum": ["text", "button_reply", "form_submit", "attachment", "rating_submit", "location"] },
     "content": { "type": "object" }
   },
   "allOf": [
@@ -15,7 +15,8 @@
     { "if": { "properties": { "type": { "const": "button_reply" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/button_reply" } } } },
     { "if": { "properties": { "type": { "const": "form_submit" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/form_submit" } } } },
     { "if": { "properties": { "type": { "const": "attachment" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/attachment" } } } },
-    { "if": { "properties": { "type": { "const": "rating_submit" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/rating_submit" } } } }
+    { "if": { "properties": { "type": { "const": "rating_submit" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/rating_submit" } } } },
+    { "if": { "properties": { "type": { "const": "location" } } }, "then": { "properties": { "content": { "$ref": "#/$defs/location" } } } }
   ],
   "$defs": {
     "text": {
@@ -68,6 +69,19 @@
         "reply_to": { "type": "string", "pattern": "^msg_.+" },
         "score": { "type": "integer", "minimum": 1, "maximum": 5 },
         "comment": { "type": ["string", "null"], "maxLength": 4000 }
+      }
+    },
+    "location": {
+      "type": "object",
+      "description": "SDK 1.0.8. Where the user is now, sent once, after they looked at the map and pressed send. Only while config composer.location is true; otherwise 400 validation_failed, fields {\"location\": \"disabled\"}.",
+      "required": ["lat", "lng"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "accuracy_m": { "type": ["number", "null"], "minimum": 0, "description": "The radius the phone gives for the position, in metres." },
+        "captured_at": { "type": ["string", "null"], "format": "date-time", "description": "When the phone took the position." },
+        "simulated": { "type": ["boolean", "null"], "description": "true: the phone says the position comes from a mock provider." },
+        "reply_to": { "type": ["string", "null"], "pattern": "^msg_.+", "description": "Optional, as for text." }
       }
     }
   }

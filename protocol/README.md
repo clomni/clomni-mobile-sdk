@@ -139,6 +139,31 @@ the first login instead of leaving users unverified.
 - A GIF moves: an image message's `thumb_url` is the file itself for a GIF, and `GET /images` sends a GIF to its
   original file whatever `w` and `format` ask, since a resized copy keeps only the first frame.
 
+## Location (SDK 1.0.8)
+
+- `config.composer.location` (absent: false) is the panel's «Məkan göndərmə» switch (appearance `composer.location`), for
+  a mobile channel only. While it is true, and the app declares the location permission, the attachment sheet's last row
+  is `location_row`. The SDK reads the position only after a tap on it and sends it only after the user pressed
+  `location_send` under the map.
+- The client message is `type: location` with `lat`, `lng` and what the phone says about them (`accuracy_m`, `captured_at`,
+  `simulated`). While the switch is off the server answers `400 validation_failed`, `fields: {"location": "disabled"}`.
+- The same type comes back, and from an agent who sends a place (then `label` may name it). `fallback_text` is the word and
+  a Google Maps link, which an SDK before 1.0.8 and the web SDK show. A quote of it has `kind: location`.
+- The maps are Clomni's own pictures of OpenStreetMap, so the phone tells nobody else where it is: `GET /mobile/map?lat=&lng=`
+  for the sheet, `content.map_url` (`GET /maps/{token}`) for the message. PNG 720x432, the point exactly in the middle,
+  web Mercator zoom 17 at 2x, so one point or dp is 2 px and `156543.03392 * cos(lat) / 2^17` metres. No pin on it: the
+  SDK draws the pin, the accuracy circle and "© OpenStreetMap", which must stay visible. 404: the plain placeholder with
+  the pin. Sending never waits for a map.
+- A flow takes a location the way it takes a file; the AI agent reads it as one line with the coordinates.
+
+## Season (SDK 1.0.8)
+
+- `config.season` and the web launcher's `season` are there only while Clomni itself has a seasonal look on; absent:
+  ordinary days. `new_year`: the garland and the snow on Home, and the hat on the web launcher. The business has no
+  switch. An unknown value means nothing.
+- It comes with the next config or launcher an app asks for anyway: no `config.changed` is sent for it, and it ends by
+  itself.
+
 ## Flow and the composer
 
 - A conversation (REST) and every `conversation.updated` carry `flow {active, awaiting}`, plus `flow_id` and
@@ -176,6 +201,8 @@ saying what the screen must show.
 | `109`–`113` | tab bar, news on Home and FAQ (SDK 1.0.7): the config, the questions, none; two that must fail |
 | `116`–`117` | the conversation list with `resume_conversation_id` (SDK 1.0.7); one that must fail |
 | `118`-`123` | SDK 1.0.8: the config with voice messages off (and one that must fail), FAQ answers with headings, numbered items and pictures, the same answers as an SDK before 1.0.8 gets them, a news text with every block, an operator's GIF |
+| `124`-`129` | location (SDK 1.0.8): the config with it on, the client message, the user's own, one an agent sent as a reply to it; two that must fail |
+| `137` | season (SDK 1.0.8): a config in New Year |
 
 Each file stands alone: the fixtures are cases, not one recorded conversation, so their `seq` and
 `created_at` are not meant to be read in sequence.

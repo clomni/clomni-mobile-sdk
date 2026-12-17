@@ -166,6 +166,10 @@
         "voice": {
           "type": "boolean",
           "description": "Voice messages: false hides the microphone and the server refuses a voice message from the app. The team can still send one. Absent: true."
+        },
+        "location": {
+          "type": "boolean",
+          "description": "«Məkan göndərmə»: true lets the app's user send where they are. A mobile channel only; the web SDK has none. Absent: false."
         }
       }
     }

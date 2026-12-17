@@ -137,6 +137,10 @@
         "voice": {
           "type": "boolean",
           "description": "SDK 1.0.8. false: no microphone button; the send and attachment buttons keep the places they have while the field holds text. A recording in progress when a config with false arrives is cancelled, not sent. A voice message sent anyway is refused with 400 validation_failed, fields {\"voice\": \"disabled\"}, and the SDK shows strings.voice_disabled. The team can still send voice messages to the user. Absent (a server before 1.0.8): true."
+        },
+        "location": {
+          "type": "boolean",
+          "description": "SDK 1.0.8. true: the attachment sheet has the location row (strings.location_row), if the app declares the location permission. Always false for the web SDK. A location sent while it is false is refused with 400 validation_failed, fields {\"location\": \"disabled\"}, and the SDK shows strings.location_disabled. Absent (a server before 1.0.8): false."
         }
       }
     },
@@ -182,9 +186,14 @@
       "description": "SDK 1.0.7. The questions the panel shares (GET /faq): the faq tab and the faq card. Absent: off.",
       "required": ["enabled"],
       "properties": { "enabled": { "type": "boolean" } }
-    }
+    },
+    "season": { "$ref": "#/$defs/season" }
   },
   "$defs": {
+    "season": {
+      "enum": ["new_year"],
+      "description": "Present only while Clomni has a seasonal look on; new_year: the garland and the snow on Home (SDK 1.0.8) and the hat on the web launcher. A value the client does not know means nothing. Switching it does not send config.changed."
+    },
     "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
     "image_url": {
       "type": ["string", "null"],

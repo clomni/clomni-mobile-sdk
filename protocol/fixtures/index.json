@@ -596,5 +596,42 @@
     "file": "123-image-gif.json",
     "schema": "message.json",
     "note": "Əməkdaşın GIF şəkli, SDK 1.0.8: thumb_url faylın özüdür, balonda və tam ekranda hərəkət edir (498x280)"
+  },
+  {
+    "file": "124-config-location.json",
+    "schema": "config.json",
+    "note": "Config, SDK 1.0.8: composer.location true. Tətbiq məkan icazəsini elan edibsə, əlavə et menyusunun son sətri «Məkanım»dır; etməyibsə sətir yoxdur və jurnalda bir xəbərdarlıq var"
+  },
+  {
+    "file": "125-client-location.json",
+    "schema": "client-message.json",
+    "note": "İstifadəçi olduğu yeri göndərir"
+  },
+  {
+    "file": "126-location-user.json",
+    "schema": "message.json",
+    "note": "İstifadəçinin məkanı: xəritə (map_url), ortasında sancaq, ətrafında 12 metrlik dəqiqlik dairəsi, küncdə «© OpenStreetMap», altında «Məkanım» və vaxt. Toxunanda telefonun xəritə tətbiqi açılır, kopyalayanda «40.37215, 49.8432» götürülür"
+  },
+  {
+    "file": "127-location-operator.json",
+    "schema": "message.json",
+    "note": "Əməkdaşın göndərdiyi yer, istifadəçinin məkanına cavab: altında label «Mərkəz ofis», dəqiqlik dairəsi yoxdur, sitatda «Məkan»"
+  },
+  {
+    "file": "128-invalid-client-location-latitude.json",
+    "schema": "client-message.json",
+    "note": "Səhv: lat -90 ilə 90 arasında olmalıdır",
+    "valid": false
+  },
+  {
+    "file": "129-invalid-location-without-lng.json",
+    "schema": "message.json",
+    "note": "Səhv: lng mütləqdir",
+    "valid": false
+  },
+  {
+    "file": "137-config-new-year.json",
+    "schema": "config.json",
+    "note": "Yeni il: season new_year, Home ekranında başlığın üstündə işıq zənciri, başlığın üzərindən qar yağır. Yalnız Clomni açır, vaxtı bitəndə özü gedir"
   }
 ]
