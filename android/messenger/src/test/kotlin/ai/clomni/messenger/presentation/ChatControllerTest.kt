@@ -165,6 +165,20 @@ private class FakeChat : ChatDataSource {
         return done(entry)
     }
 
+    override fun sendLocation(position: PhonePosition, conversationId: String, replyTo: String?): Future<PendingMessage> {
+        calls += "location ${position.lat} ${position.lng}" + replyTo?.let { " ↩ $it" }.orEmpty()
+        return done(queue(position.message(replyTo), conversationId, null))
+    }
+
+    /** The map requests under way; a test answers them by hand. */
+    val maps = mutableMapOf<String, (ByteArray?) -> Unit>()
+
+    override fun mapPicture(lat: Double, lng: Double, done: (ByteArray?) -> Unit): () -> Unit {
+        calls += "map $lat $lng"
+        maps["$lat $lng"] = done
+        return { calls += "map dropped $lat $lng" }
+    }
+
     override fun retry(clientId: String): Future<Unit> {
         calls += "retry $clientId"
         return done(Unit)
@@ -300,6 +314,37 @@ class ChatControllerTest {
         // A message no longer here: nothing happens.
         chat.delete("msg_gone", "msg_gone") { warnings += it }
         assertTrue(source.calls.none { it == "delete msg_gone" })
+    }
+
+    /** SDK 1.0.8: a location goes like a text, with the quote over the field, and shows at once as the user's. */
+    @Test
+    fun aLocationIsSentWithTheQuote() {
+        source.set(listOf(ChatFixture.message("02-text-operator-markdown.json")))
+        val chat = controller()
+        chat.load()
+        val quoted = chat.screen.items.filterIsInstance<ChatItem.BubbleItem>().single().bubble.messageId!!
+        chat.replyTo(quoted)
+        assertTrue(chat.screen.composer.quote != null)
+        chat.sendLocation(PhonePosition(40.37215, 49.8432, 12f, 1_790_850_700_000L))
+        assertEquals("location 40.37215 49.8432 ↩ $quoted", source.calls.last { it.startsWith("location") })
+        source.push(ClomniChange.Messages("conv_5521"))
+        val mine = chat.screen.items.filterIsInstance<ChatItem.BubbleItem>().last().bubble
+        assertEquals(Bubble.LocationBody(40.37215, 49.8432, 12, "Məkanım", null), mine.body)
+        assertEquals("the quote went with it", null, chat.screen.composer.quote)
+    }
+
+    /** The map of a position the sheet no longer shows is not drawn over the new one. */
+    @Test
+    fun aDroppedMapNeverArrives() {
+        val chat = controller()
+        val got = mutableListOf<ByteArray?>()
+        val drop = chat.mapPicture(PhonePosition(40.0, 49.0, 60f, 0)) { got += it }
+        chat.mapPicture(PhonePosition(40.1, 49.1, 9f, 0)) { got += it }
+        drop()
+        source.maps.getValue("40.0 49.0")(byteArrayOf(1))
+        source.maps.getValue("40.1 49.1")(null)
+        assertEquals(listOf<ByteArray?>(null), got)
+        assertTrue("map dropped 40.0 49.0" in source.calls)
     }
 
     @Test

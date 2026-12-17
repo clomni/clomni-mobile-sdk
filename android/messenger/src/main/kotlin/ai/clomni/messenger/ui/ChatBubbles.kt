@@ -119,6 +119,8 @@ internal class ChatActions(
     /** A video from the camera; null as [pickCamera]. */
     val pickVideo: (() -> Unit)? = null,
     val pickFile: () -> Unit = {},
+    /** «Məkanım»: null while the panel has it off, or in an app that declares no location permission: no row then. */
+    val pickLocation: (() -> Unit)? = null,
     /** The × on a picked file, before it is sent. */
     val removePicked: () -> Unit = {},
     val startNew: () -> Unit = {},
@@ -369,6 +371,9 @@ private fun BubbleBody(bubble: Bubble, theme: ClomniTheme, actions: ChatActions,
         is RatingCard -> RatingCardView(body, theme) { score, comment -> actions.rate(body.messageId, score, comment) }
         is Bubble.ImageBody -> Quoted(quote, shape, fill, ink, !incoming) {
             ImageBubble(body, bubble.accessibilityLabel, theme, fill, ink, actions.openImage, longPress, a11y, meta)
+        }
+        is Bubble.LocationBody -> Quoted(quote, shape, fill, ink, !incoming) {
+            LocationBubble(body, bubble.accessibilityLabel, theme, shape, fill, ink, longPress, a11y) { meta(null) }
         }
         is Bubble.FileBody -> Quoted(quote, shape, fill, ink, !incoming) {
             val uriHandler = LocalUriHandler.current

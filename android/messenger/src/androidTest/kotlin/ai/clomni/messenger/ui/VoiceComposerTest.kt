@@ -5,6 +5,7 @@ import ai.clomni.messenger.presentation.ChatController
 import ai.clomni.messenger.presentation.ChatDataSource
 import ai.clomni.messenger.presentation.ClomniTheme
 import ai.clomni.messenger.presentation.MicInput
+import ai.clomni.messenger.presentation.PhonePosition
 import ai.clomni.messenger.presentation.VoicePlayer
 import ai.clomni.messenger.presentation.VoiceRecorderController
 import ai.clomni.messenger.presentation.VoiceRecording
@@ -163,6 +164,8 @@ class VoiceComposerTest {
             return done(entry)
         }
 
+        override fun sendLocation(position: PhonePosition, conversationId: String, replyTo: String?) = refused()
+        override fun mapPicture(lat: Double, lng: Double, done: (ByteArray?) -> Unit): () -> Unit = {}
         override fun retry(clientId: String) = done(Unit)
         override fun deleteMessage(message: Message) = done(Unit)
         override fun deletePending(clientId: String) = done(Unit)

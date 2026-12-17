@@ -5,10 +5,14 @@ import ai.clomni.messenger.presentation.RichText.Placed
 import ai.clomni.messenger.presentation.VoiceRecording.Permission
 import ai.clomni.messenger.protocol.ClientMessage
 import ai.clomni.messenger.protocol.FaqItem
+import ai.clomni.messenger.protocol.Message
+import ai.clomni.messenger.protocol.MessageContent
 import ai.clomni.messenger.protocol.ProtocolFiles
 import ai.clomni.messenger.protocol.ProtocolJson
 import ai.clomni.messenger.store.PendingMessage
 import ai.clomni.messenger.store.PendingUpload
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -19,7 +23,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.util.TimeZone
 
-/** SDK 1.0.8 (contract A, B): the voice switch, and the rich text of news and answers. The same cases as iOS. */
+/** SDK 1.0.8 (contracts A, B, L): the voice switch, the rich text of news and answers, and the location in a conversation. The same cases as iOS. */
 class Release108Test {
     @get:Rule
     val folder = TemporaryFolder()
@@ -224,6 +228,93 @@ class Release108Test {
         assertEquals("Голосовые сообщения в этом приложении отключены", status(refused, "ru")?.text)
         val other = voice.copy(state = PendingMessage.State.FAILED, errorCode = "validation_failed", fields = mapOf("file" to "too_large"))
         assertEquals("another refusal: sent again on a tap", voice.id, status(other)?.retryId)
+    }
+
+    // L: the location
+
+    private fun presenter(language: String = "az") = ChatPresenter(ClomniStrings(language), TimeZone.getTimeZone("UTC"), now)
+
+    private fun bubbles(messages: List<Message> = emptyList(), pending: List<PendingMessage> = emptyList(), language: String = "az") =
+        presenter(language).screen(
+            ChatSnapshot(
+                config = Fixture.exampleConfig,
+                conversation = ChatFixture.conversation("open"),
+                messages = messages,
+                pending = pending,
+                load = MessengerSnapshot.Load.LOADED,
+            ),
+        ).items.filterIsInstance<ChatItem.BubbleItem>().map { it.bubble }
+
+    @Test
+    fun onlyThePanelOffersTheLocation() {
+        fun composer(location: Boolean) = presenter().screen(
+            ChatSnapshot(config = Fixture.exampleConfig.let { it.copy(composer = it.composer.copy(location = location)) }, load = MessengerSnapshot.Load.LOADED),
+        ).composer
+        assertTrue(composer(true).location)
+        assertFalse(composer(false).location)
+        assertFalse("no config yet", presenter().screen(ChatSnapshot()).composer.location)
+    }
+
+    @Test
+    fun aLocationInTheConversation() {
+        val own = ChatFixture.message("126-location-user.json")
+        val theirs = ChatFixture.message("127-location-operator.json")
+        val (mine, place) = bubbles(listOf(own, theirs))
+        assertEquals(Bubble.LocationBody(40.37215, 49.8432, 12, "Məkanım", (own.content as MessageContent.Location).mapUrl), mine.body)
+        assertEquals(Bubble.LocationBody(40.3777, 49.892, null, "Mərkəz ofis", (theirs.content as MessageContent.Location).mapUrl), place.body)
+        assertEquals("«Kopyala» gives the numbers a map's search takes", "40.37215, 49.8432", mine.copyText)
+        assertTrue("like any message: reply and, the user's own, delete", mine.deletable && mine.replyable && place.replyable && !place.deletable)
+        assertTrue(mine.accessibilityLabel, "Məkanım, Dəqiqlik təxminən 12 metr" in mine.accessibilityLabel)
+        assertTrue(place.accessibilityLabel, "Mərkəz ofis" in place.accessibilityLabel)
+        assertEquals("the place an operator sends can answer the user's", "Məkan", place.quote?.excerpt)
+        assertEquals("Моё местоположение", (bubbles(listOf(own), language = "ru").single().body as Bubble.LocationBody).word)
+        val unnamed = own.copy(sender = theirs.sender)
+        assertEquals("an operator's place without a name", "Location", (bubbles(listOf(unnamed), language = "en").single().body as Bubble.LocationBody).word)
+    }
+
+    @Test
+    fun aLocationOnItsWayAndRefused() {
+        val entry = PendingMessage("conv_5521", ClientMessage.Location(40.37215, 49.8432, 12, "2026-12-17T11:03:05Z", false), null, now)
+        val waiting = bubbles(pending = listOf(entry)).single()
+        assertEquals(Bubble.LocationBody(40.37215, 49.8432, 12, "Məkanım", null), waiting.body)
+        assertTrue(waiting.deletable)
+        val refused = entry.copy(state = PendingMessage.State.FAILED, errorCode = "validation_failed", fields = mapOf("location" to "disabled"))
+        assertEquals(
+            Bubble.Status("Məkan göndərmək bu tətbiqdə bağlıdır", isFailure = true, retryId = null),
+            bubbles(pending = listOf(refused)).single().status,
+        )
+        assertEquals("Sending a location is turned off in this app", bubbles(pending = listOf(refused), language = "en").single().status?.text)
+        val other = entry.copy(state = PendingMessage.State.FAILED, errorCode = "validation_failed", fields = mapOf("location" to "invalid"))
+        assertEquals("another refusal: sent again on a tap", entry.id, bubbles(pending = listOf(other)).single().status?.retryId)
+    }
+
+    /** The list says what it is, not the web address in the fallback text. */
+    @Test
+    fun theListNamesALocation() {
+        fun preview(fixture: String) = HomePresenter(ClomniStrings("az"), TimeZone.getTimeZone("UTC"), now).messages(
+            MessengerSnapshot(
+                config = Fixture.exampleConfig,
+                conversations = listOf(Fixture.conversation("conv_1", fixture)),
+                conversationsLoad = MessengerSnapshot.Load.LOADED,
+            ),
+        ).rows.single().preview
+        assertEquals("Məkanım", preview("126-location-user.json"))
+        assertEquals("Mərkəz ofis", preview("127-location-operator.json"))
+    }
+
+    /** The SDK carries every text of protocol/strings.json that 1.0.8 brought, letter for letter. */
+    @Test
+    fun theTextsAreTheProtocols() {
+        val table = ProtocolFiles.json("strings.json").jsonObject
+        for (language in listOf("az", "en", "ru")) {
+            val texts = table.getValue(language).jsonObject
+            val strings = ClomniStrings(language)
+            for (key in ClomniStrings.Key.entries.filter { it.wire.startsWith("location_") || it.wire == "voice_disabled" }) {
+                assertEquals("$language ${key.wire}", texts.getValue(key.wire).jsonPrimitive.content, strings[key])
+            }
+        }
+        assertEquals(12, ClomniStrings.Key.entries.count { it.wire.startsWith("location_") })
+        assertEquals("Точность примерно 12 м", ClomniStrings("ru").format(ClomniStrings.Key.LOCATION_ACCURACY, 12))
     }
 
     /**

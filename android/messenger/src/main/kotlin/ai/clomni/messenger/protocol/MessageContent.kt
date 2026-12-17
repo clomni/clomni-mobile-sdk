@@ -57,6 +57,19 @@ internal sealed interface MessageContent {
         val caption: String?,
     ) : MessageContent
 
+    /**
+     * A place (SDK 1.0.8): the user's own, or one an operator sent from the panel, with the [label] of what they picked.
+     * [mapUrl] is our server's picture of it, the point in the middle; null when there is none.
+     */
+    data class Location(
+        val lat: Double,
+        val lng: Double,
+        /** Whole metres; null for a place picked on a map. */
+        val accuracyM: Int?,
+        val label: String?,
+        val mapUrl: String?,
+    ) : MessageContent
+
     /** [submitted] holds the sent values once the form is read-only, otherwise null. */
     data class Form(
         val text: String?,

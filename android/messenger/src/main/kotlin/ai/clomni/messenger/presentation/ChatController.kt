@@ -408,6 +408,27 @@ internal class ChatController(
         }
     }
 
+    /** Where the user is (SDK 1.0.8): goes like a text, with the quote over the field. On [main]. */
+    fun sendLocation(position: PhonePosition) {
+        val id = conversationId
+        val quoted = takeQuote()
+        worker.execute { runCatching { source.sendLocation(position, id, quoted).get() } }
+        sound(ChatSound.SENT)
+    }
+
+    /**
+     * The map for the sheet that shows the place before it is sent; [done] on [main], with null when there is none.
+     * What it returns drops it: the sheet closed, or a better position came.
+     */
+    fun mapPicture(position: PhonePosition, done: (ByteArray?) -> Unit): () -> Unit {
+        var dropped = false
+        val drop = source.mapPicture(position.lat, position.lng) { bytes -> main.execute { if (!dropped) done(bytes) } }
+        return {
+            dropped = true
+            drop()
+        }
+    }
+
     /**
      * "Yeni söhbət başlat": this screen moves to a new, empty conversation, which the server gets with its first
      * message ([ChatDataSource.draft]). On [main].

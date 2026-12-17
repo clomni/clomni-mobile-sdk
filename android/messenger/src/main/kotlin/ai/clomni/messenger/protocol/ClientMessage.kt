@@ -68,6 +68,23 @@ internal sealed interface ClientMessage {
         override val type: String get() = "rating_submit"
     }
 
+    /** Where the user is, as the phone gave it (SDK 1.0.8). Refused while the config's `composer.location` is off. */
+    data class Location(
+        val lat: Double,
+        val lng: Double,
+        /** The radius in whole metres the phone gave with it. */
+        val accuracyM: Int? = null,
+        /** ISO 8601: when the phone took the position, which is not when the message goes out. */
+        val capturedAt: String? = null,
+        /** The phone says the position comes from a mock provider. */
+        val simulated: Boolean = false,
+        override val clientId: String = newClientId(),
+        /** As for [Text.replyTo]. */
+        val replyTo: String? = null,
+    ) : ClientMessage {
+        override val type: String get() = "location"
+    }
+
     companion object {
         fun newClientId(): String = UUID.randomUUID().toString()
 

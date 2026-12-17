@@ -10,6 +10,7 @@ import ai.clomni.messenger.api.PushRegistration
 import ai.clomni.messenger.api.SecureStore
 import ai.clomni.messenger.api.SessionIdentity
 import ai.clomni.messenger.api.UserIdentity
+import ai.clomni.messenger.presentation.PhonePosition
 import ai.clomni.messenger.protocol.ClientMessage
 import ai.clomni.messenger.protocol.ConversationStatus
 import ai.clomni.messenger.protocol.Message
@@ -847,6 +848,55 @@ class ClomniEngineTest {
         assertEquals(3_200, content.getValue("duration_ms").jsonPrimitive.int)
         assertEquals(levels, content.getValue("waveform").jsonArray.map { it.jsonPrimitive.int })
         assertTrue(content.getValue("upload_id").jsonPrimitive.content.startsWith("upl_"))
+    }
+
+    /**
+     * SDK 1.0.8: a location goes through the outbox as a text does, so without a network it waits, outlives the process
+     * and is sent once; what it says is what the phone said when it was found.
+     */
+    @Test
+    fun aLocationWaitsForTheNetworkAndOutlivesTheProcess() {
+        val vault = MemorySecureStore()
+        val dir = folder.newFolder()
+        val (first, conversation) = ready(Phone(vault, dir, retryMs = 60_000))
+        fake.offline = true
+        val position = PhonePosition(40.37215, 49.8432, 12.4f, 1_797_505_385_000L)
+        val waiting = first.engine.sendLocation(position, conversation, null).await()
+        assertEquals(position.message(null).copy(clientId = waiting.id), waiting.message)
+        eventually("the first attempt gets no answer") { sends(conversation) == 1 }
+        first.engine.shutdown()
+
+        fake.offline = false
+        val second = Phone(vault, dir)
+        second.engine.loginUnidentifiedUser().await()
+        eventually("the next run sends it") { second.engine.pending(conversation).isEmpty() && fake.userMessages(conversation).size == 1 }
+        second.engine.awaitIdle()
+        val body = fake.sentBodies.last()
+        assertEquals("location", body.getValue("type").jsonPrimitive.content)
+        assertEquals(
+            """{"lat":40.37215,"lng":49.8432,"accuracy_m":12,"captured_at":"2026-12-17T11:03:05.000Z","simulated":false}""",
+            body.getValue("content").toString(),
+        )
+        assertEquals(
+            MessageContent.Location(40.37215, 49.8432, 12, null, "https://app.clomni.ai/v1/maps/abc"),
+            second.engine.messages(conversation).last().content,
+        )
+    }
+
+    @Test
+    fun theMapComesFromOurServerOrNotAtAll() {
+        val (phone, _) = ready()
+        fun ask(): ByteArray? {
+            val got = java.util.concurrent.ArrayBlockingQueue<java.util.Optional<ByteArray>>(1)
+            phone.engine.mapPicture(40.37215, 49.8432) { got.add(java.util.Optional.ofNullable(it)) }
+            return got.poll(5, TimeUnit.SECONDS)!!.orElse(null)
+        }
+        assertEquals(listOf<Byte>(-119, 80, 78, 71), ask()?.toList())
+        assertTrue(fake.log.toString(), synchronized(fake.log) { fake.log.any { it.startsWith("GET /v1/mobile/map") } })
+        fake.map = null
+        assertNull("the map service is down: the pin without a map", ask())
+        phone.engine.shutdown()
+        assertNull("after a logout", ask())
     }
 
     /** Uploaded but not yet sent when the app closed: the next run sends the message without uploading again. */

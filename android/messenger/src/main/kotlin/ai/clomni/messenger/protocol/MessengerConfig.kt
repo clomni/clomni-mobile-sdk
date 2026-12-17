@@ -191,8 +191,15 @@ internal data class MessengerConfig(
     /**
      * [voice]: the microphone (`composer.voice`, SDK 1.0.8); false when the panel turned voice messages off. Absent, as
      * from a server before 1.0.8, it is on.
+     * [location]: the attachment sheet's row that sends where the user is (`composer.location`, SDK 1.0.8). Absent, it is
+     * off.
      */
-    data class Composer(val attachments: Boolean, val emoji: Boolean, val voice: Boolean = true)
+    data class Composer(
+        val attachments: Boolean,
+        val emoji: Boolean,
+        val voice: Boolean = true,
+        val location: Boolean = false,
+    )
 
     /** [voiceSeconds]: the longest voice message; the recorder stops there. */
     data class Limits(val imageMb: Int, val fileMb: Int, val textChars: Int, val voiceSeconds: Int = DEFAULT_VOICE_SECONDS)

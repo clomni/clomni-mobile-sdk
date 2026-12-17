@@ -72,6 +72,15 @@ internal interface ChatDataSource {
         waveform: List<Int>? = null,
     ): Future<PendingMessage>
 
+    /** Where the user is (SDK 1.0.8), through the outbox like a text. */
+    fun sendLocation(position: PhonePosition, conversationId: String, replyTo: String? = null): Future<PendingMessage>
+
+    /**
+     * Our server's map around a point, a PNG ([MapPicture]): [done], on any thread, gets null when there is none or no
+     * answer. What it returns drops the request while it has not started.
+     */
+    fun mapPicture(lat: Double, lng: Double, done: (ByteArray?) -> Unit): () -> Unit
+
     fun retry(clientId: String): Future<Unit>
 
     /** The user's own message, deleted for everyone; fails with `409 conversation_closed` when it is closed. */

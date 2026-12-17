@@ -1,7 +1,10 @@
 package ai.clomni.messenger.protocol
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,13 +63,21 @@ class ProtocolFixturesTest(path: String) {
             schema == "client-message.json" -> {
                 // Built the way the SDK builds it, the message encodes to the fixture, and the fixture reads back to it.
                 val built = ClientMessageFixtures.all[entry.path]
-                    ?: throw AssertionError("${entry.path}: no ClientMessage in ClientMessageFixtures")
-                assertEquals(entry.path, Json.parseToJsonElement(json), Json.parseToJsonElement(protocol.json.encode(built)))
+                if (built == null && !entry.valid) return protocol.json.parseClientMessage(json)
+                if (built == null) throw AssertionError("${entry.path}: no ClientMessage in ClientMessageFixtures")
+                assertEquals(entry.path, Json.parseToJsonElement(json).unquoted(), Json.parseToJsonElement(protocol.json.encode(built)))
                 assertEquals(entry.path, built, protocol.json.parseClientMessage(json))
                 built
             }
             else -> throw AssertionError("${entry.path}: unknown schema ${entry.schema}")
         }
+    }
+
+    /** A message that answers nothing: the SDK leaves `reply_to` out, which says the same as null. */
+    private fun JsonElement.unquoted(): JsonElement {
+        val content = jsonObject.getValue("content").jsonObject
+        if (content["reply_to"] != JsonNull) return this
+        return JsonObject(jsonObject + ("content" to JsonObject(content - "reply_to")))
     }
 
     companion object {
@@ -169,6 +180,11 @@ class ProtocolFixturesTest(path: String) {
             "fixtures/121-faq-rich-text-before-1.0.8.json" to java.util.ArrayList::class,
             "fixtures/122-news-rich-text.json" to java.util.ArrayList::class,
             "fixtures/123-image-gif.json" to MessageContent.Image::class,
+            "fixtures/124-config-location.json" to MessengerConfig::class,
+            "fixtures/125-client-location.json" to ClientMessage.Location::class,
+            "fixtures/126-location-user.json" to MessageContent.Location::class,
+            "fixtures/127-location-operator.json" to MessageContent.Location::class,
+            "fixtures/137-config-new-year.json" to MessengerConfig::class,
             // "valid": false: none of these may crash; this is what the SDK makes of each (the same as iOS).
             "fixtures/85-invalid-appearance-text-too-long.json" to JsonObject::class,
             "fixtures/65-invalid-appearance-default-language-off.json" to JsonObject::class,
@@ -200,6 +216,10 @@ class ProtocolFixturesTest(path: String) {
             "fixtures/117-invalid-conversation-list-resume-id.json" to ConversationPage::class,
             // 1.0.8: composer.voice that is not a boolean is taken as absent, on.
             "fixtures/119-invalid-config-voice-not-boolean.json" to MessengerConfig::class,
+            // No such place on Earth: an outbox entry that cannot be sent is dropped.
+            "fixtures/128-invalid-client-location-latitude.json" to null,
+            // Half a place: the fallback text.
+            "fixtures/129-invalid-location-without-lng.json" to MessageContent.Unknown::class,
             "examples/brief/s5-language-select.json" to MessageContent.QuickReplies::class,
             "examples/brief/s5-button-reply.json" to ClientMessage.ButtonReply::class,
             "examples/brief/s5.1-envelope.json" to MessageContent.Text::class,

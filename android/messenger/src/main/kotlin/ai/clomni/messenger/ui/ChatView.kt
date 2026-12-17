@@ -182,6 +182,8 @@ internal fun ClomniChat(
             PickedPreview(if (image) uri.toString() else null, Attachments.name(resolver, uri))
         }
     }
+    // SDK 1.0.8: where the user is, when the panel has it on and the app declares the permission.
+    val location = rememberLocationSender(screen.composer.location)
     var older by remember { mutableStateOf(true) }
     var loadingOlder by remember { mutableStateOf(false) }
     val actions = ChatActions(
@@ -212,6 +214,7 @@ internal fun ClomniChat(
             null
         },
         pickFile = { document?.launch(arrayOf("*/*")) },
+        pickLocation = location?.pick,
         removePicked = { picked = null },
         startNew = {
             writeAnyway = false
@@ -244,7 +247,7 @@ internal fun ClomniChat(
     // SDK 1.0.8: the panel's composer.voice off takes the microphone away, and a recording under way with it.
     val recorder = rememberVoiceRecorder(screen.composer.voiceSeconds, screen.composer.voice) { clip -> controller.sendVoice(clip, refused) }
     OpeningPages(ONE_PAGE, Unit, screen.phase != HomeScreen.Phase.LOADING, enter, theme.colors.background.color, theme, screen.loadingLabel) {
-    CompositionLocalProvider(LocalVoicePlayback provides playback, LocalVoiceRecorder provides recorder) {
+    CompositionLocalProvider(LocalVoicePlayback provides playback, LocalVoiceRecorder provides recorder, LocalSentPlace provides location?.sent) {
         ChatScreenView(
             screen,
             theme,
@@ -261,6 +264,7 @@ internal fun ClomniChat(
         )
     }
     }
+    if (location != null) LocationSheet(location, screen.composer.texts, theme, controller::mapPicture, controller::sendLocation)
     fullScreen?.let { url -> FullScreenImage(url, screen.header.closeLabel) { fullScreen = null } }
 }
 
@@ -767,7 +771,7 @@ internal fun FullScreenImage(url: String, closeLabel: String, close: () -> Unit)
  * as the screen is shown. Null where there is no activity (previews, screenshot tests).
  */
 @Composable
-private fun <I, O> rememberResultLauncher(contract: ActivityResultContract<I, O>, result: (O) -> Unit): ActivityResultLauncher<I>? {
+internal fun <I, O> rememberResultLauncher(contract: ActivityResultContract<I, O>, result: (O) -> Unit): ActivityResultLauncher<I>? {
     val owner = LocalContext.current.registryOwner() ?: return null
     val key = rememberSaveable { UUID.randomUUID().toString() }
     val current by rememberUpdatedState(result)

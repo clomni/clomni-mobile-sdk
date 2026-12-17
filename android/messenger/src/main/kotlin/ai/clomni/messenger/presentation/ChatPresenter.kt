@@ -143,6 +143,7 @@ internal class ChatPresenter(
             voiceSeconds = config?.limits?.voiceSeconds ?: MessengerConfig.DEFAULT_VOICE_SECONDS,
             texts = strings,
             voice = config?.composer?.voice ?: true,
+            location = config?.composer?.location ?: false,
         )
     }
 
@@ -214,7 +215,8 @@ internal class ChatPresenter(
         for (pending in snapshot.pending) {
             val body = body(pending, snapshot) ?: continue
             separate(pending.id, pending.createdAt)
-            val text = pending.preview ?: pending.upload?.fileName ?: strings[Key.BACK]
+            val text = (pending.message as? ClientMessage.Location)?.let { place(Key.LOCATION_ROW, it.accuracyM) }
+                ?: pending.preview ?: pending.upload?.fileName ?: strings[Key.BACK]
             entries += Entry.Draw(
                 Draft(
                     pending.id, Bubble.Side.OUTGOING, "user", pending.createdAt, body, null, null, status(pending),
@@ -223,9 +225,17 @@ internal class ChatPresenter(
                         snapshot.messages.firstOrNull { it.id == id }?.let { quote(it, snapshot) }
                             ?: Bubble.Quote(id, "", strings[Key.QUOTE_DELETED])
                     },
-                    copyText = (pending.message as? ClientMessage.Text)?.text ?: (pending.message as? ClientMessage.Attachment)?.caption,
+                    copyText = when (val message = pending.message) {
+                        is ClientMessage.Text -> message.text
+                        is ClientMessage.Attachment -> message.caption
+                        is ClientMessage.Location -> coordinates(message.lat, message.lng)
+                        else -> null
+                    },
                     // A choice on its way is not: its buttons are already gone, the flow waits for it.
-                    deletable = canDelete && (pending.message is ClientMessage.Text || pending.message is ClientMessage.Attachment),
+                    deletable = canDelete && when (pending.message) {
+                        is ClientMessage.Text, is ClientMessage.Attachment, is ClientMessage.Location -> true
+                        else -> false
+                    },
                 ),
             )
         }
@@ -412,6 +422,7 @@ internal class ChatPresenter(
             is MessageContent.Image -> content.caption ?: strings[Key.IMAGE]
             is MessageContent.File -> content.name
             is MessageContent.Audio -> strings[Key.VOICE_MESSAGE]
+            is MessageContent.Location -> strings[Key.LOCATION_MESSAGE]
             else -> readable(message)
         }
         return Bubble.Quote(message.id, author(message.sender, snapshot), oneLine(excerpt).take(EXCERPT_CHARS))
@@ -425,6 +436,7 @@ internal class ChatPresenter(
     private fun quoted(message: ClientMessage): String? = when (message) {
         is ClientMessage.Text -> message.replyTo
         is ClientMessage.Attachment -> message.replyTo
+        is ClientMessage.Location -> message.replyTo
         else -> null
     }
 
@@ -432,8 +444,22 @@ internal class ChatPresenter(
         is MessageContent.Text -> LimitedMarkdown.plainText(content.text)
         is MessageContent.Image -> content.caption
         is MessageContent.QuickReplies -> content.text?.let(LimitedMarkdown::plainText)
+        is MessageContent.Location -> coordinates(content.lat, content.lng)
         else -> null
     }
+
+    /** "40.37215, 49.8432", as every map's search field takes it. */
+    private fun coordinates(lat: Double, lng: Double): String = "${decimal(lat)}, ${decimal(lng)}"
+
+    /** Up to six decimals (about 10 cm), without the zeros at the end and never as 1.0E-5. */
+    private fun decimal(value: Double): String =
+        String.format(Locale.ROOT, "%.6f", value).trimEnd('0').trimEnd('.').let { if (it == "-0") "0" else it }
+
+    /** "Məkanım, Dəqiqlik təxminən 12 metr", as TalkBack reads it. */
+    private fun place(word: String, accuracyM: Int?): String =
+        word + accuracyM?.let { ", ${strings.format(Key.LOCATION_ACCURACY, it)}" }.orEmpty()
+
+    private fun place(word: Key, accuracyM: Int?): String = place(strings[word], accuracyM)
 
     private fun readable(message: Message): String = when (val content = message.content) {
         is MessageContent.Text -> LimitedMarkdown.plainText(content.text)
@@ -444,6 +470,7 @@ internal class ChatPresenter(
         is MessageContent.Form -> content.text?.let(LimitedMarkdown::plainText) ?: message.fallbackText
         is MessageContent.Rating -> content.text
         is MessageContent.Audio -> strings[Key.VOICE_MESSAGE] + (content.durationMs?.let { ", ${VoiceTime.length(it)}" } ?: "")
+        is MessageContent.Location -> place(strings.place(content, message.sender), content.accuracyM)
         MessageContent.Deleted -> strings[Key.MESSAGE_DELETED]
         else -> message.fallbackText
     }
@@ -473,6 +500,8 @@ internal class ChatPresenter(
         is MessageContent.Form -> card(message, content, snapshot)
         is MessageContent.Rating -> rating(message, content, snapshot)
         is MessageContent.Audio -> Bubble.VoiceBody(VoiceNote.of(message.id, content, message.sender.type == SenderType.USER), strings)
+        is MessageContent.Location ->
+            Bubble.LocationBody(content.lat, content.lng, content.accuracyM, strings.place(content, message.sender), content.mapUrl)
         is MessageContent.System -> null
         MessageContent.Deleted -> Bubble.DeletedBody(strings[Key.MESSAGE_DELETED])
         // Phase 2 types and anything unknown read as a plain bot bubble with the fallback text.
@@ -521,13 +550,20 @@ internal class ChatPresenter(
                     )
                 }
             }
+            is ClientMessage.Location -> Bubble.LocationBody(message.lat, message.lng, message.accuracyM, strings[Key.LOCATION_ROW], null)
             is ClientMessage.FormSubmit, is ClientMessage.RatingSubmit -> null
         }
 
     private fun status(pending: PendingMessage): Bubble.Status? {
         if (pending.state != PendingMessage.State.FAILED) return null
         // SDK 1.0.8: the panel turned voice messages off. Sending it again would be refused again: the reason, no retry.
-        if (pending.fields[VOICE_FIELD] == VOICE_DISABLED) return Bubble.Status(strings[Key.VOICE_DISABLED], isFailure = true, retryId = null)
+        // The location the same way.
+        val off = when (DISABLED) {
+            pending.fields[VOICE_FIELD] -> Key.VOICE_DISABLED
+            pending.fields[LOCATION_FIELD] -> Key.LOCATION_DISABLED
+            else -> null
+        }
+        if (off != null) return Bubble.Status(strings[off], isFailure = true, retryId = null)
         return Bubble.Status("${strings[Key.FAILED]} · ${strings[Key.RETRY]}", isFailure = true, retryId = pending.id)
     }
 
@@ -667,9 +703,13 @@ internal class ChatPresenter(
     companion object {
         private val RATING_WORDS = listOf(Key.RATING_1, Key.RATING_2, Key.RATING_3, Key.RATING_4, Key.RATING_5)
 
-        /** A voice message refused while the panel has voice messages off: 400 validation_failed, fields {voice: disabled}. */
+        /**
+         * A voice message refused while the panel has voice messages off: 400 validation_failed, fields {voice: disabled};
+         * a location while it has the location off: {location: disabled}.
+         */
         const val VOICE_FIELD = "voice"
-        const val VOICE_DISABLED = "disabled"
+        const val LOCATION_FIELD = "location"
+        const val DISABLED = "disabled"
 
         /** Messages of one sender less than this far apart share a run: one avatar, one meta line. */
         const val GROUP_WINDOW_MS = 60_000L

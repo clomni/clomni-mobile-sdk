@@ -5,7 +5,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** SDK 1.0.8 (contracts A, C): the config's composer.voice, and a GIF's thumbnail (fixtures 118, 119, 123). */
+/**
+ * SDK 1.0.8 (contracts A, C, L): the config's composer.voice, composer.location, a GIF's thumbnail, and the
+ * location message (fixtures 118, 119, 123 to 129).
+ */
 class Protocol108Test {
     private val protocol = RecordingProtocol()
 
@@ -35,6 +38,67 @@ class Protocol108Test {
         val config = protocol.json.parseConfig(ProtocolFiles.read("fixtures/119-invalid-config-voice-not-boolean.json"))!!
         assertTrue(config.composer.voice)
         assertTrue(config.composer.attachments)
+    }
+
+    /** The other way round from the voice: the location is off until the panel turns it on. */
+    @Test
+    fun composerLocation() {
+        assertTrue(config("""{"location":true}""").composer.location)
+        assertFalse(config("""{"location":false}""").composer.location)
+        assertFalse("absent, as from a server before 1.0.8: off", config("{}").composer.location)
+        assertFalse("not a boolean: off", config("""{"location":"yes"}""").composer.location)
+    }
+
+    @Test
+    fun fixture124TurnsTheLocationOn() {
+        val config = protocol.json.parseConfig(ProtocolFiles.read("fixtures/124-config-location.json"))!!
+        assertEquals(MessengerConfig.Composer(attachments = true, emoji = true, voice = true, location = true), config.composer)
+        assertEquals(emptyList<String>(), protocol.warnings)
+    }
+
+    @Test
+    fun aLocationIsReadFromEitherSide() {
+        fun content(name: String) = protocol.json.parseMessage(ProtocolFiles.read("fixtures/$name"))!!.content
+        val maps = "https://app.clomni.ai/v1/maps/"
+        assertEquals(
+            MessageContent.Location(40.37215, 49.8432, 12, null, maps + "eyJfcmFpbHMiOnsiZGF0YSI6ODEsInB1ciI6Im1hcCJ9fQ--0f3c9d"),
+            content("126-location-user.json"),
+        )
+        assertEquals(
+            MessageContent.Location(40.3777, 49.892, null, "Mərkəz ofis", maps + "eyJfcmFpbHMiOnsiZGF0YSI6ODIsInB1ciI6Im1hcCJ9fQ--7ab41e"),
+            content("127-location-operator.json"),
+        )
+        assertEquals("location", protocol.json.parseMessage(ProtocolFiles.read("fixtures/127-location-operator.json"))!!.replyTo?.kind)
+        assertEquals(emptyList<String>(), protocol.warnings)
+    }
+
+    @Test
+    fun aPlaceThatIsNotOneKeepsItsFallbackText() {
+        val fixture = ProtocolFiles.read("fixtures/126-location-user.json")
+        fun content(from: String, to: String) = protocol.json.parseMessage(fixture.replace(from, to))!!.content
+        val broken = listOf(
+            "\"lat\": 40.37215" to "\"lat\": 90.5",
+            "\"lng\": 49.8432" to "\"lng\": -180.01",
+            "\"lat\": 40.37215" to "\"lat\": \"40\"",
+            "\"lng\": 49.8432," to "",
+        )
+        for ((from, to) in broken) {
+            assertTrue("$from -> $to", content(from, to) is MessageContent.Unknown)
+        }
+        assertEquals("the edges of the Earth are on it", -90.0, (content("\"lat\": 40.37215", "\"lat\": -90") as MessageContent.Location).lat, 0.0)
+        assertEquals("an accuracy that makes no sense is none", null, (content("\"accuracy_m\": 12", "\"accuracy_m\": -3") as MessageContent.Location).accuracyM)
+        assertEquals("an empty name is none", null, (content("\"label\": null", "\"label\": \" \"") as MessageContent.Location).label)
+    }
+
+    /** What goes out is what fixture 125 says, and nothing that is not known. */
+    @Test
+    fun aLocationGoesOutWithWhatThePhoneKnows() {
+        val bare = ClientMessage.Location(40.5, 49.25, accuracyM = null, capturedAt = null, simulated = true, clientId = "c1")
+        val json = kotlinx.serialization.json.Json.parseToJsonElement(protocol.json.encode(bare)).toString()
+        assertEquals(
+            """{"client_id":"c1","type":"location","content":{"lat":40.5,"lng":49.25,"simulated":true}}""",
+            json,
+        )
     }
 
     /** A GIF's thumbnail is the file itself (a resized variant keeps one frame), so the bubble moves too. */

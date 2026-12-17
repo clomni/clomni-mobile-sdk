@@ -59,6 +59,26 @@ class ApiClientTest {
 
     private val messagePage = """{"messages":[],"has_more":false}"""
 
+    /** The map's bytes as they come, and a number never written as 1.0E-5. */
+    @Test
+    fun theMapPictureIsBytes() {
+        loggedIn()
+        val png = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10, 0, -1)
+        server.enqueue(MockResponse().setHeader("Content-Type", "image/png").setBody(okio.Buffer().write(png)))
+        assertEquals(png.toList(), api.mapPicture(0.00001, -49.8432).toList())
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/v1/mobile/map?lat=0.00001&lng=-49.8432", request.path)
+        assertEquals("Bearer st_1", request.getHeader("Authorization"))
+        server.enqueue(error(404, "map_unavailable"))
+        try {
+            api.mapPicture(40.0, 49.0)
+            fail("no map")
+        } catch (e: ClomniError.Server) {
+            assertEquals("map_unavailable", e.code)
+        }
+    }
+
     @Test
     fun sessionIsOpenedWithTheAppKeys() {
         server.enqueue(json(session(1), 201))

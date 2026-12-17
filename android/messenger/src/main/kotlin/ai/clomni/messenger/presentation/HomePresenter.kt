@@ -424,7 +424,12 @@ internal class HomePresenter(
             message.sender.type == SenderType.BOT -> botAvatar(config, message.sender)
             else -> message.sender.avatarUrl
         }
-        val preview = if (message.content is MessageContent.Deleted) strings[Key.MESSAGE_DELETED] else plainText(message)
+        val preview = when (val content = message.content) {
+            is MessageContent.Deleted -> strings[Key.MESSAGE_DELETED]
+            // Not its fallback text, a web address for SDKs that cannot draw a map.
+            is MessageContent.Location -> strings.place(content, message.sender)
+            else -> plainText(message)
+        }
         val ago = time.ago(message.createdAt, now)
         val unread = conversation.unreadCount > 0
         return ConversationRow(

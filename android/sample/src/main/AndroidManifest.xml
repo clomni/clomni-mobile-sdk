@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Voice messages (CM-130): the messenger asks for it the first time the microphone is held. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- «Məkanım» (SDK 1.0.8): the messenger asks the first time it is tapped. Android 12+ needs both. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:name=".SampleApp"

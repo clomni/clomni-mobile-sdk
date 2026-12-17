@@ -47,6 +47,14 @@ internal object ClientMessageFixtures {
             durationMs = 14_260,
             waveform = VOICE_WAVEFORM,
         ),
+        "fixtures/125-client-location.json" to ClientMessage.Location(
+            lat = 40.37215,
+            lng = 49.8432,
+            accuracyM = 12,
+            capturedAt = "2026-12-17T11:03:05Z",
+            simulated = false,
+            clientId = "5e0a7c31-2f48-4d7b-9c16-8a3b1d2e4f60",
+        ),
         "fixtures/51-client-button-end.json" to ClientMessage.ButtonReply(
             replyTo = "msg_f12",
             buttonId = "o_no",

@@ -15,6 +15,7 @@ import ai.clomni.messenger.presentation.ChatDataSource
 import ai.clomni.messenger.presentation.ClomniStrings
 import ai.clomni.messenger.presentation.MessengerDataSource
 import ai.clomni.messenger.presentation.MessengerSession
+import ai.clomni.messenger.presentation.PhonePosition
 import ai.clomni.messenger.protocol.ClientMessage
 import ai.clomni.messenger.protocol.Conversation
 import ai.clomni.messenger.protocol.ConversationWithMessages
@@ -46,6 +47,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
@@ -365,6 +367,33 @@ internal class ClomniEngine(
             throw ClomniError.Rejected("text over the limit")
         }
         enqueue(ClientMessage.Text(trimmed, replyTo = replyTo), conversationId, trimmed)
+    }
+
+    /** Where the user is (SDK 1.0.8), as the phone gave it and the sheet showed it. */
+    override fun sendLocation(position: PhonePosition, conversationId: String, replyTo: String?): Future<PendingMessage> = submit {
+        enqueue(position.message(replyTo), conversationId, null)
+    }
+
+    /** Off the worker, which the messages need. Any failure is no picture: the sheet then shows the pin without a map. */
+    override fun mapPicture(lat: Double, lng: Double, done: (ByteArray?) -> Unit): () -> Unit {
+        val request = try {
+            uploads.submit {
+                done(
+                    try {
+                        authed { api.mapPicture(lat, lng) }
+                    } catch (e: ClomniError) {
+                        ClomniLog.debug { "map: ${e.message}" }
+                        null
+                    },
+                )
+            }
+        } catch (_: RejectedExecutionException) {
+            // Shut down meanwhile (logout).
+            done(null)
+            return {}
+        }
+        // Never interrupted: a call cut off in the middle would read as the network being gone.
+        return { request.cancel(false) }
     }
 
     /** A flow button. The message's buttons go dead at once, so a second tap sends nothing. */

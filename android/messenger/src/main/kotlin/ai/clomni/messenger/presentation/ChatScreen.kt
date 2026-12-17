@@ -154,6 +154,17 @@ internal data class Bubble(
     /** A voice message (CM-130): drawn by VoiceMessageBubble, in [strings]' words. */
     data class VoiceBody(val note: VoiceNote, val strings: ClomniStrings) : Body
 
+    /** A place on the map (SDK 1.0.8): where the user is, or one an operator sent. A tap opens the phone's maps. */
+    data class LocationBody(
+        val lat: Double,
+        val lng: Double,
+        val accuracyM: Int?,
+        /** Under the map: «Məkanım», the place's name, or «Məkan». */
+        val word: String,
+        /** Our server's picture; null while the message is on its way, and when there is none. */
+        val mapUrl: String?,
+    ) : Body
+
     data class FileBody(
         val name: String,
         /** "182 KB" */
@@ -287,6 +298,8 @@ internal data class ChatComposer(
      * under way when it went off is thrown away.
      */
     val voice: Boolean = true,
+    /** The attachment sheet's «Məkanım» (config composer.location, SDK 1.0.8), in an app that declares the permission. */
+    val location: Boolean = false,
 ) {
     sealed interface Mode {
         data object Open : Mode

@@ -155,6 +155,13 @@ private fun MessageContent.toJson(): JsonElement = when (this) {
         put("comment", comment.wire)
         put("submitted", submitted?.let(::JsonObject) ?: JsonNull)
     }
+    is MessageContent.Location -> buildJsonObject {
+        put("lat", lat)
+        put("lng", lng)
+        put("accuracy_m", accuracyM)
+        put("label", label)
+        put("map_url", mapUrl)
+    }
     MessageContent.Deleted -> buildJsonObject { put("type", "deleted") }
     is MessageContent.Unknown -> raw
 }

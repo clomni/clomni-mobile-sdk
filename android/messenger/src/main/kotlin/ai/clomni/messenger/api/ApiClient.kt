@@ -31,6 +31,7 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.IOException
+import java.math.BigDecimal
 import java.util.concurrent.TimeUnit
 
 /** The app's keys and where the API lives. */
@@ -252,6 +253,13 @@ internal class ApiClient(
         return read(call("POST", "uploads", body), protocol::parseUpload)
     }
 
+    /** The map around a point as a PNG, made by our server (SDK 1.0.8): no map company hears from the phone. */
+    fun mapPicture(lat: Double, lng: Double): ByteArray =
+        call("GET", "mobile/map", query = mapOf("lat" to plain(lat), "lng" to plain(lng))).bytes
+
+    /** Never 1.0E-5. */
+    private fun plain(number: Double): String = BigDecimal.valueOf(number).stripTrailingZeros().toPlainString()
+
     fun getUser(): MobileUser = read(call("GET", "users/me"), protocol::parseUser)
 
     /** Only the fields in [fields] change; `custom_attributes` are merged into the existing ones. */
@@ -292,7 +300,9 @@ internal class ApiClient(
 
     private enum class Auth { APP, SESSION }
 
-    private class Response(val status: Int, val body: String, val etag: String?, val retryAfter: String?)
+    private class Response(val status: Int, val bytes: ByteArray, val etag: String?, val retryAfter: String?) {
+        val body: String by lazy { bytes.toString(Charsets.UTF_8) }
+    }
 
     /** A JSON body that is already a string. */
     private class RawJson(val json: String)
@@ -327,7 +337,7 @@ internal class ApiClient(
             }.build()
             val response = try {
                 http.value.newCall(request).execute().use {
-                    Response(it.code, it.body?.string().orEmpty(), it.header("ETag"), it.header("Retry-After"))
+                    Response(it.code, it.body?.bytes() ?: ByteArray(0), it.header("ETag"), it.header("Retry-After"))
                 }
             } catch (e: IOException) {
                 ClomniLog.debug { "$method ${url.encodedPath}: no answer (${e.message ?: e.javaClass.simpleName})" }

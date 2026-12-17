@@ -76,6 +76,9 @@ internal class FakeMobileServer : Dispatcher() {
     /** The body of every message sent, in order. */
     val sentBodies: MutableList<JsonObject> = Collections.synchronizedList(mutableListOf())
 
+    /** The map picture the server makes (SDK 1.0.8); null while it cannot. */
+    @Volatile var map: ByteArray? = byteArrayOf(-119, 80, 78, 71)
+
     /** The next N sends are stored, but their answer never reaches the device. */
     @Volatile var dropAnswers = 0
 
@@ -264,6 +267,9 @@ internal class FakeMobileServer : Dispatcher() {
                 MockResponse().setResponseCode(204)
             }
             path == "mobile/config" -> config(request)
+            path == "mobile/map" -> map?.let {
+                MockResponse().setResponseCode(200).setHeader("Content-Type", "image/png").setBody(okio.Buffer().write(it))
+            } ?: error(404, "map_unavailable")
             path == "conversations" && method == "GET" -> json(
                 buildJsonObject {
                     put("conversations", JsonArray(conversations.values.filter { it.userId == session.userId }.map(::conversation)))
@@ -466,7 +472,22 @@ internal class FakeMobileServer : Dispatcher() {
                 "button_reply" -> answer(conv, content) ?: return@run null
                 else -> content["text"]?.jsonPrimitive?.content ?: ""
             }
-            newMessage(conv, "user", "text", buildJsonObject { put("text", text) }, text, clientId = clientId).also {
+            val stored = when (body.getValue("type").jsonPrimitive.content) {
+                "location" -> newMessage(
+                    conv,
+                    "user",
+                    "location",
+                    buildJsonObject {
+                        for (key in listOf("lat", "lng", "accuracy_m")) put(key, content[key] ?: JsonNull)
+                        put("label", JsonNull)
+                        put("map_url", "https://app.clomni.ai/v1/maps/abc")
+                    },
+                    "Məkan: https://www.google.com/maps?q=${content["lat"]},${content["lng"]}",
+                    clientId = clientId,
+                )
+                else -> newMessage(conv, "user", "text", buildJsonObject { put("text", text) }, text, clientId = clientId)
+            }
+            stored.also {
                 sent[key] = it
                 broadcast(conv.userId, "message.created", it)
             }

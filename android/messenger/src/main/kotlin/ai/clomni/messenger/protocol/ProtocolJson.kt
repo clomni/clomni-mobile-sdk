@@ -14,6 +14,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Entry point of the protocol layer (`protocol/schema`): parses what the server sends, encodes what the client sends.
@@ -195,6 +196,14 @@ internal class ProtocolJson(private val logger: (String) -> Unit = {}) {
                     put("score", message.score)
                     put("comment", message.comment)
                 }
+                is ClientMessage.Location -> {
+                    put("lat", message.lat)
+                    put("lng", message.lng)
+                    message.accuracyM?.let { put("accuracy_m", it) }
+                    message.capturedAt?.let { put("captured_at", it) }
+                    put("simulated", message.simulated)
+                    message.replyTo?.let { put("reply_to", it) }
+                }
             }
         }
     }.toString()
@@ -296,6 +305,7 @@ internal class ProtocolJson(private val logger: (String) -> Unit = {}) {
             "image" -> ::image
             "file" -> ::file
             "audio" -> { o -> audio(o, prefix) }
+            "location" -> ::location
             "form" -> ::form
             "system" -> ::system
             "card" -> { o -> MessageContent.Card(o.nonEmptyArray("cards").map { cardItem(it.asObject("card")) }) }
@@ -363,6 +373,14 @@ internal class ProtocolJson(private val logger: (String) -> Unit = {}) {
             levels(element).also { if (it == null) logger("${prefix}audio.waveform: expected 1–128 levels of 0–100; drawn as plain bars") }
         },
         caption = o.string("caption"),
+    )
+
+    private fun location(o: JsonObject) = MessageContent.Location(
+        lat = o.requireNumber("lat", 90.0),
+        lng = o.requireNumber("lng", 180.0),
+        accuracyM = o.metres("accuracy_m"),
+        label = o.string("label")?.takeIf { it.isNotBlank() },
+        mapUrl = o.string("map_url"),
     )
 
     /** 1–128 whole numbers of 0–100, or null: a waveform that breaks the rule is dropped, not the message. */
@@ -641,6 +659,7 @@ internal class ProtocolJson(private val logger: (String) -> Unit = {}) {
                 attachments = composer.boolean("attachments") ?: true,
                 emoji = composer.boolean("emoji") ?: true,
                 voice = composer.boolean("voice") ?: true,
+                location = composer.boolean("location") ?: false,
             ),
             languages = languages(o["languages"]),
             strings = o.section("strings").let { strings ->
@@ -750,6 +769,15 @@ internal class ProtocolJson(private val logger: (String) -> Unit = {}) {
                 comment = c.string("comment"),
                 clientId = clientId,
             )
+            "location" -> ClientMessage.Location(
+                lat = c.requireNumber("lat", 90.0),
+                lng = c.requireNumber("lng", 180.0),
+                accuracyM = c.metres("accuracy_m"),
+                capturedAt = c.string("captured_at"),
+                simulated = c.boolean("simulated") ?: false,
+                clientId = clientId,
+                replyTo = c.string("reply_to"),
+            )
             else -> throw ProtocolException("type: unknown client message type \"$type\"")
         }
     }
@@ -788,6 +816,16 @@ private fun JsonObject.long(key: String): Long? {
 }
 
 private fun JsonObject.int(key: String): Int? = long(key)?.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
+
+private fun JsonObject.number(key: String): Double? =
+    (this[key] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it.isFinite() }
+
+/** A number between -[limit] and [limit]. */
+private fun JsonObject.requireNumber(key: String, limit: Double): Double =
+    number(key)?.takeIf { abs(it) <= limit } ?: throw ProtocolException("$key: expected a number within $limit")
+
+/** A distance in whole metres, or null when it is missing or makes no sense. */
+private fun JsonObject.metres(key: String): Int? = number(key)?.takeIf { it >= 0 }?.roundToInt()
 
 private fun JsonObject.boolean(key: String): Boolean? =
     (this[key] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull

@@ -1,6 +1,9 @@
 package ai.clomni.messenger.presentation
 
+import ai.clomni.messenger.protocol.MessageContent
 import ai.clomni.messenger.protocol.MessengerConfig
+import ai.clomni.messenger.protocol.Sender
+import ai.clomni.messenger.protocol.SenderType
 import ai.clomni.messenger.protocol.speaks
 import java.util.Locale
 
@@ -146,6 +149,21 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
 
         /** SDK 1.0.8: a voice message the server refused because the panel turned voice messages off. */
         VOICE_DISABLED("voice_disabled"),
+
+        // SDK 1.0.8: sending where the user is. The sheet's row and the word under the user's own map, the sheet that
+        // shows the place before it goes, what it says when there is none, the server's refusal, an operator's place.
+        LOCATION_ROW("location_row"),
+        LOCATION_TITLE("location_title"),
+        LOCATION_FINDING("location_finding"),
+        LOCATION_ACCURACY("location_accuracy"),
+        LOCATION_ROUGH("location_rough"),
+        LOCATION_AGAIN("location_again"),
+        LOCATION_SEND("location_send"),
+        LOCATION_DENIED("location_denied"),
+        LOCATION_OFF("location_off"),
+        LOCATION_FAILED("location_failed"),
+        LOCATION_DISABLED("location_disabled"),
+        LOCATION_MESSAGE("location_message"),
     }
 
     /** az, en or ru; anything else reads as az. */
@@ -169,6 +187,10 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
 
     /** A text with one word in it ("Növbəti iş saatı: %@"; protocol/strings.json's placeholder). */
     fun format(key: Key, text: String): String = get(key).replace("%@", text)
+
+    /** What a location is called: the user's own «Məkanım», an operator's place by its name, or «Məkan» (SDK 1.0.8). */
+    fun place(location: MessageContent.Location, sender: Sender): String =
+        if (sender.type == SenderType.USER) get(Key.LOCATION_ROW) else location.label ?: get(Key.LOCATION_MESSAGE)
 
     /**
      * TalkBack for a flow button: "Azərbaycan dili, 1-ci, cəmi 3". The button role is read by the system itself, in
@@ -280,6 +302,18 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.FAQ_EMPTY to "Hələ sual yoxdur",
                 Key.FAQ_NO_RESULTS to "Heç nə tapılmadı",
                 Key.VOICE_DISABLED to "Səsli mesaj göndərmək bu tətbiqdə bağlıdır",
+                Key.LOCATION_ROW to "Məkanım",
+                Key.LOCATION_TITLE to "Məkanınız",
+                Key.LOCATION_FINDING to "Məkan müəyyən edilir…",
+                Key.LOCATION_ACCURACY to "Dəqiqlik təxminən %d metr",
+                Key.LOCATION_ROUGH to "Məkan təxminidir. Açıq yerdə yenidən yoxlayın.",
+                Key.LOCATION_AGAIN to "Yenidən yoxla",
+                Key.LOCATION_SEND to "Məkanı göndər",
+                Key.LOCATION_DENIED to "Məkana icazə verilməyib. Telefonun ayarlarından icazə verin.",
+                Key.LOCATION_OFF to "Telefonda məkan söndürülüb. Ayarlardan açın.",
+                Key.LOCATION_FAILED to "Məkan müəyyən olunmadı. Yenidən yoxlayın.",
+                Key.LOCATION_DISABLED to "Məkan göndərmək bu tətbiqdə bağlıdır",
+                Key.LOCATION_MESSAGE to "Məkan",
             ),
             "en" to mapOf(
                 Key.TODAY to "Today", Key.YESTERDAY to "Yesterday", Key.TOMORROW to "tomorrow", Key.SEND to "Send",
@@ -342,6 +376,18 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.FAQ_EMPTY to "No questions yet",
                 Key.FAQ_NO_RESULTS to "Nothing found",
                 Key.VOICE_DISABLED to "Voice messages are turned off in this app",
+                Key.LOCATION_ROW to "My location",
+                Key.LOCATION_TITLE to "Your location",
+                Key.LOCATION_FINDING to "Finding your location…",
+                Key.LOCATION_ACCURACY to "Accurate to about %d metres",
+                Key.LOCATION_ROUGH to "The location is approximate. Try again outdoors.",
+                Key.LOCATION_AGAIN to "Try again",
+                Key.LOCATION_SEND to "Send location",
+                Key.LOCATION_DENIED to "Location access is off for this app. Allow it in Settings.",
+                Key.LOCATION_OFF to "Location is turned off on the phone. Turn it on in Settings.",
+                Key.LOCATION_FAILED to "Your location was not found. Try again.",
+                Key.LOCATION_DISABLED to "Sending a location is turned off in this app",
+                Key.LOCATION_MESSAGE to "Location",
             ),
             "ru" to mapOf(
                 Key.TODAY to "Сегодня", Key.YESTERDAY to "Вчера", Key.TOMORROW to "завтра", Key.SEND to "Отправить",
@@ -402,6 +448,18 @@ internal class ClomniStrings(language: String?, private val overrides: Map<Strin
                 Key.FAQ_EMPTY to "Пока нет вопросов",
                 Key.FAQ_NO_RESULTS to "Ничего не найдено",
                 Key.VOICE_DISABLED to "Голосовые сообщения в этом приложении отключены",
+                Key.LOCATION_ROW to "Моё местоположение",
+                Key.LOCATION_TITLE to "Ваше местоположение",
+                Key.LOCATION_FINDING to "Определяем местоположение…",
+                Key.LOCATION_ACCURACY to "Точность примерно %d м",
+                Key.LOCATION_ROUGH to "Местоположение приблизительное. Попробуйте ещё раз на улице.",
+                Key.LOCATION_AGAIN to "Проверить ещё раз",
+                Key.LOCATION_SEND to "Отправить местоположение",
+                Key.LOCATION_DENIED to "Нет доступа к местоположению. Разрешите его в настройках.",
+                Key.LOCATION_OFF to "Геолокация на телефоне выключена. Включите её в настройках.",
+                Key.LOCATION_FAILED to "Не удалось определить местоположение. Попробуйте ещё раз.",
+                Key.LOCATION_DISABLED to "Отправка местоположения в этом приложении отключена",
+                Key.LOCATION_MESSAGE to "Местоположение",
             ),
         )
     }
