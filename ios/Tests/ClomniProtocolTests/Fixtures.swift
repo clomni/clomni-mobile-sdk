@@ -119,6 +119,7 @@ extension MessageContent {
         case .card: return "card"
         case .rating: return "rating"
         case .location: return "location"
+        case .locationRequest: return "location_request"
         case .deleted: return "deleted"
         case .unknown: return "unknown"
         }

@@ -31,7 +31,7 @@ final class ChatModel: ObservableObject {
         self.recorder = recorder ?? VoiceRecorder.live(
             maxSeconds: controller.config?.limits.voiceSeconds ?? MessengerConfig.Limits.defaultVoiceSeconds
         ) { clip in Task { @MainActor in _ = await controller.sendVoice(clip) } }
-        screen = controller.screen
+        screen = Self.shown(controller.screen)
         config = controller.config
         controller.onChange = { [weak self] in self?.sync() }
         controller.playSound = { MessageSounds.play($0) }
@@ -40,13 +40,19 @@ final class ChatModel: ObservableObject {
 
     private func sync() {
         let voiceWasOn = screen.composer.voice
-        screen = controller.screen
+        screen = Self.shown(controller.screen)
         config = controller.config
         // SDK 1.0.8: the panel turned voice messages off. A recording under way, or waiting to be sent, is thrown away;
         // the finger coming up later sends nothing.
         if voiceWasOn && !screen.composer.voice { recorder?.controller.close() }
         // The same for a location being looked for.
         if !screen.composer.location { place.close() }
+    }
+
+    /// "Məkanımı göndər" only where "Məkanım" is offered: in an app that may ask where the user is.
+    private static func shown(_ screen: ChatScreen) -> ChatScreen {
+        guard screen.asksForLocation, !AttachmentSource.locationAvailable(screen.composer) else { return screen }
+        return screen.withoutLocationAsk()
     }
 }
 
@@ -125,6 +131,7 @@ struct ChatView: View {
                 if focused { focusedField = key } else if focusedField == key { focusedField = nil }
             },
             delete: { deleting = $0 },
+            answerLocation: { model.place.begin(answering: true) },
             highlighted: lit, replyLabel: model.screen.replyLabel, copyLabel: model.screen.copyLabel,
             deleteLabel: model.screen.deleting.action)
     }
@@ -332,7 +339,7 @@ struct ChatView: View {
             case .form, .rating: follows = true
             default: break
             }
-        case .replies: follows = true
+        case .replies, .locationAsk: follows = true
         default: break
         }
         if follows {
@@ -400,8 +407,9 @@ struct ChatView: View {
 
     /// The user's location, confirmed on the map. What could not go is said once the sheet has slid away.
     private func sendPlace(_ fix: PositionFix) {
+        let answering = model.place.answersQuestion
         Task { @MainActor in
-            guard let problem = await model.controller.sendLocation(fix) else { return }
+            guard let problem = await model.controller.sendLocation(fix, answering: answering) else { return }
             try? await Task.sleep(nanoseconds: 600_000_000)
             refusal = problem
         }

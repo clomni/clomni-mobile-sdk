@@ -38,6 +38,8 @@ struct ChatActions {
     var focus: (_ key: String, _ focused: Bool) -> Void = { _, _ in }
     /// "Sil" in the long-press menu (SDK 1.0.7): the bubble's `deleteId`, to confirm before it goes.
     var delete: (_ deleteId: String) -> Void = { _ in }
+    /// "Məkanımı göndər" under a message that asks for the location: the sheet the attachment sheet's "Məkanım" opens.
+    var answerLocation: () -> Void = {}
     /// The bubble a quote has just led to, lit for a second.
     var highlighted: String?
     var replyLabel = ""
@@ -131,6 +133,8 @@ struct ChatItemView: View {
             SystemLineView(line: line, theme: theme)
         case .replies(let block):
             QuickRepliesView(block: block, theme: theme) { buttonId in actions.tap(buttonId, block.messageId) }
+        case .locationAsk(_, let title):
+            LocationAskView(title: title, theme: theme, open: actions.answerLocation)
         case .typing(let line):
             TypingRow(line: line, theme: theme)
         }

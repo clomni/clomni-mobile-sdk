@@ -27,6 +27,10 @@ Clomni's server, so nobody else is told where the user is. In the conversation a
 sends, is a map with a pin; a tap opens it in Apple Maps, and copying it gives the coordinates. The privacy manifest now
 lists the precise location: linked to the user, for the app's functionality, not for tracking.
 
+A flow or the AI agent can ask for the location (`location_request`). Under the message is «Məkanımı göndər», drawn as a
+quick reply with a pin: a tap opens the same sheet and sends nothing by itself. It is under the newest such message only,
+until the user has sent anything after it; not in a closed conversation, and not where «Məkanım» is missing.
+
 At New Year, while it is on in Clomni, Home has a garland under the status bar and snow behind the greeting, drawn in
 code. It moves only while Home is on the screen, and with Reduce Motion it stands still. Without it nothing changes.
 

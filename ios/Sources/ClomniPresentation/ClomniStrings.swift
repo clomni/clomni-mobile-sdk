@@ -113,6 +113,7 @@ package struct ClomniStrings: Sendable, Equatable {
         case locationFailed = "location_failed"
         case locationDisabled = "location_disabled"
         case locationMessage = "location_message"
+        case locationAsk = "location_ask"
     }
 
     /// az, en or ru; anything else reads as az.
@@ -253,6 +254,7 @@ package struct ClomniStrings: Sendable, Equatable {
             .locationFailed: "Məkan müəyyən olunmadı. Yenidən yoxlayın.",
             .locationDisabled: "Məkan göndərmək bu tətbiqdə bağlıdır",
             .locationMessage: "Məkan",
+            .locationAsk: "Məkanımı göndər",
         ],
         "en": [
             .today: "Today", .yesterday: "Yesterday", .tomorrow: "tomorrow", .send: "Send", .sendCardTitle: "Send us a message",
@@ -322,6 +324,7 @@ package struct ClomniStrings: Sendable, Equatable {
             .locationFailed: "Your location was not found. Try again.",
             .locationDisabled: "Sending a location is turned off in this app",
             .locationMessage: "Location",
+            .locationAsk: "Send my location",
         ],
         "ru": [
             .today: "Сегодня", .yesterday: "Вчера", .tomorrow: "завтра", .send: "Отправить", .sendCardTitle: "Напишите нам",
@@ -391,6 +394,7 @@ package struct ClomniStrings: Sendable, Equatable {
             .locationFailed: "Не удалось определить местоположение. Попробуйте ещё раз.",
             .locationDisabled: "Отправка местоположения в этом приложении отключена",
             .locationMessage: "Местоположение",
+            .locationAsk: "Отправить моё местоположение",
         ],
     ]
 }

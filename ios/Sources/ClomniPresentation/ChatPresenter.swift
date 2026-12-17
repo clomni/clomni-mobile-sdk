@@ -150,6 +150,7 @@ package struct ChatPresenter: Sendable {
         case draft(Draft)
         case system(SystemLine)
         case replies(QuickReplyBlock)
+        case locationAsk(String)
         case typing(TypingLine)
     }
 
@@ -164,6 +165,7 @@ package struct ChatPresenter: Sendable {
         }
 
         let choicesFor = Self.liveChoices(snapshot)
+        let locationFor = Self.liveLocationAsk(snapshot)
         // The user's own messages can be deleted until the conversation is closed (SDK 1.0.7).
         let deletable = snapshot.conversation?.status != .closed
 
@@ -193,6 +195,7 @@ package struct ChatPresenter: Sendable {
             if case .quickReplies(let replies) = message.content, message.id == choicesFor {
                 entries.append(.replies(block(message.id, replies)))
             }
+            if message.id == locationFor { entries.append(.locationAsk(message.id)) }
         }
         for pending in snapshot.pending {
             guard let body = body(pending, snapshot) else { continue }
@@ -240,6 +243,21 @@ package struct ChatPresenter: Sendable {
               !snapshot.messages.contains(where: { $0.sender.type == .user && $0.seq > last.seq }),
               case .quickReplies = last.content, snapshot.answerable.contains(last.id) else { return nil }
         return last.id
+    }
+
+    /// The message whose "Məkanımı göndər" shows (SDK 1.0.8): the newest that asks for the location, until the user has
+    /// sent anything after it; none in a conversation that is closed or that a flow has left without a field for good
+    /// (`ChatComposer.Mode.locked`), or while the panel has the location off. What failed before the question does not
+    /// answer it.
+    static func liveLocationAsk(_ snapshot: ChatSnapshot) -> String? {
+        let flow = snapshot.conversation?.flow
+        let over = snapshot.conversation?.status == .closed || (flow?.inputDisabled == true && flow?.active == false)
+        let newest = snapshot.messages.last { if case .locationRequest = $0.content { return true }; return false }
+        guard !over, snapshot.config?.composer.location == true, let asks = newest,
+              !snapshot.messages.contains(where: { $0.sender.type == .user && $0.seq > asks.seq }),
+              !snapshot.pending.contains(where: { $0.state == .sending || $0.createdAt > asks.createdAt })
+        else { return nil }
+        return asks.id
     }
 
     /// How long before "Leyla söhbətə qoşuldu" her first messages may have been written for the line to go before them.
@@ -311,6 +329,8 @@ package struct ChatPresenter: Sendable {
                 case .time(let id, let text): items.append(.time(id: id, text: text))
                 case .system(let line): items.append(.system(line))
                 case .replies(let block): items.append(.replies(block))
+                case .locationAsk(let messageId):
+                    items.append(.locationAsk(messageId: messageId, title: strings[.locationAsk]))
                 case .typing(let line): items.append(.typing(line))
                 case .draft: break
                 }
@@ -382,7 +402,7 @@ package struct ChatPresenter: Sendable {
 
     private func readable(_ message: Message) -> String {
         switch message.content {
-        case .text(let text): return LimitedMarkdown.plainText(text)
+        case .text(let text), .locationRequest(let text): return LimitedMarkdown.plainText(text)
         case .image(let image): return strings[.image] + (image.caption.map { ": \($0)" } ?? "")
         case .file(let file): return "\(strings[.file]): \(file.name), \(Media.fileSize(file.size, language: strings.language))"
         case .quickReplies(let replies): return replies.text.map(LimitedMarkdown.plainText) ?? message.fallbackText
@@ -404,7 +424,7 @@ package struct ChatPresenter: Sendable {
     /// What a message shows in its bubble; nil for quick replies without text (only the buttons show).
     private func body(_ message: Message, _ snapshot: ChatSnapshot) -> Bubble.Body? {
         switch message.content {
-        case .text(let text):
+        case .text(let text), .locationRequest(let text):
             return .text(rich(text))
         case .quickReplies(let replies):
             return replies.text.map { .text(rich($0)) }
@@ -637,7 +657,7 @@ package struct ChatPresenter: Sendable {
     /// What "Kopyala" copies.
     private func copyText(_ content: MessageContent) -> String? {
         switch content {
-        case .text(let text): return LimitedMarkdown.plainText(text)
+        case .text(let text), .locationRequest(let text): return LimitedMarkdown.plainText(text)
         case .image(let image): return image.caption
         case .quickReplies(let replies): return replies.text.map(LimitedMarkdown.plainText)
         case .location(let location): return Coordinates.pair(lat: location.lat, lng: location.lng)

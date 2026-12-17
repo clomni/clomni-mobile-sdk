@@ -6,7 +6,7 @@ import XCTest
 /// server's validator (protocol/scripts/validate.mjs) checks them against the schemas.
 final class FixtureIndexTests: ProtocolTestCase {
     private static let contentTypes: Set = ["text", "quick_replies", "image", "file", "audio", "form", "system", "card", "rating",
-                                            "location", "deleted"]
+                                            "location", "location_request", "deleted"]
     private static let events: Set = ["ready", "message.created", "message.updated", "typing", "read",
                                       "conversation.updated", "unread.changed", "config.changed"]
 
@@ -206,6 +206,15 @@ final class InvalidFixtureTests: ProtocolTestCase {
         }
         XCTAssertEqual(message.fallbackText, "Məkan")
         XCTAssertTrue(log.contains("msg_l129: location.lng: "), "\(log.lines)")
+    }
+
+    func testAQuestionForTheLocationWithoutWordsFallsBack() throws {
+        let message = try Fixtures.message("146-invalid-location-request-without-text.json")
+        guard case .unknown(type: "location_request", raw: _) = message.content else {
+            return XCTFail("expected unknown content, got \(message.content)")
+        }
+        XCTAssertEqual(message.fallbackText, "Kuryer üçün olduğunuz yeri göndərin.")
+        XCTAssertTrue(log.contains("msg_l146: location_request.text: "), "\(log.lines)")
     }
 
     func testCardButtonWithPayloadAndUrlKeepsBoth() throws {

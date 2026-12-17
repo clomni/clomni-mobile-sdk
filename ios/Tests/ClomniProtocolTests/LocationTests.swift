@@ -121,6 +121,14 @@ final class LocationTests: ProtocolTestCase {
         XCTAssertEqual(place.replyTo?.excerpt, "Məkan")
     }
 
+    /// The bot or the AI asks for it (contract 108B R, fixture 145), and it is the same message out of the store.
+    func testTheQuestion() throws {
+        let asks = try Fixtures.message("145-location-request.json")
+        XCTAssertEqual(asks.content, .locationRequest("Kuryer üçün olduğunuz yeri göndərin."))
+        XCTAssertEqual(log.lines, [])
+        XCTAssertEqual(try JSONDecoder().decode(Message.self, from: JSONEncoder().encode(asks)), asks)
+    }
+
     // MARK: - Config
 
     private func config(_ change: (inout [String: JSONValue]) -> Void) throws -> MessengerConfig {

@@ -49,6 +49,9 @@ package final class LocationPicker {
     package private(set) var map: Data?
     /// The place `map` was made for: while the search goes on a better position may have left it behind.
     package private(set) var mapCenter: PositionFix?
+    /// Opened by "Məkanımı göndər" under a message that asks for the location, not by the attachment sheet; until the
+    /// next `begin`.
+    package private(set) var answersQuestion = false
     /// Called after `state` or `map` changed.
     package var onChange: (() -> Void)?
 
@@ -87,9 +90,10 @@ package final class LocationPicker {
         self.sleep = sleep
     }
 
-    /// The tap on "Məkanım".
-    package func begin() {
+    /// The tap on "Məkanım", or (`answering`) on "Məkanımı göndər" under a message.
+    package func begin(answering: Bool = false) {
         guard state == .closed else { return }
+        answersQuestion = answering
         let source = makeSource()
         self.source = source
         source.onAccessChanged = { [weak self] in self?.check() }

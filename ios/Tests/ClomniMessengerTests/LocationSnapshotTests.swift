@@ -148,5 +148,27 @@ final class LocationSnapshotTests: XCTestCase {
             ChatTranscript(items: screen.items, theme: theme, actions: ChatActions())
         }
     }
+
+    /// The bot asks for it (contract 108B R): "Məkanımı göndər" as a quick reply with the pin; in an app that cannot ask
+    /// where the user is, the words alone.
+    func testTheQuestion() throws {
+        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("protocol/fixtures/145-location-request.json")
+        let asks = try XCTUnwrap(ProtocolJSON.parseMessage(try Data(contentsOf: fixture)))
+        let config = try XCTUnwrap(ProtocolJSON.parseConfig(Data(#"{"composer":{"location":true}}"#.utf8)))
+        var snapshot = ChatSnapshot(config: config, messages: [asks])
+        snapshot.load = .loaded
+        func screen(_ language: String) -> ChatScreen {
+            ChatPresenter(strings: ClomniStrings(language: language), timeZone: TimeZone(identifier: "UTC")!,
+                          now: Date(timeIntervalSince1970: 1_797_505_385)).screen(snapshot)
+        }
+        XCTAssertTrue(screen("az").asksForLocation)
+        for (name, screen) in [("", screen("az")), ("-ru", screen("ru")), ("-undeclared", screen("az").withoutLocationAsk())] {
+            try render("location-ask\(name)") { theme in
+                ChatTranscript(items: screen.items, theme: theme, actions: ChatActions())
+            }
+        }
+    }
 }
 #endif

@@ -15,6 +15,9 @@ package enum MessageContent: Sendable, Equatable {
     case rating(Rating)
     /// A place: where the user was, sent from the app, or one an agent picked in the panel (SDK 1.0.8).
     case location(Location)
+    /// The bot or the AI asks where the user is (SDK 1.0.8): a text like any other, with a button under it that opens the
+    /// sheet which sends the location.
+    case locationRequest(String)
     /// A message its user deleted in the app, or an operator in the panel (SDK 1.0.7): only who sent it and when are
     /// left. Nothing can be done with it.
     case deleted
@@ -248,6 +251,7 @@ extension MessageContent {
             case "card": self = .card(try f.nonEmptyArray("cards") { try CardItem($0) })
             case "rating": self = .rating(try Rating(f))
             case "location": self = .location(try Location(f))
+            case "location_request": self = .locationRequest(try f.string("text"))
             // Whatever else such a content carries (it should carry nothing) is not shown.
             case "deleted": self = .deleted
             default:

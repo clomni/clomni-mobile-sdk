@@ -31,8 +31,10 @@ final class LocationModel: ObservableObject {
         picker.onChange = { [weak self] in self?.sync() }
     }
 
-    /// "Məkanım" was tapped.
-    func begin() { picker.begin() }
+    /// "Məkanım" was tapped, or (`answering`) "Məkanımı göndər" under a message that asks for the location.
+    func begin(answering: Bool = false) { picker.begin(answering: answering) }
+
+    var answersQuestion: Bool { picker.answersQuestion }
 
     func again() { picker.again() }
 

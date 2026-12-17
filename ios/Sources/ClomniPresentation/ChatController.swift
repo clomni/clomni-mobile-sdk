@@ -357,13 +357,14 @@ package final class ChatController {
     }
 
     /// Where the user is, once they confirmed it on the map (SDK 1.0.8): through the outbox like a text, so it waits with
-    /// its clock while offline. Returns the text to show when it could not go.
-    package func sendLocation(_ fix: PositionFix) async -> String? {
+    /// its clock while offline. `answering`: from the button under a message that asks for it; it quotes nothing, and the
+    /// quote over the field stays there. Returns the text to show when it could not go.
+    package func sendLocation(_ fix: PositionFix, answering: Bool = false) async -> String? {
         guard let position = ClientMessage.Position(lat: fix.lat, lng: fix.lng, accuracyM: fix.accuracyM,
                                                     capturedAt: fix.takenAt, simulated: fix.simulated) else {
             return strings[.error]
         }
-        let quoted = takeQuote()
+        let quoted = answering ? nil : takeQuote()
         do {
             _ = try await source.sendLocation(position, in: conversationId, replyTo: quoted)
             sound(.sent)

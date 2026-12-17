@@ -486,7 +486,11 @@ package struct HomePresenter: Sendable {
 
     /// One line of a message: its text without the markdown marks, or the fallback text of other types.
     static func plainText(_ message: Message) -> String {
-        guard case .text(var text) = message.content else { return oneLine(message.fallbackText) }
+        var text: String
+        switch message.content {
+        case .text(let words), .locationRequest(let words): text = words
+        default: return oneLine(message.fallbackText)
+        }
         // [label](url) → label, then the bold and italic marks.
         text = text.replacingOccurrences(of: #"\[([^\]]*)\]\([^)]*\)"#, with: "$1", options: .regularExpression)
         text = text.replacingOccurrences(of: "**", with: "")

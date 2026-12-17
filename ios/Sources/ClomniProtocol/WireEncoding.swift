@@ -101,6 +101,8 @@ extension MessageContent {
             return ["lat": .number(location.lat), "lng": .number(location.lng),
                     "accuracy_m": location.accuracyM.map(JSONValue.number) ?? .null, "label": .orNull(location.label),
                     "map_url": .orNull(location.mapUrl?.absoluteString)]
+        case .locationRequest(let text):
+            return ["text": .string(text)]
         case .deleted:
             return ["type": "deleted"]
         case .unknown(_, let raw):

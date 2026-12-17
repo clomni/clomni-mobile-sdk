@@ -236,6 +236,7 @@ final class LocationTests: XCTestCase {
             (.locationDisabled, "Məkan göndərmək bu tətbiqdə bağlıdır", "Sending a location is turned off in this app",
              "Отправка местоположения в этом приложении отключена"),
             (.locationMessage, "Məkan", "Location", "Местоположение"),
+            (.locationAsk, "Məkanımı göndər", "Send my location", "Отправить моё местоположение"),
         ]
         for (key, az, en, ru) in table {
             XCTAssertEqual(ClomniStrings(language: "az")[key], az)
@@ -264,6 +265,26 @@ final class LocationTests: XCTestCase {
         XCTAssertEqual(queued, .location(ClientMessage.Position(lat: 40.37215, lng: 49.8432, accuracyM: 12, capturedAt: now,
                                                                 simulated: true)!))
         XCTAssertEqual(sounds, [.sent])
+    }
+
+    /// From the button under a question it answers no message, and the quote over the field waits for the next.
+    @MainActor
+    func testAnAnswerToTheQuestionQuotesNothing() async {
+        let source = FakeChat()
+        let fromLeyla = Fixture.message("02-text-operator-markdown.json")
+        await source.set([fromLeyla])
+        let chat = ChatController(source: source, conversationId: "conv_5521", language: "az", timeZone: utc, now: { [now] in now })
+        await chat.load()
+        chat.reply(to: fromLeyla.id)
+        let fix = PositionFix(lat: 40.37215, lng: 49.8432, accuracyM: 12, takenAt: now)!
+        let refused = await chat.sendLocation(fix, answering: true)
+        XCTAssertNil(refused)
+        XCTAssertEqual(chat.screen.composer.quote?.messageId, fromLeyla.id)
+        _ = await chat.sendLocation(fix)
+        XCTAssertNil(chat.screen.composer.quote)
+        let calls = await source.calls
+        XCTAssertEqual(calls.filter { $0.hasPrefix("location") },
+                       ["location 40.37215 49.8432 12.0", "location 40.37215 49.8432 12.0 ↩ \(fromLeyla.id)"])
     }
 }
 
@@ -435,6 +456,21 @@ final class LocationPickerTests: XCTestCase {
         XCTAssertNil(picker.map)
         XCTAssertNil(phone.onFix)
         XCTAssertEqual(states.map(\.name), ["asking", "finding", "found", "found", "found", "closed"], "the map is a change too")
+    }
+
+    /// What opened the sheet is known until it opens again: the position is sent after it has closed.
+    func testWhatOpenedIt() async {
+        let picker = picker()
+        picker.begin(answering: true)
+        await picker.checking?.value
+        picker.begin()
+        XCTAssertTrue(picker.answersQuestion, "already open: nothing changes")
+        phone.onFix?(fix(10))
+        XCTAssertNotNil(picker.confirm())
+        XCTAssertTrue(picker.answersQuestion)
+        picker.begin()
+        XCTAssertFalse(picker.answersQuestion)
+        picker.close()
     }
 
     /// The system's question, once, though the phone says "undecided" again while it is on the screen.
