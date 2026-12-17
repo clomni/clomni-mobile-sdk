@@ -4,6 +4,7 @@ import ai.clomni.messenger.R
 import ai.clomni.messenger.presentation.ClomniTheme
 import ai.clomni.messenger.presentation.HomeScreen
 import ai.clomni.messenger.presentation.ImageSizing
+import ai.clomni.messenger.presentation.NewYear
 import ai.clomni.messenger.presentation.RgbColor
 import ai.clomni.messenger.protocol.MessengerConfig
 import androidx.compose.animation.Crossfade
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -76,7 +78,7 @@ import coil.compose.AsyncImage
  * 1.0.7). The brand's colour starts at the top, from the top start corner to a slightly lighter tone, and fades into the
  * page by about 45% of the screen; the logo top start, ✕ top end, the two-line greeting, then the cards on the fade:
  * "Mesajlar" (the list), the latest conversation, "Bizə mesaj göndərin", the news with "Hamısı", the channels, the
- * questions, in the panel's order.
+ * questions, in the panel's order. While the config's season is the New Year, a garland and snow ([NewYearSky]).
  */
 @Composable
 internal fun HomeView(screen: HomeScreen, theme: ClomniTheme, actions: MessengerActions) {
@@ -86,14 +88,27 @@ internal fun HomeView(screen: HomeScreen, theme: ClomniTheme, actions: Messenger
         // drawing: the greeting is placed before the first frame is drawn, so Home built again (back from a
         // conversation) never shows a frame with only 16 dp of colour under a white greeting.
         val greetingBottom = remember { mutableFloatStateOf(0f) }
+        val scroll = rememberScrollState()
+        val newYear = screen.header.newYear
+        val shift = if (newYear) NewYear.SHIFT.dp else 0.dp
         Column(
             Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .homeBackdrop(screen.header, theme, greetingBottom)
                 .windowInsetsPadding(WindowInsets.statusBars),
         ) {
-            HomeTop(screen.header, theme, actions.close)
-            Greeting(screen.header, theme, Modifier.onGloballyPositioned { greetingBottom.floatValue = it.boundsInParent().bottom })
+            Box(Modifier.onGloballyPositioned { greetingBottom.floatValue = it.boundsInParent().bottom }) {
+                if (newYear) {
+                    // Down to where the colour starts to fade, 16 dp under the greeting.
+                    val margin = with(LocalDensity.current) { 16.dp.toPx() }
+                    val inView = remember(margin) { derivedStateOf { scroll.value < greetingBottom.floatValue + margin } }
+                    NewYearSky(theme, { inView.value }, Modifier.matchParentSize())
+                }
+                Column(Modifier.padding(top = shift)) {
+                    HomeTop(screen.header, theme, actions.close)
+                    Greeting(screen.header, theme)
+                }
+            }
             HomeCards(
                 screen,
                 theme,
@@ -107,7 +122,7 @@ internal fun HomeView(screen: HomeScreen, theme: ClomniTheme, actions: Messenger
             screen.connected,
             theme,
             Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars)
-                .padding(top = (HOME_TOP.value + ClomniTheme.Size.touchTarget + 8f).dp),
+                .padding(top = shift + (HOME_TOP.value + ClomniTheme.Size.touchTarget + 8f).dp),
         )
     }
 }
@@ -201,11 +216,11 @@ private val HOME_TOP = 20.dp
  * second bold (coordinator's decision, 2026-10-03: primary_strong read blurred on a mid green).
  */
 @Composable
-private fun Greeting(header: HomeScreen.Header, theme: ClomniTheme, modifier: Modifier = Modifier) {
+private fun Greeting(header: HomeScreen.Header, theme: ClomniTheme) {
     val text = theme.colors.headerText
     val first = text.over(theme.colors.headerFrom, 0.72)
     Column(
-        modifier.padding(start = HOME_START, top = 32.dp).fillMaxWidth(0.8f).semantics(mergeDescendants = true) { heading() },
+        Modifier.padding(start = HOME_START, top = 32.dp).fillMaxWidth(0.8f).semantics(mergeDescendants = true) { heading() },
     ) {
         val size = header.titleSize
         BasicText(header.greeting, style = clomniText(size, first, FontWeight.SemiBold, lineHeight = 1.2f, letterSpacing = -0.3f))

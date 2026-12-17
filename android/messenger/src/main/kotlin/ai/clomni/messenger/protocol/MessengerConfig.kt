@@ -44,6 +44,8 @@ internal data class MessengerConfig(
      * config kept by an older SDK, whose strings are taken as they are.
      */
     val stringsLanguage: String? = null,
+    /** `season: "new_year"`: Home's header is decorated for a while (SDK 1.0.8). Absent or not known: it is not. */
+    val newYear: Boolean = false,
 ) {
     /**
      * [strings] when they are in [language]; none otherwise, so a config kept in one language does not mix its texts

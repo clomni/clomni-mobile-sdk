@@ -676,6 +676,7 @@ internal class ProtocolJson(private val logger: (String) -> Unit = {}) {
             singleConversation = o.section("conversation").boolean("single") ?: false,
             sounds = o.boolean("sounds") ?: true,
             faqEnabled = o.section("faq").boolean("enabled") ?: false,
+            newYear = o.string("season") == "new_year",
         )
     }
 

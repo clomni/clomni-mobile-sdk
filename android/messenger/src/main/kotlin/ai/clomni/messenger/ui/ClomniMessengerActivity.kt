@@ -9,6 +9,7 @@ import ai.clomni.messenger.presentation.HomeScreen
 import ai.clomni.messenger.presentation.MessengerRoute
 import ai.clomni.messenger.presentation.MessengerTab
 import ai.clomni.messenger.presentation.MessengerSnapshot
+import ai.clomni.messenger.presentation.NewYear
 import android.app.Activity
 import android.os.Build
 import android.os.Bundle
@@ -25,6 +26,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -249,8 +251,10 @@ internal fun MessengerRoot(runtime: MessengerRuntime, closing: Boolean = false, 
     val tabRoute = MessengerTab.of(route)?.takeIf { tabs != null && it in tabs }
     tabRoute?.let(stack::show)
     val still = reduceMotion()
+    val onHome = if (tabRoute != null) stack.selected == MessengerTab.HOME else route == null || route == MessengerRoute.Home
+    val garland = onHome && state.config?.newYear == true
     CompositionLocalProvider(LocalHomeIntro provides intro, LocalOpenLink provides openLink) {
-    MessengerSheet(theme, closing, closed, dismiss = close, restored = restored) {
+    MessengerSheet(theme, closing, closed, dismiss = close, restored = restored, garland = garland) {
         if (!state.ready || route == null) {
             // Not ready yet: the grey skeleton, the indicator in the middle while there is no look kept, ✕ working.
             val snapshot = if (state.failed) {
@@ -409,6 +413,8 @@ private fun MessengerSheet(
     dismiss: () -> Unit,
     /** Already up: it was there before Android took it away. */
     restored: Boolean = false,
+    /** Home with its New Year garland is showing: the handle hangs under it. */
+    garland: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val still = reduceMotion()
@@ -462,14 +468,22 @@ private fun MessengerSheet(
                     CompositionLocalProvider(LocalPressTint provides tint) {
                         Box(Modifier.fillMaxSize().graphicsLayer { alpha = inside }) { content() }
                     }
-                    // The handle: 36×4, the text colour at 20%, 4 over the bar's title block (DESIGN-PASS-3 B3); the bar
-                    // itself stays where it is on every screen, so ✕ does not move.
-                    Box(
-                        Modifier.align(Alignment.TopCenter).padding(top = 14.dp).size(36.dp, 4.dp)
-                            .clip(RoundedCornerShape(2.dp)).background(theme.colors.textPrimary.color.copy(alpha = 0.2f)),
-                    )
+                    SheetHandle(theme, garland, Modifier.align(Alignment.TopCenter))
                 }
             }
         }
     }
+}
+
+/**
+ * The sheet's handle: 36×4, the text colour at 20%, 4 over the bar's title block (DESIGN-PASS-3 B3); the bar itself
+ * stays where it is on every screen, so ✕ does not move. Under Home's New Year garland it moves down with Home's header.
+ */
+@Composable
+internal fun SheetHandle(theme: ai.clomni.messenger.presentation.ClomniTheme, garland: Boolean, modifier: Modifier = Modifier) {
+    val top by animateDpAsState(if (garland) 14.dp + NewYear.SHIFT.dp else 14.dp, tween(300, easing = Motion.EmphasizedDecelerate), label = "handle")
+    Box(
+        modifier.offset { IntOffset(0, top.roundToPx()) }.size(36.dp, 4.dp)
+            .clip(RoundedCornerShape(2.dp)).background(theme.colors.textPrimary.color.copy(alpha = 0.2f)),
+    )
 }

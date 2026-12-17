@@ -76,6 +76,8 @@ internal data class HomeScreen(
         /** The logo's (and the written logo's) height, dp: 32 × the panel's logo_scale. */
         val logoSize: Float = 32f,
         val closeLabel: String,
+        /** The garland and the snow (SDK 1.0.8), everything in the header lower by [NewYear.SHIFT]. */
+        val newYear: Boolean = false,
     )
 
     /** "Bizə mesaj göndərin" with the reply time under it. */
@@ -467,6 +469,7 @@ internal class HomePresenter(
             titleSize = 28f * (config?.home?.titleScale ?: 100) / 100f,
             logoSize = 32f * (config?.brand?.logoScale ?: 100) / 100f,
             closeLabel = strings[Key.CLOSE],
+            newYear = config?.newYear == true,
         )
     }
 

@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * SDK 1.0.8 (contracts A, C, L): the config's composer.voice, composer.location, a GIF's thumbnail, and the
- * location message (fixtures 118, 119, 123 to 129).
+ * SDK 1.0.8 (contracts A, C, L, N): the config's composer.voice, composer.location and season, a GIF's thumbnail, and the
+ * location message (fixtures 118, 119, 123 to 129, 137).
  */
 class Protocol108Test {
     private val protocol = RecordingProtocol()
@@ -50,10 +50,23 @@ class Protocol108Test {
     }
 
     @Test
-    fun fixture124TurnsTheLocationOn() {
+    fun fixture124TurnsTheLocationOnAndFixture137TheNewYear() {
         val config = protocol.json.parseConfig(ProtocolFiles.read("fixtures/124-config-location.json"))!!
         assertEquals(MessengerConfig.Composer(attachments = true, emoji = true, voice = true, location = true), config.composer)
+        assertFalse(config.newYear)
+        assertTrue(protocol.json.parseConfig(ProtocolFiles.read("fixtures/137-config-new-year.json"))!!.newYear)
         assertEquals(emptyList<String>(), protocol.warnings)
+    }
+
+    @Test
+    fun anotherSeasonOrNoneIsAnOrdinaryHome() {
+        val minimal = ProtocolFiles.read("fixtures/43-config-minimal.json")
+        fun season(value: String) = protocol.json.parseConfig(minimal.replace("\"composer\": {}", "\"composer\": {}, \"season\": $value"))!!.newYear
+        assertFalse(protocol.json.parseConfig(minimal)!!.newYear)
+        assertTrue(season("\"new_year\""))
+        assertFalse(season("\"spring\""))
+        assertFalse(season("null"))
+        assertFalse(season("true"))
     }
 
     @Test
