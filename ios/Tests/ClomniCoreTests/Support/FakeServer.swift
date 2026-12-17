@@ -256,6 +256,8 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
                                      "languages": ["az"], "strings": [:], "limits": ["text_chars": 50],
                                      "conversation": ["starts_with_flow": .bool(startsWithFlow)]]
             return Self.json(200, config, headers: ["ETag": configETag])
+        case ("GET", ["mobile", "map"]):
+            return HTTPResponse(status: 200, headers: ["Content-Type": "image/png"], body: Data("png".utf8))
         case ("GET", ["news"]):
             if request.headers["If-None-Match"] == newsETag { return HTTPResponse(status: 304) }
             return Self.json(200, newsBody ?? ["items": []], headers: ["ETag": newsETag])
@@ -439,6 +441,18 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
             let buttonId = content["button_id"]?.stringValue
             let title = answered["content"]?["buttons"]?.arrayValue?.first { $0["id"]?.stringValue == buttonId }?["title"]
             text = title?.stringValue ?? (buttonId == "back" ? "← Geri" : "Göndərildi")
+        case "location":
+            // SDK 1.0.8: kept as it came, with the server's map of it.
+            guard let lat = content["lat"], let lng = content["lng"] else {
+                return Self.error(400, "validation_failed", fields: ["lat": "required"])
+            }
+            let place: JSONValue = ["lat": lat, "lng": lng, "accuracy_m": content["accuracy_m"] ?? .null, "label": .null,
+                                    "map_url": "https://app.clomni.ai/v1/maps/token_1"]
+            let message = makeMessage(in: conversationId, type: "location", sender: ["type": "user", "id": .string(user)],
+                                      content: place, clientId: clientId, fallback: "Məkan: https://www.google.com/maps")
+            byClientId[clientId] = message
+            frames.append(Self.frame("message.created", message))
+            return Self.json(201, message)
         default:
             text = content["caption"]?.stringValue ?? "Fayl"
         }

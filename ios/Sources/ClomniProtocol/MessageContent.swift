@@ -13,6 +13,11 @@ package enum MessageContent: Sendable, Equatable {
     case system(System)
     case card([CardItem])
     case rating(Rating)
+    /// A place: where the user was, sent from the app, or one an agent picked in the panel (SDK 1.0.8).
+    case location(Location)
+    /// The bot or the AI asks where the user is (SDK 1.0.8): a text like any other, with a button under it that opens the
+    /// sheet which sends the location.
+    case locationRequest(String)
     /// A message its user deleted in the app, or an operator in the panel (SDK 1.0.7): only who sent it and when are
     /// left. Nothing can be done with it.
     case deleted
@@ -186,6 +191,28 @@ extension MessageContent {
         package let submitted: [String: JSONValue]?
     }
 
+    /// The map is the server's picture with the place exactly in its middle (`MapGeometry`); it has no pin on it.
+    package struct Location: Sendable, Equatable {
+        /// -90 to 90.
+        package let lat: Double
+        /// -180 to 180.
+        package let lng: Double
+        /// The radius the phone was sure of, in metres; nil for a place that was picked.
+        package let accuracyM: Double?
+        /// The name of the place an agent picked.
+        package let label: String?
+        /// Public: it loads without the session. nil when the server has no map of it.
+        package let mapUrl: URL?
+
+        package init(lat: Double, lng: Double, accuracyM: Double? = nil, label: String? = nil, mapUrl: URL? = nil) {
+            self.lat = lat
+            self.lng = lng
+            self.accuracyM = accuracyM
+            self.label = label
+            self.mapUrl = mapUrl
+        }
+    }
+
     /// An unknown scale cannot be drawn, so it turns the whole message into `.unknown`.
     package enum RatingScale: String, Sendable, Equatable {
         case emoji5 = "emoji_5"
@@ -223,6 +250,8 @@ extension MessageContent {
             case "system": self = .system(try System(f))
             case "card": self = .card(try f.nonEmptyArray("cards") { try CardItem($0) })
             case "rating": self = .rating(try Rating(f))
+            case "location": self = .location(try Location(f))
+            case "location_request": self = .locationRequest(try f.string("text"))
             // Whatever else such a content carries (it should carry nothing) is not shown.
             case "deleted": self = .deleted
             default:
@@ -292,6 +321,16 @@ extension MessageContent.Audio {
             levels.append(Int(number))
         }
         return levels
+    }
+}
+
+extension MessageContent.Location {
+    init(_ f: JSONFields) throws {
+        let lat = try f.double("lat"), lng = try f.double("lng")
+        guard (-90...90).contains(lat), (-180...180).contains(lng) else { throw ParseError("\(f.path): no such place") }
+        let label = f.optionalString("label")?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.init(lat: lat, lng: lng, accuracyM: f.optionalDouble("accuracy_m").flatMap { $0 >= 0 ? $0 : nil },
+                  label: label?.isEmpty == false ? label : nil, mapUrl: f.optionalURL("map_url"))
     }
 }
 

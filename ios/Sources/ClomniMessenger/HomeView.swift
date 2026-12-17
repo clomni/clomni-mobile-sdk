@@ -16,9 +16,9 @@ struct MessengerActions {
     var openConversation: (String) -> Void = { _ in }
     /// Home's "Mesajlar" card.
     var openMessages: () -> Void = {}
-    /// An item of Home's news card.
+    /// One of Home's news cards.
     var openNews: (String) -> Void = { _ in }
-    /// "Hamısı" under the news card (SDK 1.0.7): the news tab, or the news list.
+    /// "Hamısı" under the news cards (SDK 1.0.7): the news tab, or the news list.
     var openNewsList: () -> Void = {}
     /// The FAQ (SDK 1.0.7): a question's answer, or the questions (nil, "Hamısı").
     var openFaq: (String?) -> Void = { _ in }
@@ -31,7 +31,8 @@ struct MessengerActions {
 /// Home (DESIGN-PASS-2, Intercom's layout): no header block. The brand's colour runs full under the logo and the
 /// greeting and 16 pt past them, then fades into the page over 160 pt, where the cards start; text never stands in
 /// the fade. The logo top left and ✕ top right. The "Mesajlar" card leads to the conversations; with the tab bar
-/// (SDK 1.0.7) so does its tab.
+/// (SDK 1.0.7) so does its tab. At New Year a garland hangs under the status bar and snow falls behind the words, which
+/// stand a little lower (SDK 1.0.8).
 struct HomeView: View {
     let screen: HomeScreen
     let theme: ClomniTheme
@@ -41,6 +42,15 @@ struct HomeView: View {
 
     static let fullPast: CGFloat = 16
     static let fade: CGFloat = 160
+
+    /// The garland's room over the logo.
+    private var shift: CGFloat { screen.header.newYear ? CGFloat(NewYear.shift) : 0 }
+
+    /// Dark words: the brand's colour is a light one. Over a picture they are white (`GreetingView`).
+    private var headerIsLight: Bool {
+        if case .image = screen.header.style { return false }
+        return theme.colors.headerText.luminance < 0.5
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -63,13 +73,19 @@ struct HomeView: View {
                         .padding(.horizontal, CGFloat(ClomniTheme.Size.barEdge))
                         .padding(.bottom, CGFloat(ClomniTheme.Space.xxl))
                 }
-                .padding(.top, proxy.safeAreaInsets.top)
+                .padding(.top, proxy.safeAreaInsets.top + shift)
                 .background(HomeScrollTop())
                 .background(alignment: .top) {
-                    let full = proxy.safeAreaInsets.top + block + Self.fullPast
+                    let full = proxy.safeAreaInsets.top + shift + block + Self.fullPast
                     HomeBackground(style: screen.header.style, glow: screen.header.glow, theme: theme,
                                    solidShare: full / (full + Self.fade))
                         .frame(height: full + Self.fade)
+                        .overlay(alignment: .top) {
+                            if screen.header.newYear {
+                                NewYearView(top: proxy.safeAreaInsets.top, onLight: headerIsLight)
+                                    .frame(height: full)
+                            }
+                        }
                 }
             }
             .ignoresSafeArea(.container, edges: .top)
@@ -77,7 +93,7 @@ struct HomeView: View {
         // 8 under the logo's 48 pt row, which starts 20 under the safe area; it stays there as the page scrolls.
         .overlay(alignment: .top) {
             OfflineCapsule(offline: screen.offline, connected: screen.connected, theme: theme)
-                .padding(.top, CGFloat(ClomniTheme.Size.homeBarTop + ClomniTheme.Size.barRow) + 8)
+                .padding(.top, CGFloat(ClomniTheme.Size.homeBarTop + ClomniTheme.Size.barRow) + 8 + shift)
         }
         .background(Self.page(theme).ignoresSafeArea())
     }
@@ -371,32 +387,15 @@ struct HomeCardsView: View {
                 }
             case .ready:
                 // In the panel's order; the first time they show, 30 ms apart, each rising 8 and fading in (M8).
-                ForEach(Array(screen.order.enumerated()), id: \.element) { index, card in
+                ForEach(Array(screen.blocks.enumerated()), id: \.element.id) { index, block in
                     Group {
-                        switch card {
-                        case .messages:
-                            MessagesCardView(card: screen.messagesCard, theme: theme, action: actions.openMessages)
-                        case .news:
-                            if let news = screen.news {
-                                NewsCardView(card: news, theme: theme, open: actions.openNews,
-                                             seeAll: actions.openNewsList)
-                            }
-                        case .faq:
-                            if let faq = screen.faq {
-                                FaqCardView(card: faq, theme: theme, open: actions.openFaq)
-                            }
-                        case .send:
-                            if let send = screen.newConversation {
-                                NewConversationCardView(card: send, theme: theme, action: actions.newConversation)
-                            }
-                        case .recent:
-                            if let recent = screen.recent {
-                                RecentCardView(card: recent, theme: theme, open: actions.openConversation)
-                            }
-                        case .channels:
-                            if let channels = screen.channels {
-                                ChannelsCardView(card: channels, theme: theme)
-                            }
+                        switch block {
+                        case .card(let card):
+                            self.card(card)
+                        case .news(let item):
+                            NewsCardView(item: item, theme: theme, open: actions.openNews)
+                        case .allNews(let label):
+                            SeeAllLink(label: label, theme: theme, atEnd: true, action: actions.openNewsList)
                         }
                     }
                     .entrance(rise: 8, delay: 0.03 * Double(index))
@@ -411,13 +410,40 @@ struct HomeCardsView: View {
         // A fade, and with Reduce Motion not even that (CM-346).
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: screen.phase)
     }
+
+    @ViewBuilder
+    private func card(_ card: MessengerConfig.HomeCard) -> some View {
+        switch card {
+        case .messages:
+            MessagesCardView(card: screen.messagesCard, theme: theme, action: actions.openMessages)
+        case .news:
+            // Its items are blocks of their own.
+            EmptyView()
+        case .faq:
+            if let faq = screen.faq {
+                FaqCardView(card: faq, theme: theme, open: actions.openFaq)
+            }
+        case .send:
+            if let send = screen.newConversation {
+                NewConversationCardView(card: send, theme: theme, action: actions.newConversation)
+            }
+        case .recent:
+            if let recent = screen.recent {
+                RecentCardView(card: recent, theme: theme, open: actions.openConversation)
+            }
+        case .channels:
+            if let channels = screen.channels {
+                ChannelsCardView(card: channels, theme: theme)
+            }
+        }
+    }
 }
 
 /// "Powered by" 11 text_muted and Clomni's wordmark 14 high at 85% after it, the dark one on a light screen and the
 /// white one on a dark screen (DESIGN-PASS-3 H3): the operator's own files, only shrunk. A tap opens clomni.ai, through
-/// the app's `onLink` when it has one.
+/// the app's `onLink` when it has one; the address says which app the visitor comes from (`PoweredByLink`, SDK 1.0.8).
 struct PoweredByView: View {
-    static let url = URL(string: "https://clomni.ai")!
+    static let url = PoweredByLink.url(bundleId: Bundle.main.bundleIdentifier)
     let text: String
     let theme: ClomniTheme
     @Environment(\.openURL) private var openURL

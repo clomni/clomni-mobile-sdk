@@ -540,6 +540,13 @@ actor DemoChat: ChatDataSource {
         return entry
     }
 
+    /// No server to have a map of it or to take it.
+    func sendLocation(_ position: ClientMessage.Position, in conversationId: String, replyTo: String?) throws -> PendingMessage {
+        throw ClomniError.rejected("demo")
+    }
+
+    func mapPicture(lat: Double, lng: Double) -> Data? { nil }
+
     func retry(_ clientId: String) {}
 
     /// The user's message is deleted at once, as the server would; a voice message still waiting leaves the queue.

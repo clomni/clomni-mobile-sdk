@@ -6,7 +6,7 @@ import XCTest
 /// server's validator (protocol/scripts/validate.mjs) checks them against the schemas.
 final class FixtureIndexTests: ProtocolTestCase {
     private static let contentTypes: Set = ["text", "quick_replies", "image", "file", "audio", "form", "system", "card", "rating",
-                                            "deleted"]
+                                            "location", "location_request", "deleted"]
     private static let events: Set = ["ready", "message.created", "message.updated", "typing", "read",
                                       "conversation.updated", "unread.changed", "config.changed"]
 
@@ -111,7 +111,9 @@ final class FixtureIndexTests: ProtocolTestCase {
             let message = ProtocolJSON.parseClientMessage(data)
             guard entry.isValid else { return }
             let parsed = try XCTUnwrap(message, label)
-            XCTAssertEqual(ProtocolJSON.decode(ProtocolJSON.encode(parsed)), raw, "\(label) changes on a round trip")
+            // A null is the same as nothing there: the SDK leaves out what it does not know.
+            XCTAssertEqual(ProtocolJSON.decode(ProtocolJSON.encode(parsed))?.withoutNulls, raw.withoutNulls,
+                           "\(label) changes on a round trip")
         default:
             XCTFail("\(label): no parser for schema \(entry.schema)")
         }
@@ -191,6 +193,28 @@ final class InvalidFixtureTests: ProtocolTestCase {
         let withQuote = try Fixtures.message("115-invalid-deleted-with-reply-to.json")
         XCTAssertEqual(withQuote.content, .deleted)
         XCTAssertNil(withQuote.replyTo, "nor the quote")
+    }
+
+    func testALocationOffTheGlobeIsNotSent() throws {
+        XCTAssertNil(ProtocolJSON.parseClientMessage(try Fixtures.data("128-invalid-client-location-latitude.json")))
+    }
+
+    func testALocationWithoutLongitudeFallsBack() throws {
+        let message = try Fixtures.message("129-invalid-location-without-lng.json")
+        guard case .unknown(type: "location", raw: _) = message.content else {
+            return XCTFail("expected unknown content, got \(message.content)")
+        }
+        XCTAssertEqual(message.fallbackText, "Məkan")
+        XCTAssertTrue(log.contains("msg_l129: location.lng: "), "\(log.lines)")
+    }
+
+    func testAQuestionForTheLocationWithoutWordsFallsBack() throws {
+        let message = try Fixtures.message("146-invalid-location-request-without-text.json")
+        guard case .unknown(type: "location_request", raw: _) = message.content else {
+            return XCTFail("expected unknown content, got \(message.content)")
+        }
+        XCTAssertEqual(message.fallbackText, "Kuryer üçün olduğunuz yeri göndərin.")
+        XCTAssertTrue(log.contains("msg_l146: location_request.text: "), "\(log.lines)")
     }
 
     func testCardButtonWithPayloadAndUrlKeepsBoth() throws {

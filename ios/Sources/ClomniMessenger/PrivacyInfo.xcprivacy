@@ -2,7 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
 	The Clomni Messenger SDK's privacy manifest. It collects what a support chat needs, sends it only to the app's own
-	Clomni inbox (app.clomni.ai), and tracks nobody. No crash or performance data, no location, no advertising id.
+	Clomni inbox (app.clomni.ai), and tracks nobody. No crash or performance data, no advertising id; the location only
+	when the user sends it as a message, never by itself.
 	The SDK calls none of the "required reason" APIs (UserDefaults, file timestamps, system boot time, disk space,
 	active keyboards); PrivacyManifestTests keeps this list and the sources in step.
 	What the app puts into customAttributes or startFlow data is the app's to declare.
@@ -110,6 +111,20 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- where the user is, only when they tap to send it and confirm it on the map; the panel and the app both have to
+		     turn that on (SDK 1.0.8) -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePreciseLocation</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>

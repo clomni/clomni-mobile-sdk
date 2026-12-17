@@ -40,6 +40,7 @@ struct JSONFields {
 
     func string(_ key: String) throws -> String { try required(key, "a string") { $0.stringValue } }
     func int(_ key: String) throws -> Int { try required(key, "an integer") { $0.intValue } }
+    func double(_ key: String) throws -> Double { try required(key, "a number") { $0.doubleValue } }
     func bool(_ key: String) throws -> Bool { try required(key, "a boolean") { $0.boolValue } }
     func url(_ key: String) throws -> URL { try required(key, "a URL") { $0.stringValue.flatMap(URL.init(string:)) } }
     func date(_ key: String) throws -> Date { try required(key, "an ISO 8601 time") { $0.stringValue.flatMap(ISOTime.parse) } }
@@ -59,6 +60,7 @@ struct JSONFields {
 
     func optionalString(_ key: String) -> String? { self[key]?.stringValue }
     func optionalInt(_ key: String) -> Int? { self[key]?.intValue }
+    func optionalDouble(_ key: String) -> Double? { self[key]?.doubleValue }
     func optionalBool(_ key: String) -> Bool? { self[key]?.boolValue }
     func optionalURL(_ key: String) -> URL? { optionalString(key).flatMap(URL.init(string:)) }
     func optionalObject(_ key: String) -> JSONFields? { try? JSONFields(self[key], path: "\(path).\(key)") }
@@ -75,5 +77,10 @@ enum ISOTime {
 
     static func format(_ date: Date) -> String {
         withFraction.format(date)
+    }
+
+    /// Without the fraction: "2026-12-17T11:03:05Z".
+    static func formatSeconds(_ date: Date) -> String {
+        whole.format(date)
     }
 }

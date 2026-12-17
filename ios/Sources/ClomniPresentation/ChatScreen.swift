@@ -8,7 +8,7 @@ import ClomniCore
 package struct ChatScreen: Sendable, Equatable {
     package let phase: HomeScreen.Phase
     package let header: ChatHeader
-    package let items: [ChatItem]
+    package private(set) var items: [ChatItem]
     package let composer: ChatComposer
     /// The capsule over the screen while offline (CM-077).
     package let offline: String?
@@ -26,6 +26,20 @@ package struct ChatScreen: Sendable, Equatable {
     package let deleting: DeleteTexts
     /// "Yeni mesaj": the capsule that leads down to a message that came while the user read further up (H2).
     package let newMessageLabel: String
+}
+
+extension ChatScreen {
+    /// "Məkanımı göndər" is in the conversation.
+    package var asksForLocation: Bool {
+        items.contains { if case .locationAsk = $0 { return true }; return false }
+    }
+
+    /// For an app that cannot ask where the user is (`LocationOption`): the message that asks is its words alone.
+    package func withoutLocationAsk() -> ChatScreen {
+        var screen = self
+        screen.items.removeAll { if case .locationAsk = $0 { return true }; return false }
+        return screen
+    }
 }
 
 /// Deleting the user's own message: the menu's item and the question before it goes.
@@ -87,6 +101,9 @@ package enum ChatItem: Sendable, Equatable, Identifiable {
     case system(SystemLine)
     /// The live buttons of the latest flow step.
     case replies(QuickReplyBlock)
+    /// "Məkanımı göndər" under the message that asks for the location (SDK 1.0.8). A tap sends nothing: it opens the
+    /// sheet the attachment sheet's "Məkanım" opens.
+    case locationAsk(messageId: String, title: String)
     case typing(TypingLine)
 
     package var id: String {
@@ -95,6 +112,7 @@ package enum ChatItem: Sendable, Equatable, Identifiable {
         case .bubble(let bubble): return bubble.id
         case .system(let line): return line.id
         case .replies(let block): return "replies-\(block.messageId)"
+        case .locationAsk(let messageId, _): return "location-\(messageId)"
         case .typing: return "typing"
         }
     }
@@ -112,6 +130,8 @@ package struct Bubble: Sendable, Equatable, Identifiable {
         case file(FileBody)
         /// A voice message (CM-130): drawn by VoiceMessageBubble, in the strings' words.
         case voice(VoiceNote, ClomniStrings)
+        /// A place on the map (SDK 1.0.8): where the user is, or one an agent picked.
+        case location(LocationBody)
         case form(FormCard)
         case rating(RatingCard)
         /// A deleted message (SDK 1.0.7): "Bu mesaj silindi" in italics on a muted bubble, its time kept.
@@ -130,6 +150,18 @@ package struct Bubble: Sendable, Equatable, Identifiable {
         /// false: a placeholder of this size until the image loads.
         package let sizeKnown: Bool
         package let caption: [TextRun]?
+    }
+
+    package struct LocationBody: Sendable, Equatable {
+        package let lat: Double
+        package let lng: Double
+        package let accuracyM: Double?
+        /// Under the map: "Məkanım" on the user's own, the place's name or "Məkan" on an agent's.
+        package let title: String
+        /// The server's map; nil while the message is on its way, and when there is none: a plain place with the pin.
+        package let mapUrl: URL?
+        /// What a tap opens: Apple Maps at the place.
+        package let openUrl: URL?
     }
 
     package struct FileBody: Sendable, Equatable {
@@ -332,6 +364,9 @@ package struct ChatComposer: Sendable, Equatable {
     /// The microphone (config composer.voice, SDK 1.0.8). Off: no microphone, the arrow in its place, and a recording
     /// under way when it went off is thrown away.
     package var voice = true
+    /// Sending where the user is (config composer.location, SDK 1.0.8): the attachment sheet's last row, when the app
+    /// declares the permission too (`LocationOption`).
+    package var location = false
 }
 
 extension ChatSnapshot {

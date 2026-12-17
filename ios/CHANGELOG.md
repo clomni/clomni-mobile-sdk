@@ -17,6 +17,28 @@ With voice messages turned off in the panel (`composer.voice` false) there is no
 paper clip stay where they are. A recording under way when it is turned off is thrown away, not sent. A voice message
 the server refuses for it says why («Səsli mesaj göndərmək bu tətbiqdə bağlıdır», `voice_disabled`) and offers no retry.
 
+The user can send where they are. With it turned on in the panel (`composer.location`, off by default) and
+`NSLocationWhenInUseUsageDescription` in the app's Info.plist, the attachment sheet ends with «Məkanım»: iOS asks for the
+permission while the app is used, then a sheet shows the place on a map with how sure the phone is, and «Məkanı göndər»
+sends it. The best position of 15 seconds at most; worse than 100 m it is said to be approximate and can be looked for
+again. Nothing is read before the tap, and nothing after the sheet is closed; the SDK never asks for the location in the
+background. Without the Info.plist text there is no such row and the log says what is missing. The map picture comes from
+Clomni's server, so nobody else is told where the user is. In the conversation a location, the user's or one an agent
+sends, is a map with a pin; a tap opens it in Apple Maps, and copying it gives the coordinates. The privacy manifest now
+lists the precise location: linked to the user, for the app's functionality, not for tracking.
+
+A flow or the AI agent can ask for the location (`location_request`). Under the message is «Məkanımı göndər», drawn as a
+quick reply with a pin: a tap opens the same sheet and sends nothing by itself. It is under the newest such message only,
+until the user has sent anything after it; not in a closed conversation, and not where «Məkanım» is missing.
+
+At New Year, while it is on in Clomni, Home has a garland under the status bar and snow behind the greeting, drawn in
+code. It moves only while Home is on the screen, and with Reduce Motion it stands still. Without it nothing changes.
+
+«Powered by Clomni» opens clomni.ai with the app's bundle id in the address (`utm_campaign`); nothing about the user.
+
+Each news item is a card of its own, on Home and in the news list, 12 pt apart, with «Hamısı» under them on Home, as on
+Android. All of them used to be in one card with nothing between them, and two items read as one.
+
 ## 1.0.7
 
 Send empties the field on the tap, as on Android, and puts the text (or the picked file) back if it could not go. It

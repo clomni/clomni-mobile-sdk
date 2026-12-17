@@ -35,7 +35,7 @@ package enum MessengerRoute: Sendable, Equatable, Hashable {
     case messages
     /// A conversation, or a new one's draft (`ClomniEngine.draftConversation`) until its first message.
     case conversation(String)
-    /// A news item, from Home's news card or the news list.
+    /// A news item, from one of Home's news cards or the news list.
     case news(String)
     /// Every news item (SDK 1.0.7): Home's "Hamısı", or the news tab.
     case newsList

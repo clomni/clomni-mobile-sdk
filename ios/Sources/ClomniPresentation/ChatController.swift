@@ -28,6 +28,10 @@ package protocol ChatDataSource: Sendable {
     /// `voice`: a voice message's length and waveform, as recorded (CM-130).
     func sendFile(_ data: Data, fileName: String, mime: String, caption: String?,
                   in conversationId: String, replyTo: String?, voice: ClientMessage.Voice?) async throws -> PendingMessage
+    /// Where the user is (SDK 1.0.8).
+    func sendLocation(_ position: ClientMessage.Position, in conversationId: String, replyTo: String?) async throws -> PendingMessage
+    /// The map around a place (a PNG), to look at before sending it; nil when there is none.
+    func mapPicture(lat: Double, lng: Double) async -> Data?
     func retry(_ clientId: String) async throws
     /// The user's own message, by its id or (still in the outbox) its client id (SDK 1.0.7).
     func deleteMessage(_ id: String, in conversationId: String) async -> DeleteOutcome
@@ -350,6 +354,29 @@ package final class ChatController {
         } catch {
             return strings[.error]
         }
+    }
+
+    /// Where the user is, once they confirmed it on the map (SDK 1.0.8): through the outbox like a text, so it waits with
+    /// its clock while offline. `answering`: from the button under a message that asks for it; it quotes nothing, and the
+    /// quote over the field stays there. Returns the text to show when it could not go.
+    package func sendLocation(_ fix: PositionFix, answering: Bool = false) async -> String? {
+        guard let position = ClientMessage.Position(lat: fix.lat, lng: fix.lng, accuracyM: fix.accuracyM,
+                                                    capturedAt: fix.takenAt, simulated: fix.simulated) else {
+            return strings[.error]
+        }
+        let quoted = answering ? nil : takeQuote()
+        do {
+            _ = try await source.sendLocation(position, in: conversationId, replyTo: quoted)
+            sound(.sent)
+            return nil
+        } catch {
+            return strings[.error]
+        }
+    }
+
+    /// The map around a place, for the sheet that asks before sending it.
+    package func mapPicture(_ fix: PositionFix) async -> Data? {
+        await source.mapPicture(lat: fix.lat, lng: fix.lng)
     }
 
     /// A recording's type: AAC in MP4 (.m4a), what the server plays and the panel's player opens.

@@ -77,26 +77,53 @@ struct QuickRepliesView: View {
     }
 }
 
+/// "Məkanımı göndər" under the message that asks for the location (SDK 1.0.8): a choice like the others, with the pin
+/// before its word. A tap only opens the sheet, so it stays until the location, or anything else, is sent.
+struct LocationAskView: View {
+    let title: String
+    let theme: ClomniTheme
+    let open: () -> Void
+
+    var body: some View {
+        PillButton(title: title, accessibilityLabel: title, isBack: false, theme: theme, symbol: "mappin.and.ellipse") {
+            Haptics.light()
+            open()
+        }
+        .accessibilityIdentifier("clomni.location.ask")
+        .entrance(rise: 0, delay: 0.15, duration: 0.18)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.top, CGFloat(ClomniTheme.Space.l))
+    }
+}
+
 /// A capsule with a clear outline (operator, 2026-10-04): white (surface in dark mode), 1.5 pt border in the text
 /// colour at 18% (24% in dark mode), text 16 regular in the text colour that wraps rather than cuts, at least 44
-/// high, 20 pt on the sides and 10 on top and bottom; pressed, the text colour at 6%.
+/// high, 20 pt on the sides and 10 on top and bottom, a `symbol` of 16 before the text or none; pressed, the text
+/// colour at 6%.
 struct PillButton: View {
     let title: String
     let accessibilityLabel: String
     let isBack: Bool
     let theme: ClomniTheme
+    var symbol: String?
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .clomniFont(16, relativeTo: .body)
-                .foregroundStyle(isBack ? theme.colors.textSecondary.color : theme.colors.textPrimary.color)
-                .multilineTextAlignment(.trailing)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 10)
-                .padding(.horizontal, CGFloat(ClomniTheme.Space.xxl))
-                .frame(minHeight: CGFloat(ClomniTheme.Size.touchTarget))
+            HStack(spacing: 6) {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: 16))
+                }
+                Text(title)
+                    .clomniFont(16, relativeTo: .body)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(isBack ? theme.colors.textSecondary.color : theme.colors.textPrimary.color)
+            .padding(.vertical, 10)
+            .padding(.horizontal, CGFloat(ClomniTheme.Space.xxl))
+            .frame(minHeight: CGFloat(ClomniTheme.Size.touchTarget))
         }
         .buttonStyle(PillStyle(theme: theme))
         .accessibilityLabel(Text(accessibilityLabel))

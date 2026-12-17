@@ -300,7 +300,15 @@ final class PresenterTests: XCTestCase {
         XCTAssertEqual(home.news?.items.first?.accessibilityLabel,
                        "Yeni zonalar açıldı. Yasamal və Nərimanovda 40 yeni parklanma zonası var.")
         XCTAssertEqual(home.order, [.messages, .send, .news, .channels], "fixture 42's order, recent has no conversation")
+        // Each item is a card of its own (SDK 1.0.8): in one card two items read as one. "Hamısı" under the last.
+        XCTAssertEqual(home.blocks.map(\.id), ["card-messages", "card-send", "news-news_12", "news-news_9", "news-all", "card-channels"])
+        XCTAssertEqual(home.blocks[4], .allNews("Hamısı"))
+        var one = withNews
+        one.news = [news[0]]
+        XCTAssertEqual(presenter().home(one).blocks.map(\.id), ["card-messages", "card-send", "news-news_12", "card-channels"],
+                       "a single item, nothing more to see")
         XCTAssertNil(presenter().home(snapshot(Fixture.exampleConfig)).news, "no news, no card")
+        XCTAssertEqual(presenter().home(snapshot(Fixture.exampleConfig)).blocks.map(\.id), ["card-messages", "card-send", "card-channels"])
         XCTAssertFalse(presenter().home(snapshot(Fixture.exampleConfig)).order.contains(.news))
         var off = withNews
         off.config = Fixture.minimalConfig

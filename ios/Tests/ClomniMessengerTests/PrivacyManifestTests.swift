@@ -45,7 +45,7 @@ final class PrivacyManifestTests: XCTestCase {
         }
         XCTAssertEqual(types.map { String($0.dropFirst("NSPrivacyCollectedDataType".count)) }, [
             "DeviceID", "UserID", "Name", "EmailAddress", "PhoneNumber", "CustomerSupport", "PhotosorVideos",
-            "OtherUserContent", "ProductInteraction",
+            "OtherUserContent", "PreciseLocation", "ProductInteraction",
         ])
         XCTAssertFalse(types.contains("NSPrivacyCollectedDataTypeCrashData"))
     }

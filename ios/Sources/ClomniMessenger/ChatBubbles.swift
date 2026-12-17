@@ -38,6 +38,8 @@ struct ChatActions {
     var focus: (_ key: String, _ focused: Bool) -> Void = { _, _ in }
     /// "Sil" in the long-press menu (SDK 1.0.7): the bubble's `deleteId`, to confirm before it goes.
     var delete: (_ deleteId: String) -> Void = { _ in }
+    /// "Məkanımı göndər" under a message that asks for the location: the sheet the attachment sheet's "Məkanım" opens.
+    var answerLocation: () -> Void = {}
     /// The bubble a quote has just led to, lit for a second.
     var highlighted: String?
     var replyLabel = ""
@@ -131,6 +133,8 @@ struct ChatItemView: View {
             SystemLineView(line: line, theme: theme)
         case .replies(let block):
             QuickRepliesView(block: block, theme: theme) { buttonId in actions.tap(buttonId, block.messageId) }
+        case .locationAsk(_, let title):
+            LocationAskView(title: title, theme: theme, open: actions.answerLocation)
         case .typing(let line):
             TypingRow(line: line, theme: theme)
         }
@@ -229,7 +233,7 @@ struct BubbleRow: View {
     }
 }
 
-/// The bubble itself: text, image, file card, form or rating.
+/// The bubble itself: text, image, file card, voice message, place on the map, form or rating.
 struct BubbleBody: View {
     let bubble: Bubble
     let theme: ClomniTheme
@@ -294,6 +298,21 @@ struct BubbleBody: View {
         case .voice(let note, let strings):
             quoted(VoiceBubbleView(note: note, strings: strings, theme: theme, stamp: stamp)
                 .background(shape.fill(bubble.quote == nil ? fill : .clear)))
+        case .location(let place):
+            // The map is cut to the bubble's shape; under a quote to a card's, inside the bubble the two are in.
+            let card = CGFloat(ClomniTheme.Radius.card)
+            let cut = bubble.quote == nil ? shape
+                : BubbleShape(topLeft: card, topRight: card, bottomLeft: card, bottomRight: card)
+            quoted(Button {
+                if let url = place.openUrl { openURL(url) }
+            } label: {
+                LocationBubble(place: place, theme: theme, ink: ink, stamp: stamp)
+                    .background(fill)
+                    .clipShape(cut)
+                    .contentShape(cut)
+            }
+            .buttonStyle(PlainButtonStyle())
+            .accessibilityLabel(Text(bubble.accessibilityLabel)))
         case .form(let card):
             FormCardView(card: card, theme: theme, bubble: shape, bubbleFill: fill,
                          stamp: stamp, submit: { values in await actions.submit(card.messageId, values) },

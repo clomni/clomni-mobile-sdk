@@ -520,6 +520,24 @@ package actor ClomniEngine {
         return enqueue(.text(text), in: conversationId, preview: text, replyTo: replyTo)
     }
 
+    /// Where the user is (SDK 1.0.8), once they confirmed it on the map. Like a text: through the outbox, offline too.
+    @discardableResult
+    package func sendLocation(_ position: ClientMessage.Position, in conversationId: String,
+                             replyTo: String? = nil) -> PendingMessage {
+        enqueue(.location(position), in: conversationId, preview: nil, replyTo: replyTo)
+    }
+
+    /// The map around a place, for the user to look at before sending it; nil when there is none (no map of it, offline).
+    package func mapPicture(lat: Double, lng: Double) async -> Data? {
+        do {
+            return try await api.map(lat: lat, lng: lng)
+        } catch {
+            // Where the user is stays out of the log.
+            ClomniLog.info("no map of the location: \((error as? ClomniError)?.code ?? "no answer")")
+            return nil
+        }
+    }
+
     /// A flow button. The message's buttons go dead at once, so a second tap sends nothing.
     @discardableResult
     package func reply(to message: Message, with button: MessageContent.Button) throws -> PendingMessage {
@@ -993,7 +1011,7 @@ extension ClientMessage {
     var answeredId: String? {
         switch content {
         case .buttonReply(let replyTo, _, _), .formSubmit(let replyTo, _, _), .ratingSubmit(let replyTo, _, _): return replyTo
-        case .text, .attachment: return nil
+        case .text, .attachment, .location: return nil
         }
     }
 }

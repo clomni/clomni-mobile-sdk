@@ -36,6 +36,8 @@ package struct HomeScreen: Sendable, Equatable {
         /// The panel's size for the two lines.
         package let titleSize: TitleSize
         package let closeLabel: String
+        /// The garland and the snow (SDK 1.0.8), and the words lower by `NewYear.shift`.
+        package let newYear: Bool
     }
 
     package struct Wordmark: Sendable, Equatable {
@@ -101,13 +103,13 @@ package struct HomeScreen: Sendable, Equatable {
             package let id: String
             package let title: String
             package let summary: String?
-            /// The cover, 16:9 at the top of the card.
+            /// The cover, 16:9 at the top of the item's card.
             package let imageUrl: URL?
             package let accessibilityLabel: String
         }
 
         package let items: [Item]
-        /// "Hamısı" under them, to the news tab or the news list, while there are more news than the card holds.
+        /// "Hamısı" under them, to the news tab or the news list, while there are more news than Home shows.
         package let seeAll: String?
     }
 
@@ -162,6 +164,32 @@ package struct HomeScreen: Sendable, Equatable {
     package let order: [MessengerConfig.HomeCard]
     /// "Powered by" under the cards, with Clomni's wordmark after it (DESIGN-PASS-3 H3), unless the plan turned it off.
     package let poweredBy: String?
+
+    /// One thing under another on Home, each with its own entrance, tap and VoiceOver element.
+    package enum Block: Sendable, Equatable, Identifiable {
+        /// Never `.news`: its items are blocks of their own.
+        case card(MessengerConfig.HomeCard)
+        case news(NewsCard.Item)
+        /// "Hamısı" under the last news item.
+        case allNews(String)
+
+        package var id: String {
+            switch self {
+            case .card(let card): return "card-\(card.rawValue)"
+            case .news(let item): return "news-\(item.id)"
+            case .allNews: return "news-all"
+            }
+        }
+    }
+
+    /// `order` with every news item as a card of its own, as on Android (SDK 1.0.8): in one card two items read as one.
+    package var blocks: [Block] {
+        order.flatMap { card -> [Block] in
+            guard card == .news else { return [.card(card)] }
+            guard let news else { return [] }
+            return news.items.map(Block.news) + (news.seeAll.map { [Block.allNews($0)] } ?? [])
+        }
+    }
 }
 
 /// A conversation in a list, and the "Son mesaj" card.
@@ -383,7 +411,15 @@ package struct HomePresenter: Sendable {
             name = brand ?? ""
             other = company
         }
-        let preview = message.isDeleted ? strings[.messageDeleted] : Self.plainText(message)
+        let preview: String
+        if message.isDeleted {
+            preview = strings[.messageDeleted]
+        } else if case .location(let location) = message.content {
+            // Not its fallback text, a web address for SDKs that cannot draw a map.
+            preview = strings.location(location, own: message.sender.type == .user)
+        } else {
+            preview = Self.plainText(message)
+        }
         let ago = time.ago(message.createdAt, now: now)
         let unread = conversation.unreadCount > 0
         return ConversationRow(
@@ -415,7 +451,7 @@ package struct HomePresenter: Sendable {
             greeting: greeting(snapshot.userName),
             title: strings[.greetingLine2],
             titleSize: HomeScreen.TitleSize(scale: config?.home.titleScale ?? 100),
-            closeLabel: strings[.close])
+            closeLabel: strings[.close], newYear: config?.season == .newYear)
     }
 
     /// greeting_line1 with {name} and {first_name} filled in from the user's name; greeting_line1_anonymous without
@@ -450,7 +486,11 @@ package struct HomePresenter: Sendable {
 
     /// One line of a message: its text without the markdown marks, or the fallback text of other types.
     static func plainText(_ message: Message) -> String {
-        guard case .text(var text) = message.content else { return oneLine(message.fallbackText) }
+        var text: String
+        switch message.content {
+        case .text(let words), .locationRequest(let words): text = words
+        default: return oneLine(message.fallbackText)
+        }
         // [label](url) → label, then the bold and italic marks.
         text = text.replacingOccurrences(of: #"\[([^\]]*)\]\([^)]*\)"#, with: "$1", options: .regularExpression)
         text = text.replacingOccurrences(of: "**", with: "")

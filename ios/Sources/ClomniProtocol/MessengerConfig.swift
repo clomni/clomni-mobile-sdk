@@ -28,6 +28,13 @@ package struct MessengerConfig: Sendable, Equatable {
     package let sounds: Bool
     /// The questions the panel shares (GET /faq, SDK 1.0.7): the faq tab and Home's faq card. Off when absent.
     package let faqEnabled: Bool
+    /// What Home is decorated for right now (SDK 1.0.8); nil most of the year. Clomni turns it on, not the panel.
+    package let season: Season?
+
+    package enum Season: String, Sendable, Equatable {
+        /// A garland under the status bar and falling snow.
+        case newYear = "new_year"
+    }
 
     package struct Brand: Sendable, Equatable {
         package let name: String
@@ -172,11 +179,15 @@ package struct MessengerConfig: Sendable, Equatable {
         /// The microphone (`composer.voice`, SDK 1.0.8): false when the panel turned voice messages off. Absent, as
         /// from a server before 1.0.8, it is on.
         package let voice: Bool
+        /// Sending where the user is (`composer.location`, SDK 1.0.8). The other way round from `voice`: absent, it is
+        /// off, until the panel turns it on.
+        package let location: Bool
 
-        package init(attachments: Bool, emoji: Bool, voice: Bool = true) {
+        package init(attachments: Bool, emoji: Bool, voice: Bool = true, location: Bool = false) {
             self.attachments = attachments
             self.emoji = emoji
             self.voice = voice
+            self.location = location
         }
     }
 
@@ -326,7 +337,8 @@ extension MessengerConfig {
         let composer = section(f, "composer")
         self.composer = Composer(attachments: composer.optionalBool("attachments") ?? true,
                                  emoji: composer.optionalBool("emoji") ?? true,
-                                 voice: composer.optionalBool("voice") ?? true)
+                                 voice: composer.optionalBool("voice") ?? true,
+                                 location: composer.optionalBool("location") ?? false)
 
         languages = Languages(f["languages"])
         strings = (f["strings"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
@@ -340,6 +352,7 @@ extension MessengerConfig {
         singleConversation = section(f, "conversation").optionalBool("single") ?? false
         sounds = f.optionalBool("sounds") ?? true
         faqEnabled = section(f, "faq").optionalBool("enabled") ?? false
+        season = f.optionalString("season").flatMap(Season.init(rawValue:))
     }
 
     /// The six colours (and header_text when there), or nil.
