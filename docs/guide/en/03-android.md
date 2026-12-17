@@ -22,7 +22,8 @@ conversation can take photos and videos with the camera and send voice messages:
 - **Sending a location** (from SDK 1.0.8) needs both location permissions, declared by the app. Without them the
   "My location" option does not show, and the SDK says so in the log. The panel has to turn it on too:
   [The Clomni panel](01-panel.md#appearance). The SDK asks for the permission only when the user taps "My location", and
-  reads the location only while that sheet is open, never in the background.
+  reads the location only while that sheet is open, never in the background. When a flow or the AI agent asks for the
+  location, the message has a "Send my location" button that opens the same sheet; it too needs the permissions.
 
 ```xml
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

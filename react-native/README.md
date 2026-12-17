@@ -116,7 +116,8 @@ That app already sets both Info.plist texts, `aps-environment: production`, `UIB
 
 Voice messages and the location without Expo: the app declares them, as a native app does. Without the microphone there
 is no microphone button, without the location no "My location" (which the panel also has to turn on). The iOS location
-text is needed from 1.0.8 in every app. There is nothing to call from JavaScript.
+text is needed from 1.0.8 in every app. There is nothing to call from JavaScript, for the "Send my location" button under a
+flow's or the AI agent's question either.
 
 ```xml
 <!-- android/app/src/main/AndroidManifest.xml -->

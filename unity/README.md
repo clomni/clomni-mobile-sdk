@@ -62,7 +62,7 @@ thread-ində çağırılmalıdır, hadisələr də orada gəlir.
   `<uses-permission android:name="android.permission.RECORD_AUDIO" />`; onsuz mikrofon görünmür.
 - Məkan göndərmək (1.0.8-dən): həmin faylda `android.permission.ACCESS_FINE_LOCATION` və
   `android.permission.ACCESS_COARSE_LOCATION`; onlarsız «Məkanım» görünmür. Seçim paneldə də açılmalıdır. C#-da əlavə
-  çağırış yoxdur.
+  çağırış yoxdur, flow və ya AI əməkdaşın sualı altındakı «Məkanımı göndər» düyməsi üçün də.
 - Bildiriş ikonu: drawable-ı `.androidlib` qovluğuna qoyun (`Assets/Plugins/Android/ClomniRes.androidlib/res/drawable/`)
   və `Clomni.SetNotificationIcon("ic_notification")`.
 
@@ -124,7 +124,7 @@ CocoaPods; until then Android and iOS builds cannot resolve them.
 `POST_NOTIFICATIONS` on Android 13+; voice messages need `RECORD_AUDIO` in `Assets/Plugins/Android/AndroidManifest.xml`
 (and on iOS *Player Settings → Microphone Usage Description*), without which there is no microphone; sending the location
 (from 1.0.8, turned on in the panel) needs `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` there, without which there
-is no "My location"; the notification icon is a drawable in an `.androidlib` folder, named with `SetNotificationIcon`.
+is no "My location", and no "Send my location" button under a flow's or the AI agent's question; the notification icon is a drawable in an `.androidlib` folder, named with `SetNotificationIcon`.
 
 **iOS from 1.0.8**: fill in *Player Settings → iOS → Location Usage Description* (`NSLocationWhenInUseUsageDescription`)
 whether the game sends locations or not: the iOS SDK links CoreLocation, and App Store Connect may send a warning about a

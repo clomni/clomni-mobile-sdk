@@ -20,6 +20,7 @@ Tüm platformlarda aynı:
   Konuşmada harita görünür, dokununca telefonun harita uygulaması açılır. Varsayılan olarak kapalıdır, v2 paneldeki
   **Sending a location** anahtarıyla açılır. Uygulama konum iznini bildirmelidir:
   [Android](03-android.md#gereksinimler), [iOS](04-ios.md#infoplist).
+- Flow ve AI temsilcisi konumu kendisi isteyebilir: mesajın altında konum gönderme düğmesi olur.
 
 **Bir iOS uygulamasını güncellerken `Info.plist`'e `NSLocationWhenInUseUsageDescription` metnini ekleyin**, konum
 göndermeyi açmasanız bile: [iOS → Info.plist](04-ios.md#infoplist).

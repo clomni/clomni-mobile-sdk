@@ -19,6 +19,7 @@ Bütün platformalarda eynidir:
 - İstifadəçi olduğu yeri göndərə bilir: əlavə et menyusunda «Məkanım», xəritədə baxıb təsdiqləyir. Söhbətdə xəritə
   görünür, basanda telefonun xəritə tətbiqi açılır. Susmaya görə söndürülüdür, v2 paneldə «Məkan göndərmə» açarı ilə
   açılır. Tətbiq məkan icazəsini elan etməlidir: [Android](03-android.md#tələblər), [iOS](04-ios.md#infoplist).
+- Flow və AI əməkdaş məkanı özü istəyə bilir: mesajın altında «Məkanımı göndər» düyməsi olur.
 
 **iOS tətbiqində yeniləyəndə `Info.plist`-ə `NSLocationWhenInUseUsageDescription` mətnini əlavə edin**, məkan
 göndərməyi açmasanız da: [iOS → Info.plist](04-ios.md#infoplist).

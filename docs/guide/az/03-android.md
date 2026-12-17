@@ -22,7 +22,8 @@ ilə şəkil və video çəkmək və səsli mesaj göndərmək olar:
 - **Məkan göndərmək** üçün (SDK 1.0.8-dən) tətbiq hər iki məkan icazəsini elan etməlidir. Elan olunmayıbsa, «Məkanım»
   seçimi görünmür və SDK bunu loga yazır. Seçim paneldə də açılmalıdır: [Clomni paneli](01-panel.md#görünüş).
   SDK icazəni yalnız istifadəçi «Məkanım»a basanda soruşur və məkanı yalnız həmin pəncərə açıq olanda oxuyur, arxa
-  fonda heç vaxt.
+  fonda heç vaxt. Flow və ya AI əməkdaş məkanı soruşanda mesajın altında «Məkanımı göndər» düyməsi çıxır və eyni
+  pəncərəni açır; icazə elan olunmayıbsa, o da görünmür.
 
 ```xml
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

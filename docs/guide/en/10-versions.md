@@ -20,6 +20,7 @@ The same on every platform:
   shows the map, and a tap opens the phone's maps. It is off by default; the **Sending a location** switch in the v2
   panel turns it on. The app has to declare the location permission: [Android](03-android.md#requirements),
   [iOS](04-ios.md#infoplist).
+- A flow and the AI agent can ask for the location: the message has a "Send my location" button under it.
 
 **When you update an iOS app, add the `NSLocationWhenInUseUsageDescription` text to `Info.plist`**, even if you do not
 turn on sending a location: [iOS → Info.plist](04-ios.md#infoplist).

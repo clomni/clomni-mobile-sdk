@@ -178,6 +178,10 @@ publish, and users can send where they are with "My location" in the attachment 
 declare the location permission for it: [Android](03-android.md#requirements), [iOS](04-ios.md#infoplist). Without the
 permission, or with the switch off, the option is not shown.
 
+You can also ask for the location. In a flow, give the question step the answer type "Location": the question then has a
+"Send my location" button under it, which opens the same map. The AI agent asks this way too when it needs the place. In an
+SDK before 1.0.8, or an app that does not declare the permission, the question is plain text without the button.
+
 ### Flows
 
 ![Flows](../images/panel-flows-en.png)

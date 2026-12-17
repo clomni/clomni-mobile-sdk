@@ -22,6 +22,8 @@ konuşmada kamerayla fotoğraf ve video çekmek ve sesli mesaj göndermek mümk�
 - **Konum göndermek** için (SDK 1.0.8'den itibaren) uygulama iki konum iznini de bildirmelidir. Bildirilmemişse konum
   seçeneği görünmez ve SDK bunu loga yazar. Özellik panelde de açılmalıdır: [Clomni paneli](01-panel.md#appearance).
   SDK izni yalnızca kullanıcı bu seçeneğe dokununca ister ve konumu yalnızca o pencere açıkken okur, arka planda asla.
+  Flow veya AI temsilcisi konumu sorduğunda mesajın altında konum gönderme düğmesi çıkar ve aynı pencereyi açar; izinler
+  bildirilmemişse o da görünmez.
 
 ```xml
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

@@ -11,6 +11,9 @@ until the panel turns it on, and the app declares the permission: `ACCESS_FINE_L
 the Android manifest, `NSLocationWhenInUseUsageDescription` in `Info.plist`. The Expo plugin has
 `locationPermission` for both.
 
+A flow or the AI agent can ask for it: the message has a "Send my location" button under it that opens the same map. There
+is nothing to call.
+
 **Add the iOS text when you update, with the option on or off**: the iOS SDK 1.0.8 links CoreLocation, and App Store
 Connect may send a warning about a build without it.
 

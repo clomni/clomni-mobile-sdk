@@ -177,6 +177,10 @@ mesaj göndərə bilər. Köhnə SDK-lı tətbiqdə mikrofon görünür, amma se
 etməlidir: [Android](03-android.md#tələblər), [iOS](04-ios.md#infoplist). Elan olunmayıbsa və ya açar söndürülübsə,
 seçim görünmür.
 
+Məkanı siz də istəyə bilərsiniz. Flow-da «Sual» addımının cavab növünü «Məkan» seçin: sualın altında «Məkanımı göndər»
+düyməsi çıxır, basanda eyni xəritə açılır. AI əməkdaş da lazım olanda məkanı belə soruşur. SDK-nın 1.0.8-dən əvvəlki
+versiyalarında və icazəsi elan olunmayan tətbiqdə sual düyməsiz, adi mətn kimi görünür.
+
 ### Flow-lar
 
 ![Flow-lar bölməsi](../images/panel-flows-az.png)

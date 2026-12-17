@@ -178,6 +178,10 @@ yayınlarsanız kullanıcı ek menüsündeki konum seçeneğiyle bulunduğu yeri
 için uygulama konum iznini bildirmelidir: [Android](03-android.md#gereksinimler), [iOS](04-ios.md#infoplist). İzin
 bildirilmemişse veya anahtar kapalıysa seçenek görünmez.
 
+Konumu siz de isteyebilirsiniz. Flow'da soru adımının cevap türünü «Location» seçin: sorunun altında konum gönderme düğmesi
+çıkar, dokununca aynı harita açılır. AI temsilcisi de gerektiğinde konumu böyle sorar. 1.0.8'den önceki SDK'larda ve izni
+bildirmeyen uygulamada soru düğmesiz, düz metin olarak görünür.
+
 ### Flows
 
 ![Flows](../images/panel-flows-en.png)

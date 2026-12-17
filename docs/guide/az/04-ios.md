@@ -53,7 +53,8 @@ pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git'
 - `NSCameraUsageDescription` yoxdursa, Messenger kamera seçimini göstərmir.
 - `NSMicrophoneUsageDescription` yoxdursa, mikrofon düyməsi görünmür (səsli mesaj SDK 1.0.2-dən).
 - `NSLocationWhenInUseUsageDescription` yoxdursa, «Məkanım» seçimi görünmür (məkan göndərmək SDK 1.0.8-dən). SDK icazəni
-  yalnız istifadəçi bu seçimə basanda soruşur.
+  yalnız istifadəçi bu seçimə basanda soruşur. Flow və ya AI əməkdaş məkanı soruşanda mesajın altında «Məkanımı göndər»
+  düyməsi çıxır və eyni pəncərəni açır; bu mətn yoxdursa, o da görünmür.
 
 > **1.0.8-ə keçəndə `NSLocationWhenInUseUsageDescription` mətnini mütləq yazın**, məkan göndərməyi açmasanız da. SDK
 > 1.0.8-dən iOS-un CoreLocation kitabxanasını işlədir və mətn olmasa, App Store Connect build üçün xəbərdarlıq göndərə

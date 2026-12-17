@@ -620,6 +620,9 @@ plugin-in `locationPermission` parametri.
 <string>Olduğunuz yeri dəstəyə göndərmək üçün</string>
 ```
 
+Flow və AI əməkdaş məkanı özü istəyəndə mesajın altında «Məkanımı göndər» düyməsi çıxır və eyni pəncərəni açır. Bunun da
+kodda çağırışı yoxdur; icazə elan olunmayıbsa, mesaj düyməsiz görünür.
+
 SDK icazəni istifadəçi seçimə basanda soruşur, məkanı yalnız həmin pəncərə açıq olanda oxuyur, arxa fonda heç vaxt.
 **iOS mətni SDK 1.0.8 işlədən hər tətbiqdə lazımdır**, seçim açıq olsa da, olmasa da: SDK CoreLocation-u işlədir və mətn
 olmasa, App Store Connect build üçün xəbərdarlıq göndərə bilər.

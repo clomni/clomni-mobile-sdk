@@ -618,6 +618,9 @@ the plugin's `locationPermission`.
 <string>To send your location to support</string>
 ```
 
+When a flow or the AI agent asks for the location, the message has a "Send my location" button under it that opens the same
+sheet. Nothing to call for it either; without the declared permission the message has no button.
+
 The SDK asks for the permission when the user taps the option, reads the location only while that sheet is open and never
 in the background. **The iOS text is needed in every app that uses SDK 1.0.8**, with the option on or off: the SDK links
 CoreLocation, and App Store Connect may send a warning about a build without the text.

@@ -54,7 +54,8 @@ Kullanıcılar konuşmada fotoğraf gönderebilir. iOS'un erişim isterken göst
 - `NSCameraUsageDescription` yoksa Messenger kamera seçeneğini göstermez.
 - `NSMicrophoneUsageDescription` yoksa mikrofon düğmesi görünmez (sesli mesaj SDK 1.0.2 ile gelir).
 - `NSLocationWhenInUseUsageDescription` yoksa konum seçeneği görünmez (konum göndermek SDK 1.0.8 ile gelir). SDK izni
-  yalnızca kullanıcı bu seçeneğe dokununca ister.
+  yalnızca kullanıcı bu seçeneğe dokununca ister. Flow veya AI temsilcisi konumu sorduğunda mesajın altında konum gönderme
+  düğmesi çıkar ve aynı pencereyi açar; bu metin yoksa o da görünmez.
 
 > **1.0.8'e geçerken `NSLocationWhenInUseUsageDescription` metnini mutlaka ekleyin**, konum göndermeyi açmasanız bile.
 > SDK 1.0.8'den itibaren iOS'un CoreLocation kitaplığını kullanır ve bu metin olmadan App Store Connect build için uyarı

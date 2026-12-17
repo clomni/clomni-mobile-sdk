@@ -32,7 +32,8 @@ class MainActivity : FlutterFragmentActivity()
 ```
 
 Voice messages and the location: the app declares them. Without the microphone there is no microphone button, without the
-location no "My location" (SDK 1.0.8; the panel also has to turn it on). There is nothing to call from Dart.
+location no "My location" (SDK 1.0.8; the panel also has to turn it on). There is nothing to call from Dart, for the
+"Send my location" button under a flow's or the AI agent's question either.
 
 ```xml
 <!-- android/app/src/main/AndroidManifest.xml -->
