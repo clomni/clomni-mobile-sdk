@@ -113,5 +113,14 @@ final class Release108MessengerTests: XCTestCase {
             try Snapshot.assert(image, named: "rich-text" + (dark ? "-dark" : "-light"))
         }
     }
+
+    // MARK: - The address under Home
+
+    func testPoweredByNamesTheApp() {
+        let query = URLComponents(url: PoweredByView.url, resolvingAgainstBaseURL: false)?.queryItems
+        XCTAssertEqual(query?.first { $0.name == "utm_source" }?.value, "mobile_sdk")
+        XCTAssertEqual(query?.first { $0.name == "utm_content" }?.value, "ios")
+        XCTAssertEqual(query?.first { $0.name == "utm_campaign" }?.value, Bundle.main.bundleIdentifier)
+    }
 }
 #endif

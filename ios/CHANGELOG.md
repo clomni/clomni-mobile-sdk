@@ -30,6 +30,8 @@ lists the precise location: linked to the user, for the app's functionality, not
 At New Year, while it is on in Clomni, Home has a garland under the status bar and snow behind the greeting, drawn in
 code. It moves only while Home is on the screen, and with Reduce Motion it stands still. Without it nothing changes.
 
+«Powered by Clomni» opens clomni.ai with the app's bundle id in the address (`utm_campaign`); nothing about the user.
+
 Each news item is a card of its own, on Home and in the news list, 12 pt apart, with «Hamısı» under them on Home, as on
 Android. All of them used to be in one card with nothing between them, and two items read as one.
 

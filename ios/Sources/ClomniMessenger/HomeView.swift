@@ -441,9 +441,9 @@ struct HomeCardsView: View {
 
 /// "Powered by" 11 text_muted and Clomni's wordmark 14 high at 85% after it, the dark one on a light screen and the
 /// white one on a dark screen (DESIGN-PASS-3 H3): the operator's own files, only shrunk. A tap opens clomni.ai, through
-/// the app's `onLink` when it has one.
+/// the app's `onLink` when it has one; the address says which app the visitor comes from (`PoweredByLink`, SDK 1.0.8).
 struct PoweredByView: View {
-    static let url = URL(string: "https://clomni.ai")!
+    static let url = PoweredByLink.url(bundleId: Bundle.main.bundleIdentifier)
     let text: String
     let theme: ClomniTheme
     @Environment(\.openURL) private var openURL
