@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
       - name: Version
         env:
@@ -58,12 +58,15 @@ jobs:
       - run: npm test -- --ci
       - name: Pack
         run: npm pack --dry-run
+      # Trusted publishing: the package's Trusted Publisher on npmjs.com names this repository and this file, and npm
+      # (11.5.1 or later, so Node 24) trades the job's OIDC token for a one-time publish token. NPM_TOKEN is only a
+      # fallback for a package without a Trusted Publisher; the token of 8 Oct 2026 was refused on 20 Dec (E404).
       - name: Publish
         if: inputs.publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          [ -n "$NODE_AUTH_TOKEN" ] || { echo "NPM_TOKEN is not set"; exit 1; }
+          npm --version
           npm publish --access public --provenance
       - name: Dry run
         if: ${{ !inputs.publish }}
