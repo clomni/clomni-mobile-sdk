@@ -51,6 +51,7 @@ void main() {
       await Clomni.loginUser(const ClomniUser(email: 'aysel@example.com'));
       await Clomni.loginUnidentifiedUser();
       await Clomni.updateUser(name: 'Aysel Məmmədova', customAttributes: {'plan': 'premium', 'rides': 18});
+      await Clomni.updateUser(email: 'aysel@example.com', phone: '+994501234567');
       await Clomni.setLogLevel(ClomniLogLevel.debug);
       await Clomni.setTypeface('Montserrat');
       await Clomni.setTypeface(null);
@@ -72,7 +73,20 @@ void main() {
         ['loginUser', {'user': {'userId': '5', 'email': 'aysel@example.com', 'name': 'Aysel'}, 'userHash': 'a1b2'}],
         ['loginUser', {'user': {'email': 'aysel@example.com'}, 'userHash': null}],
         ['loginUnidentifiedUser', null],
-        ['updateUser', {'name': 'Aysel Məmmədova', 'language': null, 'customAttributes': {'plan': 'premium', 'rides': 18}}],
+        ['updateUser', {
+          'name': 'Aysel Məmmədova',
+          'email': null,
+          'phone': null,
+          'language': null,
+          'customAttributes': {'plan': 'premium', 'rides': 18}
+        }],
+        ['updateUser', {
+          'name': null,
+          'email': 'aysel@example.com',
+          'phone': '+994501234567',
+          'language': null,
+          'customAttributes': null
+        }],
         ['setLogLevel', 'debug'],
         ['setTypeface', 'Montserrat'],
         ['setTypeface', null],
@@ -101,11 +115,13 @@ void main() {
       await Clomni.startFlow('ride_problem', data: {'amount': double.nan});
       await Clomni.updateUser(customAttributes: {'nested': {1: 'not a string key'}});
       await Clomni.updateUser();
+      await Clomni.updateUser(email: ' ', phone: '');
       expect(calls, isEmpty);
       expect(logged, [
         '[Clomni] startFlow: data holds something JSON cannot carry',
         '[Clomni] startFlow: data holds something JSON cannot carry',
         '[Clomni] updateUser: customAttributes hold something JSON cannot carry',
+        '[Clomni] updateUser: nothing to change',
         '[Clomni] updateUser: nothing to change',
       ]);
     });

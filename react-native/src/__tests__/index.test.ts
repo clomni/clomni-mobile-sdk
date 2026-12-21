@@ -39,6 +39,7 @@ describe('calls reach the native SDK', () => {
     Clomni.loginUnidentifiedUser();
     Clomni.updateUser({ name: 'Aysel Məmmədova', customAttributes: { plan: 'premium', rides: 18 } });
     Clomni.updateUser({ language: 'az' });
+    Clomni.updateUser({ email: 'aysel@example.com', phone: '+994501234567' });
     Clomni.setLogLevel('debug');
     Clomni.setTypeface('Montserrat');
     Clomni.setTypeface(null);
@@ -61,8 +62,9 @@ describe('calls reach the native SDK', () => {
       ['loginUser', { userId: '5', email: 'aysel@example.com', name: 'Aysel' }, 'a1b2'],
       ['loginUser', { email: 'aysel@example.com' }, null],
       ['loginUnidentifiedUser'],
-      ['updateUser', 'Aysel Məmmədova', null, { plan: 'premium', rides: 18 }],
-      ['updateUser', null, 'az', null],
+      ['updateUser', 'Aysel Məmmədova', null, null, null, { plan: 'premium', rides: 18 }],
+      ['updateUser', null, null, null, 'az', null],
+      ['updateUser', null, 'aysel@example.com', '+994501234567', null, null],
       ['setLogLevel', 'debug'],
       ['setTypeface', 'Montserrat'],
       ['setTypeface', null],
@@ -88,6 +90,7 @@ describe('calls reach the native SDK', () => {
     Clomni.startFlow('ride_problem', { nested: { call: (() => 1) as never } });
     Clomni.updateUser({ customAttributes: { at: new Date() as never } });
     Clomni.updateUser({});
+    Clomni.updateUser({ email: ' ', phone: '' });
     expect(calls()).toEqual([]);
     expect(errors).toHaveBeenCalledWith('[Clomni] startFlow: data holds something JSON cannot carry');
     expect(errors).toHaveBeenCalledWith('[Clomni] updateUser: customAttributes hold something JSON cannot carry');

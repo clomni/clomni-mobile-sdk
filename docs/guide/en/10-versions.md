@@ -1,5 +1,28 @@
 # Versions
 
+## 1.0.9
+
+| Package | Version |
+|---|---|
+| Android `ai.clomni:messenger` | 1.0.9 |
+| iOS `ClomniMessenger` | 1.0.9 |
+| React Native `@clomni/react-native` | 1.0.9 |
+| Flutter `clomni_flutter` | 1.0.9 |
+| Unity | tag `unity-1.0.9` |
+
+The same on every platform:
+- `updateUser` takes the user's email and phone too: `email`, `phone`. They go to the user's contact in Clomni. A blank
+  one clears nothing. The email of a user known by their email (no `userId`) does not change.
+- When `loginUser` is called again for the same user, the session stays the same, but a name, email or phone Clomni
+  does not have yet goes to the server at once. In 1.0.8 and older they stayed on the device and reached the panel
+  only after the user logged out and in again. At the first login after the update the SDK sends them once, so the
+  contacts of existing users are completed too.
+
+Nothing has to change in the code. To update, set the version to 1.0.9: Android `ai.clomni:messenger:1.0.9`, iOS
+1.0.9, React Native `@clomni/react-native@1.0.9`, Flutter `clomni_flutter: ^1.0.9`, Unity `#unity-1.0.9`. Call
+`updateUser(name, email)` when the profile is filled in or changes, and give `loginUser` the name and email when the
+app starts: [Changing the user's details](02-identity.md).
+
 ## 1.0.8
 
 | Package | Version |

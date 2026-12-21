@@ -45,7 +45,7 @@ Analitika.
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("ai.clomni:messenger:1.0.8")
+    implementation("ai.clomni:messenger:1.0.9")
 }
 ```
 

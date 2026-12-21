@@ -60,7 +60,9 @@ class Clomni {
       methods.invokeMethod('setup', {'appId': appId, 'apiKey': apiKey, 'region': region});
 
   /// The app's logged-in user. [userHash] is hex(HMAC-SHA256(identity_secret, userId)), computed on the app's server;
-  /// identity_secret never goes into the app.
+  /// identity_secret never goes into the app. Logging in the same user again keeps their session; a name, email or
+  /// phone the panel does not have yet is sent then (SDK 1.0.9), so calling it at every app start keeps the contact
+  /// up to date.
   static Future<void> loginUser(ClomniUser user, {String? userHash}) =>
       methods.invokeMethod('loginUser', {'user': user.toMap(), 'userHash': userHash});
 
@@ -68,12 +70,29 @@ class Clomni {
   static Future<void> loginUnidentifiedUser() => methods.invokeMethod('loginUnidentifiedUser');
 
   /// Changes only what is given; [customAttributes] are merged with the user's. [language] is "az", "en" or "ru".
-  static Future<void> updateUser({String? name, String? language, Map<String, Object?>? customAttributes}) async {
+  /// [email] and [phone] (SDK 1.0.9) go to the user's contact in the panel; a blank one is ignored.
+  static Future<void> updateUser({
+    String? name,
+    String? email,
+    String? phone,
+    String? language,
+    Map<String, Object?>? customAttributes,
+  }) async {
     if (customAttributes != null && !_isJson(customAttributes)) {
       return _log('updateUser: customAttributes hold something JSON cannot carry');
     }
-    if (name == null && language == null && customAttributes == null) return _log('updateUser: nothing to change');
-    await methods.invokeMethod('updateUser', {'name': name, 'language': language, 'customAttributes': customAttributes});
+    final mail = email?.trim().isEmpty == true ? null : email;
+    final number = phone?.trim().isEmpty == true ? null : phone;
+    if (name == null && mail == null && number == null && language == null && customAttributes == null) {
+      return _log('updateUser: nothing to change');
+    }
+    await methods.invokeMethod('updateUser', {
+      'name': name,
+      'email': mail,
+      'phone': number,
+      'language': language,
+      'customAttributes': customAttributes,
+    });
   }
 
   /// Ends the session and deletes the messenger's data on this device; call it when the app's user logs out.

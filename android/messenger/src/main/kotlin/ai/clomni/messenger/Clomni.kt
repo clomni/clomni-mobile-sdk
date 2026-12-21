@@ -82,7 +82,9 @@ public object Clomni {
 
     /**
      * The app's logged-in user. [userHash] is hex(HMAC-SHA256(identity_secret, userId)), computed on the app's
-     * server, never in the app. Conversations of an anonymous visitor on this device move to the user.
+     * server, never in the app. Conversations of an anonymous visitor on this device move to the user. Logging in
+     * the same user again keeps their session; a name, email or phone the panel does not have yet is sent then
+     * (SDK 1.0.9), so calling it at every app start keeps the contact up to date.
      */
     @JvmStatic
     public fun loginUser(user: ClomniUser, userHash: String?) {
@@ -101,13 +103,23 @@ public object Clomni {
 
     /**
      * Changes only what is given; [customAttributes] (strings, numbers, booleans, lists and maps of them) are merged
-     * with the user's existing ones. [language] is "az", "en" or "ru".
+     * with the user's existing ones. [language] is "az", "en" or "ru". [email] and [phone] (SDK 1.0.9) go to the
+     * user's contact in the panel; a blank one is ignored. The email of a user logged in by email alone (no userId)
+     * identifies them and cannot change.
      */
     @JvmStatic
     @JvmOverloads
-    public fun updateUser(name: String? = null, language: String? = null, customAttributes: Map<String, Any?>? = null) {
+    public fun updateUser(
+        name: String? = null,
+        language: String? = null,
+        customAttributes: Map<String, Any?>? = null,
+        email: String? = null,
+        phone: String? = null,
+    ) {
         val fields = LinkedHashMap<String, JsonElement>()
         name?.let { fields["name"] = JsonPrimitive(it) }
+        email?.trim()?.takeIf { it.isNotEmpty() }?.let { fields["email"] = JsonPrimitive(it) }
+        phone?.trim()?.takeIf { it.isNotEmpty() }?.let { fields["phone"] = JsonPrimitive(it) }
         language?.let { fields["language"] = JsonPrimitive(it) }
         if (customAttributes != null) {
             fields["custom_attributes"] = try {

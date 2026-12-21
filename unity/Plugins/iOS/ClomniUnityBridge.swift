@@ -44,9 +44,11 @@ public func clomniLoginUnidentifiedUser() {
 }
 
 @_cdecl("clomni_update_user")
-public func clomniUpdateUser(_ name: UnsafePointer<CChar>?, _ language: UnsafePointer<CChar>?,
+public func clomniUpdateUser(_ name: UnsafePointer<CChar>?, _ email: UnsafePointer<CChar>?,
+                             _ phone: UnsafePointer<CChar>?, _ language: UnsafePointer<CChar>?,
                              _ customAttributes: UnsafePointer<CChar>?) {
-    Clomni.updateUser(name: text(name), language: text(language), customAttributes: object(customAttributes))
+    Clomni.updateUser(name: text(name), email: text(email), phone: text(phone), language: text(language),
+                      customAttributes: object(customAttributes))
 }
 
 @_cdecl("clomni_logout")

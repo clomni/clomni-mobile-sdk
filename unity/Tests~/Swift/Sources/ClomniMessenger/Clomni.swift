@@ -32,7 +32,8 @@ public enum Clomni {
     public static func setTypeface(_ familyName: String?) {}
     public static func shouldShowForeground(_ userInfo: [AnyHashable: Any]) -> Bool { fatalError() }
     public static func startFlow(_ event: String, data: [String: Any] = [:], openMessenger: Bool = false, source: String? = nil) {}
-    public static func updateUser(name: String? = nil, language: String? = nil, customAttributes: [String: Any]? = nil) {}
+    public static func updateUser(name: String? = nil, email: String? = nil, phone: String? = nil, language: String? = nil,
+                                  customAttributes: [String: Any]? = nil) {}
 }
 
 public enum ClomniLogLevel: Sendable, Equatable { case debug, error, info, none, warning }

@@ -200,29 +200,40 @@ Clomni.LoginUser(new ClomniUser { UserId = "12345", Email = "aysel@example.com",
 
 ### Изменение данных пользователя
 
-`updateUser` меняет имя, язык (`az`, `en`, `ru`) или пользовательские атрибуты вошедшего пользователя. Меняются
-только переданные поля. Пользовательские атрибуты объединяются с теми, что уже есть в Clomni, и операторы видят их на
-боковой панели диалога.
+`updateUser` меняет имя, email и телефон (с SDK 1.0.9), язык (`az`, `en`, `ru`) или пользовательские атрибуты
+вошедшего пользователя. Меняются только переданные поля, пустая строка ничего не стирает. Имя, email и телефон
+записываются в контакт пользователя в Clomni. Email пользователя, которого узнают по email (без `userId`), не
+меняется. Пользовательские атрибуты объединяются с теми, что уже есть в Clomni, и операторы видят их на боковой панели
+диалога.
 
 ```kotlin
 Clomni.updateUser(language = "az", customAttributes = mapOf("plan" to "premium"))
+Clomni.updateUser(name = "Aysel Məmmədova", email = "aysel@example.com", phone = "+994501234567")
 ```
 
 ```swift
 Clomni.updateUser(language: "az", customAttributes: ["plan": "premium"])
+Clomni.updateUser(name: "Aysel Məmmədova", email: "aysel@example.com", phone: "+994501234567")
 ```
 
 ```ts
 Clomni.updateUser({ language: 'az', customAttributes: { plan: 'premium' } });
+Clomni.updateUser({ name: 'Aysel Məmmədova', email: 'aysel@example.com', phone: '+994501234567' });
 ```
 
 ```dart
 await Clomni.updateUser(language: 'az', customAttributes: {'plan': 'premium'});
+await Clomni.updateUser(name: 'Aysel Məmmədova', email: 'aysel@example.com', phone: '+994501234567');
 ```
 
 ```csharp
 Clomni.UpdateUser(language: "az", customAttributes: new Dictionary<string, object> { ["plan"] = "premium" });
+Clomni.UpdateUser(name: "Aysel Məmmədova", email: "aysel@example.com", phone: "+994501234567");
 ```
+
+Приложение может вызывать `loginUser` с тем же пользователем при каждом запуске: сессия остаётся прежней. С SDK 1.0.9
+имя, email или телефон, которых в Clomni ещё нет, при этом тоже уходят на сервер, и контакт всегда полный. В 1.0.8 и
+старше такое изменение оставалось на устройстве.
 
 ## Выход
 

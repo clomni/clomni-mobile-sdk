@@ -12,6 +12,10 @@ export type ClomniUser = {
 /** For `Clomni.updateUser`: only what is given changes; `customAttributes` are merged with the user's. */
 export type ClomniUserUpdate = {
   name?: string;
+  /** SDK 1.0.9: goes to the user's contact in the panel; a blank one is ignored. */
+  email?: string;
+  /** SDK 1.0.9: goes to the user's contact in the panel; a blank one is ignored. */
+  phone?: string;
   /** "az", "en" or "ru". */
   language?: string;
   customAttributes?: Record<string, JsonValue>;
@@ -141,7 +145,9 @@ export const Clomni = {
 
   /**
    * The app's logged-in user. `userHash` is hex(HMAC-SHA256(identity_secret, userId)), computed on the app's server;
-   * identity_secret never goes into the app.
+   * identity_secret never goes into the app. Logging in the same user again keeps their session; a name, email or
+   * phone the panel does not have yet is sent then (SDK 1.0.9), so calling it at every app start keeps the contact
+   * up to date.
    */
   loginUser(user: ClomniUser, userHash?: string | null): void {
     native().loginUser({ ...user }, userHash ?? null);
@@ -154,13 +160,15 @@ export const Clomni = {
 
   updateUser(update: ClomniUserUpdate): void {
     const { name, language, customAttributes } = update;
+    const email = update.email?.trim() ? update.email : undefined;
+    const phone = update.phone?.trim() ? update.phone : undefined;
     if (customAttributes !== undefined && !isJson(customAttributes)) {
       return console.error('[Clomni] updateUser: customAttributes hold something JSON cannot carry');
     }
-    if (name === undefined && language === undefined && customAttributes === undefined) {
+    if ([name, email, phone, language, customAttributes].every((value) => value === undefined)) {
       return warn('updateUser: nothing to change');
     }
-    native().updateUser(name ?? null, language ?? null, customAttributes ?? null);
+    native().updateUser(name ?? null, email ?? null, phone ?? null, language ?? null, customAttributes ?? null);
   },
 
   /** Ends the session and deletes the messenger's data on this device; call it when the app's user logs out. */

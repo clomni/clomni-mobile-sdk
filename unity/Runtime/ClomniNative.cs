@@ -10,7 +10,7 @@ namespace ClomniMessenger
         void Initialize(string appId, string apiKey, string region);
         void LoginUser(ClomniUser user, string userHash);
         void LoginUnidentifiedUser();
-        void UpdateUser(string name, string language, IDictionary<string, object> customAttributes);
+        void UpdateUser(string name, string email, string phone, string language, IDictionary<string, object> customAttributes);
         void Logout();
         void SetLogLevel(ClomniLogLevel level);
         void SetTypeface(string familyName);

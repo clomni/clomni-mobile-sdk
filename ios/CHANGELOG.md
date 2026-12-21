@@ -1,5 +1,15 @@
 # ClomniMessenger for iOS — changelog
 
+## 1.0.9
+
+- `updateUser` takes the user's email and phone too (`Clomni.updateUser(name:email:phone:language:customAttributes:)`, every one optional, so
+  existing calls compile as they are). They go to the user's contact in the panel; a blank
+  one is ignored. The email of a user logged in by email alone (no user id) identifies them and does not change.
+- `loginUser` for the user already logged in keeps the session as before, and now also sends a name, email or phone
+  the server has not been told yet, in the background (`PATCH /users/me`). 1.0.8 and older kept such a change on the
+  device until the next new session, so a contact stayed without the name or email the app had given. After the
+  update the first login sends them once; a refused value is not sent again at every login, an offline one is.
+
 ## 1.0.8
 
 A news item and a FAQ answer read their text a line at a time: `## ` is a heading, `- ` a bullet, `1. ` a numbered

@@ -1,5 +1,29 @@
 # Sürümler
 
+## 1.0.9
+
+| Paket | Sürüm |
+|---|---|
+| Android `ai.clomni:messenger` | 1.0.9 |
+| iOS `ClomniMessenger` | 1.0.9 |
+| React Native `@clomni/react-native` | 1.0.9 |
+| Flutter `clomni_flutter` | 1.0.9 |
+| Unity | `unity-1.0.9` etiketi |
+
+Tüm platformlarda aynıdır:
+- `updateUser` kullanıcının e-postasını ve telefonunu da alır: `email`, `phone`. Bunlar Clomni'de kullanıcının
+  kişi kaydına yazılır. Boş metin hiçbir şeyi silmez. E-postasıyla tanınan kullanıcının (`userId` olmadan) e-postası
+  değişmez.
+- Aynı kullanıcı için `loginUser` yeniden çağrıldığında oturum aynı kalır, ancak Clomni'nin henüz bilmediği ad,
+  e-posta veya telefon hemen sunucuya gider. 1.0.8 ve daha eski sürümlerde bunlar yalnızca cihazda kalıyor ve kullanıcı
+  çıkış yapıp yeniden giriş yapana kadar panele ulaşmıyordu. Güncellemeden sonraki ilk girişte SDK bunları bir kez
+  gönderir, böylece mevcut kullanıcıların kişi kayıtları da tamamlanır.
+
+Kodda değiştirilmesi gereken bir şey yok. Güncellemek için sürümü 1.0.9 yapın: Android `ai.clomni:messenger:1.0.9`,
+iOS 1.0.9, React Native `@clomni/react-native@1.0.9`, Flutter `clomni_flutter: ^1.0.9`, Unity `#unity-1.0.9`. Profil
+doldurulduğunda veya değiştiğinde `updateUser(name, email)` çağırın, uygulama açıldığında ise `loginUser`'a adı ve
+e-postayı verin: [Kullanıcı bilgilerini değiştirmek](02-identity.md).
+
 ## 1.0.8
 
 | Paket | Sürüm |

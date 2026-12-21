@@ -16,7 +16,13 @@ export interface Spec extends TurboModule {
   setup(appId: string, apiKey: string, region: string): void;
   loginUser(user: Object, userHash: string | null): void;
   loginUnidentifiedUser(): void;
-  updateUser(name: string | null, language: string | null, customAttributes: Object | null): void;
+  updateUser(
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    language: string | null,
+    customAttributes: Object | null,
+  ): void;
   logout(): void;
   setLogLevel(level: string): void;
   setTypeface(familyName: string | null): void;

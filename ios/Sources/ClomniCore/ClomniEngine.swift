@@ -184,6 +184,10 @@ package actor ClomniEngine {
         guard session.sessionToken != previous?.sessionToken else {
             // The same session under a new name: Home greets them by it at once (G6).
             if await userName != previousName { notify(.session) }
+            // What the server has not been told (a new name, email or phone; after an update from 1.0.8 all of them,
+            // once) goes as updateUser would, without holding up the login.
+            let unsent = await api.unsentDetails()
+            if !unsent.isEmpty { Task { await self.sendDetails(unsent) } }
             return deliverNow()
         }
         // Another identified user's conversations are not this one's.
@@ -915,6 +919,19 @@ package actor ClomniEngine {
     }
 
     // MARK: - User, push, flows
+
+    /// A login's details for the same person (SDK 1.0.9). Offline: the next login tries again.
+    private func sendDetails(_ details: [String: String]) async {
+        do {
+            _ = try await api.updateUser(details.mapValues(JSONValue.string))
+        } catch {
+            // Refused for good (an email the server does not take): not again at every login.
+            if case .server(let status, _) = error as? ClomniError, (400..<500).contains(status), status != 401, status != 429 {
+                await api.noteSent(details)
+            }
+            ClomniLog.warning("loginUser: the user's name, email or phone did not reach the server: \(error)")
+        }
+    }
 
     /// Only the fields given change; `custom_attributes` are merged on the server.
     package func updateUser(_ fields: [String: JSONValue]) async throws -> MobileUser {

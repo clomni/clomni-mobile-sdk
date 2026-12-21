@@ -69,8 +69,8 @@ internal class ClomniModuleImpl(
 
     fun loginUnidentifiedUser() = Clomni.loginUnidentifiedUser()
 
-    fun updateUser(name: String?, language: String?, customAttributes: ReadableMap?) {
-        Clomni.updateUser(name, language, customAttributes?.toHashMap())
+    fun updateUser(name: String?, email: String?, phone: String?, language: String?, customAttributes: ReadableMap?) {
+        Clomni.updateUser(name, language, customAttributes?.toHashMap(), email, phone)
     }
 
     fun setLogLevel(level: String) {

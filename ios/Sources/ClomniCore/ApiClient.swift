@@ -72,6 +72,23 @@ extension SessionIdentity {
 }
 
 extension UserIdentity {
+    /// The name, email and phone that `sent` does not hold yet (SDK 1.0.9). A blank one is none: it never clears what
+    /// the server has. The email only for a user with a user_id: the email of a user known by it identifies them and
+    /// cannot change there.
+    func unsent(since sent: UserIdentity?) -> [String: String] {
+        func clean(_ value: String?) -> String? {
+            guard let text = value?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+            return text
+        }
+        var details: [String: String] = [:]
+        if let name = clean(name), name != clean(sent?.name) { details["name"] = name }
+        if userId != nil, let email = clean(email)?.lowercased(), email != clean(sent?.email)?.lowercased() {
+            details["email"] = email
+        }
+        if let phone = clean(phone), phone != clean(sent?.phone) { details["phone"] = phone }
+        return details
+    }
+
     /// What the server knows the user by: user_id, else the email (lower case, trimmed).
     var key: String? {
         userId ?? email.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
@@ -110,6 +127,7 @@ actor ApiClient {
     private enum Key {
         static let session = "session"
         static let identity = "identity"
+        static let sentProfile = "sent_profile"
         static let anonymousId = "anonymous_id"
         static let deviceId = "device_id"
     }
@@ -123,6 +141,10 @@ actor ApiClient {
     // From the keychain on first use, on the actor (see ClomniEngine).
     private(set) lazy var session: MobileSession? = vault.value(MobileSession.self, for: Key.session)
     private(set) lazy var identity: SessionIdentity? = vault.value(SessionIdentity.self, for: Key.identity)
+    /// The name, email and phone the server was last told (SDK 1.0.9): by opening the session, by `updateUser`, or by
+    /// a login of the same person. None after an update from 1.0.8, which kept them on the device only: the next
+    /// login sends them once.
+    private(set) lazy var sentProfile: UserIdentity? = vault.value(UserIdentity.self, for: Key.sentProfile)
     private var renewal: Task<Void, Error>?
 
     init(configuration: ApiConfiguration, transport: HTTPTransport, vault: SecureStore, time: TimeSource) {
@@ -151,6 +173,7 @@ actor ApiClient {
         ClomniLog.debug("session opened for \(session.anonymous ? "an anonymous visitor" : "user \(session.userId)")")
         self.identity = identity
         vault.setValue(identity, for: Key.identity)
+        if case .user(let user, _) = identity { keepSent(user) } else { keepSent(nil) }
         vault.setValue(session.anonymous ? session.userId : nil, for: Key.anonymousId)
         return session
     }
@@ -162,7 +185,8 @@ actor ApiClient {
         }
         session = nil
         identity = nil
-        for key in [Key.session, Key.identity, Key.anonymousId] {
+        sentProfile = nil
+        for key in [Key.session, Key.identity, Key.sentProfile, Key.anonymousId] {
             vault.write(nil, for: key)
         }
     }
@@ -177,6 +201,29 @@ actor ApiClient {
             return try await validSession()
         }
         return try await open(identity)
+    }
+
+    /// What the logged-in user's name, email and phone hold that the server has not been told (SDK 1.0.9), for
+    /// `PATCH users/me` when the same person logs in again. Empty for an anonymous visitor.
+    func unsentDetails() -> [String: String] {
+        guard case .user(let user, _) = identity else { return [:] }
+        return user.unsent(since: sentProfile)
+    }
+
+    /// `details` (name, email, phone) reached the server.
+    func noteSent(_ details: [String: String]) {
+        let known = details.filter { ["name", "email", "phone"].contains($0.key) }
+        guard !known.isEmpty else { return }
+        var sent = sentProfile ?? UserIdentity()
+        sent.name = known["name"] ?? sent.name
+        sent.email = known["email"] ?? sent.email
+        sent.phone = known["phone"] ?? sent.phone
+        keepSent(sent)
+    }
+
+    private func keepSent(_ sent: UserIdentity?) {
+        sentProfile = sent
+        vault.setValue(sent, for: Key.sentProfile)
     }
 
     /// A session that is not about to expire, renewed first if it is.
@@ -341,6 +388,10 @@ actor ApiClient {
     /// Only the fields given change; `custom_attributes` are merged on the server.
     func updateUser(_ fields: [String: JSONValue]) async throws -> MobileUser {
         let user = try read(try await request("PATCH", "/users/me", json: .object(fields)), ProtocolJSON.parseUser)
+        noteSent(fields.compactMapValues { value -> String? in
+            if case .string(let text) = value { return text }
+            return nil
+        })
         // The greeting's name follows `updateUser(name:)`.
         if case .user(var kept, let hash) = identity, let name = user.name, kept.name != name {
             kept.name = name

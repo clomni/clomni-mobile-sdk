@@ -21,7 +21,7 @@ The Android side brings the Android SDK (`ai.clomni:messenger`, Maven Central). 
   stops and prints this line.
 
   ```ruby
-  pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git', :tag => '1.0.4'
+  pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git', :tag => '1.0.9'
   ```
 
 **Android: the app's `MainActivity` extends `FlutterFragmentActivity`**, not `FlutterActivity`: the messenger's
@@ -59,7 +59,7 @@ To build against a checkout of this repository instead:
 
   ```sh
   cd path/to/clomni-mobile-sdk/android
-  ./gradlew -Pclomni.version=1.0.8 :messenger:publishReleasePublicationToMavenLocal
+  ./gradlew -Pclomni.version=1.0.9 :messenger:publishReleasePublicationToMavenLocal
   ```
 
 ## Use
@@ -107,7 +107,7 @@ final show = await Clomni.shouldShowForeground(data);
 | Call | |
 |---|---|
 | `initialize(appId, apiKey, {region = 'eu'})` | once, at the app's start |
-| `loginUser(user, {userHash})`, `loginUnidentifiedUser()`, `updateUser({name, language, customAttributes})`, `logout()` | the user |
+| `loginUser(user, {userHash})`, `loginUnidentifiedUser()`, `updateUser({name, email, phone, language, customAttributes})`, `logout()` | the user |
 | `present({source})`, `presentNewConversation({source})`, `presentConversation(id)`, `dismiss()` | opening and closing |
 | `startFlow(event, {data, openMessenger = false, source})` | the flow bound to an app event |
 | `setLauncherVisible(visible)`, `setBottomPadding(padding)` | the optional floating button |

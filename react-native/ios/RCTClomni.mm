@@ -101,10 +101,12 @@ RCT_EXPORT_METHOD(loginUnidentifiedUser)
 }
 
 RCT_EXPORT_METHOD(updateUser:(nullable NSString *)name
+                  email:(nullable NSString *)email
+                  phone:(nullable NSString *)phone
                   language:(nullable NSString *)language
                   customAttributes:(nullable NSDictionary *)customAttributes)
 {
-  [_clomni updateUserWithName:name language:language customAttributes:customAttributes];
+  [_clomni updateUserWithName:name email:email phone:phone language:language customAttributes:customAttributes];
 }
 
 RCT_EXPORT_METHOD(logout)

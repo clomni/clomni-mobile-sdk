@@ -198,29 +198,39 @@ Clomni.LoginUser(new ClomniUser { UserId = "12345", Email = "aysel@example.com",
 
 ### Changing the user's details
 
-`updateUser` changes the name, the language (`az`, `en`, `ru`) or custom attributes of the logged-in user. Only the
-given fields change. Custom attributes are merged with the ones Clomni already has, and agents see them in the
-conversation's sidebar.
+`updateUser` changes the name, the email and phone (from SDK 1.0.9), the language (`az`, `en`, `ru`) or custom
+attributes of the logged-in user. Only the given fields change, and a blank one clears nothing. The name, email and
+phone go to the user's contact in Clomni. The email of a user known by their email (no `userId`) does not change.
+Custom attributes are merged with the ones Clomni already has, and agents see them in the conversation's sidebar.
 
 ```kotlin
 Clomni.updateUser(language = "az", customAttributes = mapOf("plan" to "premium"))
+Clomni.updateUser(name = "Aysel Məmmədova", email = "aysel@example.com", phone = "+994501234567")
 ```
 
 ```swift
 Clomni.updateUser(language: "az", customAttributes: ["plan": "premium"])
+Clomni.updateUser(name: "Aysel Məmmədova", email: "aysel@example.com", phone: "+994501234567")
 ```
 
 ```ts
 Clomni.updateUser({ language: 'az', customAttributes: { plan: 'premium' } });
+Clomni.updateUser({ name: 'Aysel Məmmədova', email: 'aysel@example.com', phone: '+994501234567' });
 ```
 
 ```dart
 await Clomni.updateUser(language: 'az', customAttributes: {'plan': 'premium'});
+await Clomni.updateUser(name: 'Aysel Məmmədova', email: 'aysel@example.com', phone: '+994501234567');
 ```
 
 ```csharp
 Clomni.UpdateUser(language: "az", customAttributes: new Dictionary<string, object> { ["plan"] = "premium" });
+Clomni.UpdateUser(name: "Aysel Məmmədova", email: "aysel@example.com", phone: "+994501234567");
 ```
+
+The app can call `loginUser` with the same user every time it starts: the session stays the same. From SDK 1.0.9 a
+name, email or phone Clomni does not have yet goes to the server then too, so the contact stays complete. In 1.0.8 and
+older such a change stayed on the device.
 
 ## Logout
 

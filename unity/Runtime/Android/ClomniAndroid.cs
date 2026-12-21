@@ -74,8 +74,11 @@ namespace ClomniMessenger
 
         public void LoginUnidentifiedUser() => Static(clomni, "loginUnidentifiedUser", "()V");
 
-        public void UpdateUser(string name, string language, IDictionary<string, object> customAttributes) =>
-            Static(clomni, "updateUser", "(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V", name, language, customAttributes);
+        public void UpdateUser(string name, string email, string phone, string language,
+            IDictionary<string, object> customAttributes) =>
+            Static(clomni, "updateUser",
+                "(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V",
+                name, language, customAttributes, email, phone);
 
         public void Logout() => Static(clomni, "logout", "()V");
 

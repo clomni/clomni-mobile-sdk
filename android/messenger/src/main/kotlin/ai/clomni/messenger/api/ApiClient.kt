@@ -134,6 +134,7 @@ internal class ApiClient(
         val session = read(call("POST", "mobile/sessions", body, Auth.APP), protocol::parseSession)
         credentials.session = session
         credentials.identity = identity
+        credentials.sentProfile = (identity as? SessionIdentity.User)?.user
         credentials.anonymousId = if (session.anonymous) session.userId else null
         return session
     }

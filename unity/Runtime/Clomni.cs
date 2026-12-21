@@ -83,21 +83,24 @@ namespace ClomniMessenger
         public static void LoginUnidentifiedUser() => Native?.LoginUnidentifiedUser();
 
         /// <summary>Only what is given changes; <paramref name="customAttributes"/> are merged with the user's.
-        /// <paramref name="language"/> is "az", "en" or "ru".</summary>
+        /// <paramref name="language"/> is "az", "en" or "ru". <paramref name="email"/> and <paramref name="phone"/>
+        /// (SDK 1.0.9) go to the user's contact in the panel; a blank one is ignored.</summary>
         public static void UpdateUser(string name = null, string language = null,
-            IDictionary<string, object> customAttributes = null)
+            IDictionary<string, object> customAttributes = null, string email = null, string phone = null)
         {
+            if (string.IsNullOrWhiteSpace(email)) email = null;
+            if (string.IsNullOrWhiteSpace(phone)) phone = null;
             if (customAttributes != null && !ClomniJson.IsJson(customAttributes))
             {
                 Debug.LogError("[Clomni] UpdateUser: customAttributes hold something JSON cannot carry");
                 return;
             }
-            if (name == null && language == null && customAttributes == null)
+            if (name == null && email == null && phone == null && language == null && customAttributes == null)
             {
                 Debug.LogWarning("[Clomni] UpdateUser: nothing to change");
                 return;
             }
-            Native?.UpdateUser(name, language, customAttributes);
+            Native?.UpdateUser(name, email, phone, language, customAttributes);
         }
 
         /// <summary>Ends the session and deletes the messenger's data on this device; call it when the app's user

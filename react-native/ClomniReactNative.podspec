@@ -26,16 +26,16 @@ Pod::Spec.new do |s|
   sdk_pod = podfile_path && File.exist?(podfile_path) &&
             File.read(podfile_path).match?(/^\s*pod\s+["']ClomniMessenger["']/)
   if sdk_pod
-    s.dependency "ClomniMessenger", "~> 1.0"
+    s.dependency "ClomniMessenger", ">= 1.0.9", "< 2.0"
   elsif respond_to?(:spm_dependency, true)
     spm_dependency(s,
       url: "https://github.com/clomni/clomni-mobile-sdk.git",
-      requirement: { "kind" => "upToNextMajorVersion", "minimumVersion" => "1.0.4" },
+      requirement: { "kind" => "upToNextMajorVersion", "minimumVersion" => "1.0.9" },
       products: ["ClomniMessenger"])
   else
     raise Pod::Informative, "@clomni/react-native needs React Native 0.75 or later: the iOS SDK comes through Swift " \
       "Package Manager (spm_dependency). On an older version, add to the Podfile: " \
-      "pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git', :tag => '1.0.4'"
+      "pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git', :tag => '1.0.9'"
   end
 
   # React Native 0.71+: React-Core, and in the New Architecture codegen's ClomniSpec and the TurboModule headers.

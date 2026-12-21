@@ -228,6 +228,44 @@ final class EngineTests: EngineTestCase {
         XCTAssertEqual(server.requests("POST", "/mobile/sessions").count, 1, "one session all along")
     }
 
+    /// SDK 1.0.9: the same person logged in again sends what the server has not been told, once; a blank detail
+    /// clears nothing, and the email of a user known by it alone is never sent.
+    func testALoginOfTheSamePersonSendsNewDetails() async throws {
+        let phone = await device()
+        let patches = { self.server.requests("PATCH", "/users/me").compactMap { $0.body.flatMap { ProtocolJSON.decode($0) } } }
+        try await phone.engine.loginUser(UserIdentity(userId: "5", email: "aysel@example.com", name: "Aysel"), userHash: nil)
+        try await phone.engine.loginUser(UserIdentity(userId: "5", email: "aysel@example.com", name: "Aysel"), userHash: nil)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(patches(), [], "nothing new: no call")
+
+        try await phone.engine.loginUser(
+            UserIdentity(userId: "5", email: " Aysel.M@Example.com ", phone: "+994501234567", name: "Aysel"), userHash: nil)
+        let sent = await eventually { patches().count == 1 }
+        XCTAssertTrue(sent)
+        XCTAssertEqual(patches().first, .object(["email": "aysel.m@example.com", "phone": "+994501234567"]))
+        try await phone.engine.loginUser(
+            UserIdentity(userId: "5", email: "aysel.m@example.com", phone: "", name: " "), userHash: nil)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(patches().count, 1)
+        XCTAssertEqual(server.requests("POST", "/mobile/sessions").count, 1)
+
+        // 1.0.8 kept them on the device only: after the update all of them go once.
+        phone.vault.write(nil, for: "sent_profile")
+        let updated = await device(cache: phone.cache, vault: phone.vault)
+        try await updated.engine.loginUser(
+            UserIdentity(userId: "5", email: "aysel.m@example.com", phone: "+994501234567", name: "Aysel"), userHash: nil)
+        let again = await eventually { patches().count == 2 }
+        XCTAssertTrue(again)
+        XCTAssertEqual(patches().last, .object(["name": "Aysel", "email": "aysel.m@example.com", "phone": "+994501234567"]))
+
+        let leyla = await device()
+        try await leyla.engine.loginUser(UserIdentity(email: "leyla@example.com"), userHash: nil)
+        try await leyla.engine.loginUser(UserIdentity(email: "leyla@example.com", name: "Leyla"), userHash: nil)
+        let named = await eventually { patches().count == 3 }
+        XCTAssertTrue(named)
+        XCTAssertEqual(patches().last, .object(["name": "Leyla"]))
+    }
+
     func testAnotherPersonGetsANewSession() async throws {
         let phone = await device()
         try await phone.engine.loginUser(UserIdentity(userId: "1"), userHash: "hash_1")

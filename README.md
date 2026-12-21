@@ -20,13 +20,17 @@ Both native SDKs render the same `protocol/fixtures`; their tests fail when a fi
 
 | Platform | Version | Install |
 |---|---|---|
-| Android | 1.0.8 | `implementation("ai.clomni:messenger:1.0.8")` (Maven Central) |
-| React Native | 1.0.8 | `npm install @clomni/react-native@1.0.8` |
-| Flutter | 1.0.8 | `clomni_flutter: ^1.0.8` (pub.dev) |
-| Unity | 1.0.8 | `https://github.com/clomni/clomni-mobile-sdk.git?path=unity#unity-1.0.8` |
-| iOS | 1.0.8 | Swift Package Manager or CocoaPods from the tag `1.0.8` (below) |
+| Android | 1.0.9 | `implementation("ai.clomni:messenger:1.0.9")` (Maven Central) |
+| React Native | 1.0.9 | `npm install @clomni/react-native@1.0.9` |
+| Flutter | 1.0.9 | `clomni_flutter: ^1.0.9` (pub.dev) |
+| Unity | 1.0.9 | `https://github.com/clomni/clomni-mobile-sdk.git?path=unity#unity-1.0.9` |
+| iOS | 1.0.9 | Swift Package Manager or CocoaPods from the tag `1.0.9` (below) |
 
-1.0.8 is the same on every platform: news and FAQ answers with headings, lists and pictures, GIFs that move, sending
+1.0.9 is the same on every platform: `updateUser` takes the user's email and phone, and `loginUser` for the user
+already logged in sends a name, email or phone the panel does not have yet (before 1.0.9 they stayed on the device
+until the next new session). Nothing else changes.
+
+1.0.8 brought, on every platform: news and FAQ answers with headings, lists and pictures, GIFs that move, sending
 the user's location (off until the panel turns it on; the app declares the permission), and a switch in the panel that
 turns voice messages off for the app's users. **An iOS app that moves to 1.0.8 adds
 `NSLocationWhenInUseUsageDescription` to its `Info.plist`**, whether it sends locations or not. What each version brought
@@ -37,12 +41,12 @@ is in each platform's `CHANGELOG.md`.
 iOS 15 or later, Xcode 15 or later.
 
 **Swift Package Manager**: File → Add Package Dependencies → `https://github.com/clomni/clomni-mobile-sdk.git`,
-version 1.0.8 or later, product `ClomniMessenger`.
+version 1.0.9 or later, product `ClomniMessenger`.
 
 **CocoaPods**: the SDK is not on CocoaPods trunk; take the pod from the tag:
 
 ```ruby
-pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git', :tag => '1.0.8'
+pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git', :tag => '1.0.9'
 ```
 
 Then, at launch, with the App ID and the iOS API key from Clomni (Channels → Mobile app):

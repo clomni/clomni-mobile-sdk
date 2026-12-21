@@ -56,5 +56,5 @@ kotlin {
 dependencies {
     // The Android SDK. Before it is published, the app's settings.gradle substitutes this repository's build
     // (README.md; the example does).
-    implementation("ai.clomni:messenger:1.0.8")
+    implementation("ai.clomni:messenger:1.0.9")
 }

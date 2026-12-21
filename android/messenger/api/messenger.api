@@ -46,7 +46,9 @@ public final class ai/clomni/messenger/Clomni {
 	public static final fun updateUser (Ljava/lang/String;)V
 	public static final fun updateUser (Ljava/lang/String;Ljava/lang/String;)V
 	public static final fun updateUser (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
-	public static synthetic fun updateUser$default (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public static final fun updateUser (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V
+	public static final fun updateUser (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun updateUser$default (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
 }
 
 public final class ai/clomni/messenger/ClomniLogLevel : java/lang/Enum {

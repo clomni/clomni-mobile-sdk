@@ -14,6 +14,13 @@ is nothing to call.
 **Add the iOS text when you update, with the option on or off**: the iOS SDK 1.0.8 links CoreLocation, and App Store
 Connect may send a warning about a build without it.
 
+## 1.0.9
+
+The native SDKs are 1.0.9 on both platforms. `Clomni.updateUser({name, email, phone, language, customAttributes})` takes `email` and `phone` too; they go to the user's contact in
+the panel, and a blank one is ignored. `loginUser` for the user already logged in now also sends a name, email or
+phone the panel does not have yet (before, they stayed on the device until the next new session); after the update
+the first login sends them once. Nothing else changes.
+
 ## 1.0.7
 
 The native SDKs are 1.0.7 on both platforms. The user deletes their own message while the conversation is open;

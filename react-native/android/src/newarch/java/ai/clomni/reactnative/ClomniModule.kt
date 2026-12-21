@@ -20,8 +20,8 @@ class ClomniModule(context: ReactApplicationContext) : NativeClomniSpec(context)
 
     override fun loginUnidentifiedUser() = impl.loginUnidentifiedUser()
 
-    override fun updateUser(name: String?, language: String?, customAttributes: ReadableMap?) =
-        impl.updateUser(name, language, customAttributes)
+    override fun updateUser(name: String?, email: String?, phone: String?, language: String?, customAttributes: ReadableMap?) =
+        impl.updateUser(name, email, phone, language, customAttributes)
 
     override fun logout() = impl.logout()
 

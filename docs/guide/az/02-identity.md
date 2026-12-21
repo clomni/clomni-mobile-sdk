@@ -201,29 +201,39 @@ Clomni.LoginUser(new ClomniUser { UserId = "12345", Email = "aysel@example.com",
 
 ### İstifadəçinin məlumatlarını dəyişmək
 
-`updateUser` daxil olmuş istifadəçinin adını, dilini (`az`, `en`, `ru`) və ya fərdi atributlarını dəyişir. Yalnız
-verilən sahələr dəyişir. Fərdi atributlar Clomni-dəki mövcud atributlarla birləşdirilir, operatorlar onları söhbətin
-yan panelində görür.
+`updateUser` daxil olmuş istifadəçinin adını, e-poçtunu və telefonunu (SDK 1.0.9-dan), dilini (`az`, `en`, `ru`) və ya
+fərdi atributlarını dəyişir. Yalnız verilən sahələr dəyişir, boş mətn heç nəyi silmir. Ad, e-poçt və telefon Clomni-də
+istifadəçinin kontaktına yazılır. E-poçtu ilə tanınan istifadəçinin (`userId`-siz) e-poçtu dəyişmir. Fərdi atributlar
+Clomni-dəki mövcud atributlarla birləşdirilir, operatorlar onları söhbətin yan panelində görür.
 
 ```kotlin
 Clomni.updateUser(language = "az", customAttributes = mapOf("plan" to "premium"))
+Clomni.updateUser(name = "Aysel Məmmədova", email = "aysel@example.com", phone = "+994501234567")
 ```
 
 ```swift
 Clomni.updateUser(language: "az", customAttributes: ["plan": "premium"])
+Clomni.updateUser(name: "Aysel Məmmədova", email: "aysel@example.com", phone: "+994501234567")
 ```
 
 ```ts
 Clomni.updateUser({ language: 'az', customAttributes: { plan: 'premium' } });
+Clomni.updateUser({ name: 'Aysel Məmmədova', email: 'aysel@example.com', phone: '+994501234567' });
 ```
 
 ```dart
 await Clomni.updateUser(language: 'az', customAttributes: {'plan': 'premium'});
+await Clomni.updateUser(name: 'Aysel Məmmədova', email: 'aysel@example.com', phone: '+994501234567');
 ```
 
 ```csharp
 Clomni.UpdateUser(language: "az", customAttributes: new Dictionary<string, object> { ["plan"] = "premium" });
+Clomni.UpdateUser(name: "Aysel Məmmədova", email: "aysel@example.com", phone: "+994501234567");
 ```
+
+Tətbiq hər açılanda `loginUser`-i eyni istifadəçi ilə çağıra bilər: sessiya eyni qalır. SDK 1.0.9-dan bu zaman
+Clomni-nin hələ bilmədiyi ad, e-poçt və ya telefon da serverə gedir, ona görə kontakt həmişə tam olur. 1.0.8 və köhnə
+versiyalarda belə dəyişiklik yalnız cihazda saxlanırdı.
 
 ## Çıxış
 

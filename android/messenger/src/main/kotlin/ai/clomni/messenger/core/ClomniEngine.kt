@@ -10,6 +10,7 @@ import ai.clomni.messenger.api.PushRegistration
 import ai.clomni.messenger.api.SessionIdentity
 import ai.clomni.messenger.api.UserIdentity
 import ai.clomni.messenger.api.samePerson
+import ai.clomni.messenger.api.unsentSince
 import ai.clomni.messenger.log.ClomniLog
 import ai.clomni.messenger.presentation.ChatDataSource
 import ai.clomni.messenger.presentation.ClomniStrings
@@ -37,6 +38,7 @@ import ai.clomni.messenger.store.PendingMessage
 import ai.clomni.messenger.store.PendingUpload
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.OkHttpClient
@@ -154,8 +156,11 @@ internal class ClomniEngine(
     private fun login(identity: SessionIdentity): Future<Unit> = submit {
         val previous = credentials.session
         if (previous != null && identity.samePerson(credentials.identity)) {
-            // A new hash, name or phone for the same person is kept for the next login.
+            // The same session goes on, the identity kept for the next login. What the server has not been told (a
+            // new name, email or phone; after an update from 1.0.8 all of them, once) goes as updateUser would.
             credentials.identity = identity
+            val unsent = (identity as? SessionIdentity.User)?.user?.unsentSince(credentials.sentProfile).orEmpty()
+            if (unsent.isNotEmpty()) executor.execute { sendDetails(unsent) }
         } else {
             val session = try {
                 api.open(identity)
@@ -508,7 +513,28 @@ internal class ClomniEngine(
     // User, push, flows
 
     /** Only the fields given change; `custom_attributes` are merged on the server. */
-    fun updateUser(fields: JsonObject): Future<MobileUser> = submit { authed { api.updateUser(fields) } }
+    fun updateUser(fields: JsonObject): Future<MobileUser> = submit {
+        authed { api.updateUser(fields) }.also { credentials.noteSent(details(fields)) }
+    }
+
+    /** A login's details for the same person (SDK 1.0.9). Offline: the next login tries again. */
+    private fun sendDetails(details: Map<String, String>) {
+        try {
+            authed { api.updateUser(JsonObject(details.mapValues { JsonPrimitive(it.value) })) }
+            credentials.noteSent(details)
+        } catch (e: ClomniError) {
+            // Refused for good (an email the server does not take): not again at every login.
+            if (e is ClomniError.Server && e.status in 400..499 && e.status != 401 && e.status != 429) credentials.noteSent(details)
+            ClomniLog.warning { "loginUser: the user's name, email or phone did not reach the server: ${e.message}" }
+        } catch (e: Exception) {
+            ClomniLog.warning { "loginUser: the user's name, email or phone did not reach the server: $e" }
+        }
+    }
+
+    private fun details(fields: JsonObject): Map<String, String> =
+        listOf("name", "email", "phone").mapNotNull { key ->
+            (fields[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { key to it }
+        }.toMap()
 
     /**
      * `Clomni.setDeviceToken`: the FCM token (FirebaseMessagingService.onNewToken). It is kept on this device and

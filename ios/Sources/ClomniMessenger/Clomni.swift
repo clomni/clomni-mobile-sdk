@@ -25,7 +25,9 @@ public enum Clomni {
     }
 
     /// The app's logged-in user. `userHash` is hex(HMAC-SHA256(identity_secret, userId)), computed on the app's
-    /// server. Conversations of an anonymous visitor on this device move to the user.
+    /// server. Conversations of an anonymous visitor on this device move to the user. Logging in the same user again
+    /// keeps their session; a name, email or phone the panel does not have yet is sent then (SDK 1.0.9), so calling
+    /// it at every app start keeps the contact up to date.
     public static func loginUser(_ user: ClomniUser, userHash: String?) {
         let identity = user.identity
         MainThread.run { ClomniRuntime.shared.login { try await $0.loginUser(identity, userHash: userHash) } }
@@ -38,10 +40,14 @@ public enum Clomni {
     }
 
     /// Changes only what is given; `customAttributes` are merged with the user's existing ones. `language` is
-    /// "az", "en" or "ru".
-    public static func updateUser(name: String? = nil, language: String? = nil, customAttributes: [String: Any]? = nil) {
+    /// "az", "en" or "ru". `email` and `phone` (SDK 1.0.9) go to the user's contact in the panel; a blank one is
+    /// ignored. The email of a user logged in by email alone (no userId) identifies them and cannot change.
+    public static func updateUser(name: String? = nil, email: String? = nil, phone: String? = nil,
+                                  language: String? = nil, customAttributes: [String: Any]? = nil) {
         var fields: [String: JSONValue] = [:]
         if let name { fields["name"] = .string(name) }
+        if let email = email?.trimmingCharacters(in: .whitespacesAndNewlines), !email.isEmpty { fields["email"] = .string(email) }
+        if let phone = phone?.trimmingCharacters(in: .whitespacesAndNewlines), !phone.isEmpty { fields["phone"] = .string(phone) }
         if let language { fields["language"] = .string(language) }
         if let customAttributes {
             guard let json = JSONValue(any: customAttributes) else {

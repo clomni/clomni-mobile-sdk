@@ -674,6 +674,56 @@ class ClomniEngineTest {
         eventually("the socket with a fresh token") { fake.count(refresh) == 2 && fake.hasSocket(phone.token) }
     }
 
+    /** SDK 1.0.9: the same person logged in again sends what the server has not been told, once. */
+    @Test
+    fun aLoginOfTheSamePersonSendsNewDetails() {
+        val phone = Phone()
+        val patches = { fake.userPatches.map { it.toString() } }
+        phone.engine.loginUser(aysel.copy(name = "Aysel"), "hash").await()
+        phone.engine.loginUser(aysel.copy(name = "Aysel"), "hash").await()
+        phone.engine.refreshConversations().await()
+        assertEquals("nothing new: no call", emptyList<String>(), patches())
+
+        phone.engine.loginUser(aysel.copy(name = "Aysel", email = " Aysel.M@Example.com ", phone = "+994501234567"), "hash").await()
+        eventually("the new email and phone") { patches().size == 1 }
+        assertEquals("""{"email":"aysel.m@example.com","phone":"+994501234567"}""", patches().single())
+        phone.engine.loginUser(aysel.copy(name = "Aysel", email = "aysel.m@example.com", phone = "+994501234567"), "hash").await()
+        // A blank one clears nothing.
+        phone.engine.loginUser(aysel.copy(name = " ", email = "aysel.m@example.com", phone = ""), "hash").await()
+        phone.engine.refreshConversations().await()
+        assertEquals(1, patches().size)
+        assertEquals(1, fake.log.count { it == "POST /v1/mobile/sessions" })
+    }
+
+    /** SDK 1.0.8 kept a same-person login's details on the device only: after the update they go once. */
+    @Test
+    fun detailsKeptBy108GoOnceAfterTheUpdate() {
+        val phone = Phone()
+        phone.engine.loginUser(aysel, "hash").await()
+        phone.credentials.sentProfile = null
+        phone.engine.loginUser(aysel.copy(name = "Aysel", phone = "+994501234567"), "hash").await()
+        eventually("all of them") { fake.userPatches.size == 1 }
+        assertEquals(
+            """{"name":"Aysel","email":"aysel@example.com","phone":"+994501234567"}""",
+            fake.userPatches.single().toString(),
+        )
+        phone.engine.loginUser(aysel.copy(name = "Aysel", phone = "+994501234567"), "hash").await()
+        phone.engine.refreshConversations().await()
+        assertEquals(1, fake.userPatches.size)
+    }
+
+    /** The email of a user known by it alone identifies them: never sent as a change. */
+    @Test
+    fun anEmailThatIdentifiesTheUserIsNotSent() {
+        val phone = Phone()
+        val leyla = UserIdentity(email = "leyla@example.com")
+        phone.engine.loginUser(leyla, null).await()
+        phone.credentials.sentProfile = null
+        phone.engine.loginUser(leyla.copy(name = "Leyla"), null).await()
+        eventually("the name alone") { fake.userPatches.size == 1 }
+        assertEquals("""{"name":"Leyla"}""", fake.userPatches.single().toString())
+    }
+
     @Test
     fun theStoredSessionIsReusedForTheSamePerson() {
         val phone = Phone()
@@ -685,6 +735,7 @@ class ClomniEngineTest {
             SessionIdentity.User(aysel.copy(name = "Aysel"), "new-hash"),
             phone.credentials.identity,
         )
+        eventually("the new name told to the server") { fake.userPatches.size == 1 }
         // Expired: reused all the same, and refreshed on its first call.
         fake.expireSessions()
         phone.engine.loginUser(aysel, "new-hash").await()

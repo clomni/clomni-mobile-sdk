@@ -22,8 +22,10 @@ namespace ClomniMessenger
 
         public void LoginUnidentifiedUser() => clomni_login_unidentified_user();
 
-        public void UpdateUser(string name, string language, IDictionary<string, object> customAttributes) =>
-            clomni_update_user(name, language, customAttributes == null ? null : ClomniJson.Write(customAttributes));
+        public void UpdateUser(string name, string email, string phone, string language,
+            IDictionary<string, object> customAttributes) =>
+            clomni_update_user(name, email, phone, language,
+                customAttributes == null ? null : ClomniJson.Write(customAttributes));
 
         public void Logout() => clomni_logout();
 
@@ -69,7 +71,8 @@ namespace ClomniMessenger
         [DllImport("__Internal")] private static extern void clomni_initialize(string appId, string apiKey, string region);
         [DllImport("__Internal")] private static extern void clomni_login_user(string userId, string email, string phone, string name, string userHash);
         [DllImport("__Internal")] private static extern void clomni_login_unidentified_user();
-        [DllImport("__Internal")] private static extern void clomni_update_user(string name, string language, string customAttributesJson);
+        [DllImport("__Internal")] private static extern void clomni_update_user(string name, string email, string phone,
+            string language, string customAttributesJson);
         [DllImport("__Internal")] private static extern void clomni_logout();
         [DllImport("__Internal")] private static extern void clomni_set_log_level(string level);
         [DllImport("__Internal")] private static extern void clomni_set_typeface(string familyName);

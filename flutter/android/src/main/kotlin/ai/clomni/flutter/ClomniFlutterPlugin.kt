@@ -99,8 +99,13 @@ class ClomniFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Even
                     call.argument<String>("userHash"))
             }
             "loginUnidentifiedUser" -> Clomni.loginUnidentifiedUser()
-            "updateUser" -> Clomni.updateUser(call.argument<String>("name"), call.argument<String>("language"),
-                call.argument<Map<String, Any?>>("customAttributes"))
+            "updateUser" -> Clomni.updateUser(
+                name = call.argument<String>("name"),
+                language = call.argument<String>("language"),
+                customAttributes = call.argument<Map<String, Any?>>("customAttributes"),
+                email = call.argument<String>("email"),
+                phone = call.argument<String>("phone"),
+            )
             "logout" -> Clomni.logout()
             "setLogLevel" -> setLogLevel(call.arguments as String)
             "setTypeface" -> Clomni.setTypeface((call.arguments as String?)?.let(::typeface))

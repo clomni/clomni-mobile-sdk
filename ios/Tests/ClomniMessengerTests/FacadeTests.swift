@@ -256,6 +256,13 @@ final class FacadeTests: XCTestCase {
         let sent = await backend?.fields
         XCTAssertEqual(sent, [["name": "Aysel Məmmədova", "language": "az",
                                "custom_attributes": ["plan": "premium", "rides": 18]]])
+        // SDK 1.0.9: email and phone; a blank one is no change.
+        Clomni.updateUser(email: " aysel@example.com ", phone: " ")
+        await settle()
+        let contact = await backend?.fields.last
+        XCTAssertEqual(contact, ["email": "aysel@example.com"])
+        Clomni.updateUser(email: "", phone: "")
+        XCTAssertTrue(log.contains("[Clomni] warning: updateUser: nothing to change"))
         Clomni.updateUser()
         XCTAssertTrue(log.contains("[Clomni] warning: updateUser: nothing to change"))
         Clomni.updateUser(customAttributes: ["at": Date()])

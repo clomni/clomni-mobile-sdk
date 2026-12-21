@@ -73,7 +73,7 @@ public final class ClomniFlutterPlugin: NSObject, FlutterPlugin, FlutterStreamHa
         case "loginUnidentifiedUser":
             Clomni.loginUnidentifiedUser()
         case "updateUser":
-            Clomni.updateUser(name: text("name"), language: text("language"),
+            Clomni.updateUser(name: text("name"), email: text("email"), phone: text("phone"), language: text("language"),
                               customAttributes: map["customAttributes"] as? [String: Any])
         case "logout":
             Clomni.logout()

@@ -27,7 +27,7 @@ no Swift package:
 
 ```ruby
 # ios/Podfile, in the app's target
-pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git', :tag => '1.0.4'
+pod 'ClomniMessenger', :git => 'https://github.com/clomni/clomni-mobile-sdk.git', :tag => '1.0.9'
 ```
 
 To build against a checkout of this repository instead:
@@ -183,7 +183,7 @@ const show = Clomni.shouldShowForeground(data);
 | Call | |
 |---|---|
 | `initialize(appId, apiKey, region = 'eu')` | once, at the app's start |
-| `loginUser(user, userHash?)`, `loginUnidentifiedUser()`, `updateUser({ name?, language?, customAttributes? })`, `logout()` | the user |
+| `loginUser(user, userHash?)`, `loginUnidentifiedUser()`, `updateUser({ name?, email?, phone?, language?, customAttributes? })`, `logout()` | the user |
 | `present(source?)`, `presentNewConversation(source?)`, `presentConversation(id)`, `dismiss()` | opening and closing |
 | `startFlow(event, data?, { openMessenger?, source? })` | the flow bound to an app event |
 | `setLauncherVisible(visible)`, `setBottomPadding(padding)` | the optional floating button |

@@ -33,8 +33,8 @@ class ClomniModule(context: ReactApplicationContext) : ReactContextBaseJavaModul
     fun loginUnidentifiedUser() = impl.loginUnidentifiedUser()
 
     @ReactMethod
-    fun updateUser(name: String?, language: String?, customAttributes: ReadableMap?) =
-        impl.updateUser(name, language, customAttributes)
+    fun updateUser(name: String?, email: String?, phone: String?, language: String?, customAttributes: ReadableMap?) =
+        impl.updateUser(name, email, phone, language, customAttributes)
 
     @ReactMethod
     fun logout() = impl.logout()

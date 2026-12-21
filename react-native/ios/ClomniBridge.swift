@@ -55,9 +55,10 @@ public final class ClomniBridge: NSObject, @unchecked Sendable {
         Clomni.loginUnidentifiedUser()
     }
 
-    @objc(updateUserWithName:language:customAttributes:)
-    public func updateUser(name: String?, language: String?, customAttributes: NSDictionary?) {
-        Clomni.updateUser(name: name, language: language, customAttributes: customAttributes as? [String: Any])
+    @objc(updateUserWithName:email:phone:language:customAttributes:)
+    public func updateUser(name: String?, email: String?, phone: String?, language: String?, customAttributes: NSDictionary?) {
+        Clomni.updateUser(name: name, email: email, phone: phone, language: language,
+                          customAttributes: customAttributes as? [String: Any])
     }
 
     @objc public func logout() {

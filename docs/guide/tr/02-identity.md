@@ -201,29 +201,40 @@ Clomni.LoginUser(new ClomniUser { UserId = "12345", Email = "aysel@example.com",
 
 ### Kullanıcı bilgilerini değiştirme
 
-`updateUser`, oturum açmış kullanıcının adını, dilini (`az`, `en`, `ru`) veya özel özniteliklerini değiştirir.
-Yalnızca verilen alanlar değişir. Özel öznitelikler Clomni'de zaten bulunanlarla birleştirilir ve temsilciler bunları
-konuşmanın kenar çubuğunda görür.
+`updateUser`, oturum açmış kullanıcının adını, e-postasını ve telefonunu (SDK 1.0.9'dan itibaren), dilini (`az`, `en`,
+`ru`) veya özel özniteliklerini değiştirir. Yalnızca verilen alanlar değişir, boş metin hiçbir şeyi silmez. Ad,
+e-posta ve telefon Clomni'de kullanıcının kişi kaydına yazılır. E-postasıyla tanınan kullanıcının (`userId` olmadan)
+e-postası değişmez. Özel öznitelikler Clomni'de zaten bulunanlarla birleştirilir ve temsilciler bunları konuşmanın
+kenar çubuğunda görür.
 
 ```kotlin
 Clomni.updateUser(language = "az", customAttributes = mapOf("plan" to "premium"))
+Clomni.updateUser(name = "Aysel Məmmədova", email = "aysel@example.com", phone = "+994501234567")
 ```
 
 ```swift
 Clomni.updateUser(language: "az", customAttributes: ["plan": "premium"])
+Clomni.updateUser(name: "Aysel Məmmədova", email: "aysel@example.com", phone: "+994501234567")
 ```
 
 ```ts
 Clomni.updateUser({ language: 'az', customAttributes: { plan: 'premium' } });
+Clomni.updateUser({ name: 'Aysel Məmmədova', email: 'aysel@example.com', phone: '+994501234567' });
 ```
 
 ```dart
 await Clomni.updateUser(language: 'az', customAttributes: {'plan': 'premium'});
+await Clomni.updateUser(name: 'Aysel Məmmədova', email: 'aysel@example.com', phone: '+994501234567');
 ```
 
 ```csharp
 Clomni.UpdateUser(language: "az", customAttributes: new Dictionary<string, object> { ["plan"] = "premium" });
+Clomni.UpdateUser(name: "Aysel Məmmədova", email: "aysel@example.com", phone: "+994501234567");
 ```
+
+Uygulama her açılışta `loginUser`'ı aynı kullanıcıyla çağırabilir: oturum aynı kalır. SDK 1.0.9'dan itibaren bu
+sırada Clomni'nin henüz bilmediği ad, e-posta veya telefon da sunucuya gider, böylece kişi kaydı hep eksiksiz olur.
+1.0.8 ve daha eski sürümlerde bu değişiklik yalnızca cihazda kalıyordu.
 
 ## Oturumu kapatma
 

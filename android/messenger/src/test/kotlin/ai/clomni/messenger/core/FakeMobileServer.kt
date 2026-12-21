@@ -122,6 +122,7 @@ internal class FakeMobileServer : Dispatcher() {
 
     /** The body of every POST /events, in order. */
     val eventBodies: MutableList<JsonObject> = Collections.synchronizedList(mutableListOf())
+    val userPatches: MutableList<JsonObject> = Collections.synchronizedList(mutableListOf())
 
     private val users = mutableListOf<User>()
     private val sessions = mutableMapOf<String, Session>()
@@ -288,7 +289,10 @@ internal class FakeMobileServer : Dispatcher() {
                 201,
             )
             path == "flows/trigger" -> json(buildJsonObject { put("started", false); put("conversation", JsonNull) })
-            path == "users/me" -> json(buildJsonObject { put("id", session.userId); put("anonymous", false); put("name", "Aysel") })
+            path == "users/me" -> {
+                if (method == "PATCH") userPatches += Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+                json(buildJsonObject { put("id", session.userId); put("anonymous", false); put("name", "Aysel") })
+            }
             path == "events" -> {
                 eventBodies += Json.parseToJsonElement(request.body.readUtf8()).jsonObject
                 MockResponse().setResponseCode(202)

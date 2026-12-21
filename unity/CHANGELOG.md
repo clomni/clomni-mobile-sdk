@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.9
+
+The native SDKs are 1.0.9 on both platforms. `Clomni.UpdateUser(name, language, customAttributes, email, phone)` takes `email` and `phone` too; they go to the user's contact in
+the panel, and a blank one is ignored. `loginUser` for the user already logged in now also sends a name, email or
+phone the panel does not have yet (before, they stayed on the device until the next new session); after the update
+the first login sends them once. Nothing else changes.
+
 ## 1.0.8
 
 The native SDKs are 1.0.8 on both platforms. News and FAQ answers show headings, lists and pictures written in the

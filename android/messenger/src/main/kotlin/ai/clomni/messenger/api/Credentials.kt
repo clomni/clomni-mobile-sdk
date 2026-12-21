@@ -19,6 +19,20 @@ internal data class UserIdentity(
     val name: String? = null,
 )
 
+/**
+ * The name, email and phone that [sent] does not hold yet (SDK 1.0.9), for `PATCH users/me` when the same person logs
+ * in again. A blank one is none: it never clears what the server has. The email only for a user with a [userId]: the
+ * email of a user known by their email identifies them and cannot change there.
+ */
+internal fun UserIdentity.unsentSince(sent: UserIdentity?): Map<String, String> {
+    fun clean(value: String?) = value?.trim()?.takeIf { it.isNotEmpty() }
+    val details = LinkedHashMap<String, String>()
+    clean(name)?.let { if (it != clean(sent?.name)) details["name"] = it }
+    if (userId != null) clean(email)?.lowercase()?.let { if (it != clean(sent?.email)?.lowercase()) details["email"] = it }
+    clean(phone)?.let { if (it != clean(sent?.phone)) details["phone"] = it }
+    return details
+}
+
 /** Who a session is for. Kept with the session, so a refused refresh can be replaced by a new login. */
 internal sealed interface SessionIdentity {
     object Anonymous : SessionIdentity {
@@ -92,6 +106,27 @@ internal class Credentials(private val store: SecureStore, private val protocol:
         get() = store.read(IDENTITY)?.let(::decodeIdentity)
         set(value) = store.write(IDENTITY, value?.let(::encodeIdentity))
 
+    /**
+     * The name, email and phone the server was last told (SDK 1.0.9): by opening the session, by `updateUser`, or by a
+     * login of the same person. None after an update from 1.0.8, which only kept them on the device: the next login
+     * sends them once.
+     */
+    var sentProfile: UserIdentity?
+        get() = store.read(SENT_PROFILE)?.let(::decodeUser)
+        set(value) = store.write(SENT_PROFILE, value?.let { encodeUser(it).toString() })
+
+    /** [details] (name, email, phone) reached the server. */
+    @Synchronized
+    fun noteSent(details: Map<String, String>) {
+        if (details.isEmpty()) return
+        val sent = sentProfile ?: UserIdentity()
+        sentProfile = sent.copy(
+            name = details["name"] ?: sent.name,
+            email = details["email"] ?: sent.email,
+            phone = details["phone"] ?: sent.phone,
+        )
+    }
+
     /** The anonymous user an earlier session made on this device: resumed, or merged into the next identified one. */
     var anonymousId: String?
         get() = store.read(ANONYMOUS_ID)
@@ -119,21 +154,14 @@ internal class Credentials(private val store: SecureStore, private val protocol:
     fun clear() {
         session = null
         identity = null
+        sentProfile = null
         anonymousId = null
     }
 
     private fun encodeIdentity(identity: SessionIdentity): String = when (identity) {
         SessionIdentity.Anonymous -> buildJsonObject { put("anonymous", true) }
         is SessionIdentity.User -> buildJsonObject {
-            put(
-                "user",
-                buildJsonObject {
-                    put("user_id", identity.user.userId)
-                    put("email", identity.user.email)
-                    put("phone", identity.user.phone)
-                    put("name", identity.user.name)
-                },
-            )
+            put("user", encodeUser(identity.user))
             put("hash", identity.hash)
         }
     }.toString()
@@ -142,16 +170,28 @@ internal class Credentials(private val store: SecureStore, private val protocol:
         val o = runCatching { Json.parseToJsonElement(json) as JsonObject }.getOrNull() ?: return null
         if (o.containsKey("anonymous")) return SessionIdentity.Anonymous
         val user = o["user"] as? JsonObject ?: return null
-        fun JsonObject.field(key: String) = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        return SessionIdentity.User(
-            UserIdentity(user.field("user_id"), user.field("email"), user.field("phone"), user.field("name")),
-            o.field("hash"),
-        )
+        return SessionIdentity.User(decodeUser(user), (o["hash"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
+    }
+
+    private fun encodeUser(user: UserIdentity): JsonObject = buildJsonObject {
+        put("user_id", user.userId)
+        put("email", user.email)
+        put("phone", user.phone)
+        put("name", user.name)
+    }
+
+    private fun decodeUser(json: String): UserIdentity? =
+        (runCatching { Json.parseToJsonElement(json) }.getOrNull() as? JsonObject)?.let(::decodeUser)
+
+    private fun decodeUser(user: JsonObject): UserIdentity {
+        fun field(key: String) = (user[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        return UserIdentity(field("user_id"), field("email"), field("phone"), field("name"))
     }
 
     private companion object {
         const val SESSION = "session"
         const val IDENTITY = "identity"
+        const val SENT_PROFILE = "sent_profile"
         const val ANONYMOUS_ID = "anonymous_id"
         const val DEVICE_ID = "device_id"
         const val PUSH = "push_registration"
