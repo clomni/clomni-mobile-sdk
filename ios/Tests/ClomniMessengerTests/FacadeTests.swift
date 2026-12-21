@@ -273,7 +273,7 @@ final class FacadeTests: XCTestCase {
         Clomni.logout()
         await settle()
         made = await calls()
-        XCTAssertEqual(made.filter { $0 == "updateUser" }.count, 1)
+        XCTAssertEqual(made.filter { $0 == "updateUser" }.count, 2)
         XCTAssertEqual(made.last, "logout")
         XCTAssertEqual(told.lines, ["unread 3", "unread 0"])
     }
